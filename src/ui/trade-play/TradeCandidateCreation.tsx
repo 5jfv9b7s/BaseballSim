@@ -8,6 +8,13 @@ import {
   type TradeCreationInspection,
 } from '../../world/trade-creation-types.ts';
 
+import { TradeInitialInputEditor } from './TradeInitialInputEditor.tsx';
+import {
+  readTradeInitialDraft,
+  writeTradeInitialDraft,
+  type TradeInitialDraft,
+} from './trade-initial-draft.ts';
+
 const slotNames = { auto: '自動保存', previousAuto: '直前の自動保存', manual: '手動保存' };
 const sourceRef = (source: TradeCreationSource): TradeCreationSourceRef => ({
   localWorldId: source.localWorldId,
@@ -24,7 +31,7 @@ function downloadTemplate(text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-/** 金額や資格の正本をUIで作らず、明示入力ファイルとWorkerの検査結果だけを扱う。 */
+/** UIは未確定入力の編集と表示だけを担い、成立・保存の判定はWorkerに任せる。 */
 export function TradeCandidateCreation({
   reply,
   disabled,
@@ -42,7 +49,10 @@ export function TradeCandidateCreation({
 }) {
   const [sources, setSources] = useState<TradeCreationSource[] | null>(null);
   const [selectedIndex, setSelectedIndex] = useState('');
-  const [inputText, setInputText] = useState('');
+  const [draft, setDraft] = useState<TradeInitialDraft | null>(null);
+  const [draftEpoch, setDraftEpoch] = useState(0);
+  const [readingFile, setReadingFile] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [filename, setFilename] = useState('');
   const [error, setError] = useState('');
   const [inspection, setInspection] = useState<TradeCreationInspection | null>(null);
@@ -52,11 +62,13 @@ export function TradeCandidateCreation({
   const fileInput = useRef<HTMLInputElement | null>(null);
   const creation = reply?.creation;
   const selected = selectedIndex === '' ? undefined : sources?.[Number(selectedIndex)];
-  const editable = !disabled && !hasActive && !creation && !confirmClear;
+  const editable =
+    !disabled && !hasActive && !creation && !confirmClear && !readingFile && !confirmDiscard;
+  const hasDraft = !!draft;
   useEffect(() => {
-    onDirty(!!inputText && creation?.state !== 'created');
+    onDirty((hasDraft || readingFile) && creation?.state !== 'created');
     return () => onDirty(false);
-  }, [inputText, creation?.state, onDirty]);
+  }, [hasDraft, readingFile, creation?.state, onDirty]);
   useEffect(() => {
     setAcknowledged(false);
   }, [creation?.creationId, creation?.state]);
@@ -69,8 +81,10 @@ export function TradeCandidateCreation({
 
   function resetFile() {
     fileTicket.current++;
-    setInputText('');
+    setDraft(null);
     setFilename('');
+    setReadingFile(false);
+    setConfirmDiscard(false);
     setInspection(null);
     setError('');
     setAcknowledged(false);
@@ -80,23 +94,37 @@ export function TradeCandidateCreation({
     if (hasActive) resetFile();
   }, [hasActive]);
 
-  async function readFile(file: File) {
-    const ticket = ++fileTicket.current;
-    setError('');
+  function acceptDraft(next: TradeInitialDraft, name: string) {
+    setDraft(next);
+    setDraftEpoch((value) => value + 1);
+    setFilename(name);
     setInspection(null);
-    setInputText('');
-    setFilename('');
+    setAcknowledged(false);
+    setError('');
+  }
+  function editDraft(next: TradeInitialDraft) {
+    setDraft(next);
+    setInspection(null);
+    setAcknowledged(false);
+    setError('');
+  }
+  async function readFile(file: File) {
+    if (!selected || !editable) return;
+    const ticket = ++fileTicket.current;
+    const ref = sourceRef(selected);
+    setError('');
+    setReadingFile(true);
     try {
       if (file.size > MAX_TRADE_INITIAL_INPUT_BYTES)
         throw new Error('初期入力ファイルは2MiB以下にしてください。');
       const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
-      if (ticket === fileTicket.current) {
-        setInputText(text);
-        setFilename(file.name);
-      }
+      const next = readTradeInitialDraft(text, ref);
+      if (ticket === fileTicket.current) acceptDraft(next, file.name);
     } catch (failure) {
       if (ticket === fileTicket.current)
         setError(failure instanceof Error ? failure.message : 'ファイルを読み込めませんでした。');
+    } finally {
+      if (ticket === fileTicket.current) setReadingFile(false);
     }
   }
   async function listSources() {
@@ -110,16 +138,39 @@ export function TradeCandidateCreation({
       setSelectedIndex('');
     }
   }
-  async function template() {
-    if (!selected) return;
+  async function template(edit = false) {
+    if (!selected || !editable || draft) return;
+    const ticket = ++fileTicket.current;
+    const ref = sourceRef(selected);
     const result = await onSend(
-      { kind: 'getCandidateInitialTemplate', source: sourceRef(selected) },
-      '未入力のひな型を出力しました。保存や契約の作成は行っていません。',
+      { kind: 'getCandidateInitialTemplate', source: ref },
+      edit
+        ? '未入力のひな型を編集画面で開きました。まだ保存していません。'
+        : '未入力のひな型を出力しました。保存や契約の作成は行っていません。',
     );
-    if (result?.ok && result.initialTemplate) downloadTemplate(result.initialTemplate.text);
+    if (ticket !== fileTicket.current || !result?.ok || !result.initialTemplate) return;
+    if (!edit) downloadTemplate(result.initialTemplate.text);
+    else {
+      try {
+        acceptDraft(
+          readTradeInitialDraft(result.initialTemplate.text, ref),
+          '画面で作成した下書き',
+        );
+      } catch (failure) {
+        setError(failure instanceof Error ? failure.message : 'ひな型を開けませんでした。');
+      }
+    }
   }
   async function inspect() {
-    if (!selected || !inputText) return;
+    if (!selected || !draft || !editable) return;
+    let inputText: string;
+    try {
+      inputText = writeTradeInitialDraft(draft);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : '入力を確認してください。');
+      return;
+    }
+    setError('');
     setInspection(null);
     setAcknowledged(false);
     const result = await onSend(
@@ -132,6 +183,15 @@ export function TradeCandidateCreation({
       '初期入力の検査結果を表示しました。まだ保存していません。',
     );
     if (result?.ok && result.creationInspection) setInspection(result.creationInspection);
+  }
+  function exportDraft() {
+    if (!draft || readingFile) return;
+    try {
+      downloadTemplate(writeTradeInitialDraft(draft));
+      setError('');
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : '入力を書き出せませんでした。');
+    }
   }
   async function create() {
     if (!creation || !acknowledged) return;
@@ -150,7 +210,11 @@ export function TradeCandidateCreation({
     );
     if (result?.ok) {
       setConfirmClear(false);
-      resetFile();
+      if (creation.state === 'ready') {
+        setInspection(null);
+        setAcknowledged(false);
+        setError('');
+      } else resetFile();
     }
   }
   return (
@@ -174,7 +238,7 @@ export function TradeCandidateCreation({
       <div className="trade-play-actions">
         <button
           className="secondary"
-          disabled={!editable || !!inputText}
+          disabled={!editable || hasDraft}
           onClick={() => void listSources()}
         >
           元保存の一覧を取得
@@ -188,7 +252,7 @@ export function TradeCandidateCreation({
       <label>
         元にするプレイ・保存時点
         <select
-          disabled={!editable || !!inputText || !sources?.length}
+          disabled={!editable || hasDraft || !sources?.length}
           value={selectedIndex}
           onChange={(e) => {
             resetFile();
@@ -210,8 +274,15 @@ export function TradeCandidateCreation({
       </label>
       <div className="trade-play-actions">
         <button
+          className="primary"
+          disabled={!editable || !selected || hasDraft}
+          onClick={() => void template(true)}
+        >
+          ひな型を画面で編集
+        </button>
+        <button
           className="secondary"
-          disabled={!editable || !selected || !!inputText}
+          disabled={!editable || !selected || hasDraft}
           onClick={() => void template()}
         >
           未入力のJSONひな型をダウンロード
@@ -232,7 +303,7 @@ export function TradeCandidateCreation({
           ref={fileInput}
           type="file"
           accept=".json,application/json"
-          disabled={!editable || !selected}
+          disabled={!editable || !selected || hasDraft}
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = '';
@@ -245,18 +316,52 @@ export function TradeCandidateCreation({
           選択中：{filename} ／ 元保存の版 {selected?.storageRevision}
         </p>
       )}
+      {readingFile && <p role="status">読み込み中...</p>}
+      {draft && (
+        <TradeInitialInputEditor
+          key={draftEpoch}
+          draft={draft}
+          disabled={!editable}
+          onChange={editDraft}
+        />
+      )}
       <div className="trade-play-actions">
+        <button className="secondary" disabled={!draft || readingFile} onClick={exportDraft}>
+          編集中のJSONを書き出す
+        </button>
         <button
           className="primary"
-          disabled={!editable || !inputText || !selected}
+          disabled={!editable || !hasDraft || !selected}
           onClick={() => void inspect()}
         >
           初期データを検査（保存しない）
         </button>
-        <button className="secondary" disabled={!editable || !inputText} onClick={resetFile}>
-          入力ファイルを外す
+        <button
+          className="secondary"
+          disabled={!editable || !hasDraft}
+          onClick={() => setConfirmDiscard(true)}
+        >
+          入力を破棄・読み直す
         </button>
       </div>
+      {confirmDiscard && (
+        <section
+          className="trade-play-confirm"
+          role="alertdialog"
+          aria-labelledby="draft-discard-title"
+        >
+          <h3 id="draft-discard-title">編集中の入力を破棄しますか？</h3>
+          <p>必要な入力は先にJSONへ書き出してください。通常プレイ・保存済み候補は変更しません。</p>
+          <div className="trade-play-actions">
+            <button className="secondary" autoFocus onClick={() => setConfirmDiscard(false)}>
+              キャンセル
+            </button>
+            <button className="primary" onClick={resetFile}>
+              確認して入力を破棄
+            </button>
+          </div>
+        </section>
+      )}
       {inspection?.status === 'blocked' && (
         <div role="alert">
           <h3>初期入力に未入力があります：{inspection.issueCount}件</h3>
@@ -341,7 +446,9 @@ export function TradeCandidateCreation({
             disabled={disabled || confirmClear}
             onClick={() => setConfirmClear(true)}
           >
-            作成準備を閉じる（候補は削除しない）
+            {creation.state === 'ready'
+              ? '検査結果を閉じて再編集'
+              : '作成準備を閉じる（候補は削除しない）'}
           </button>
         </div>
       )}
@@ -351,9 +458,15 @@ export function TradeCandidateCreation({
           role="alertdialog"
           aria-labelledby="creation-clear-title"
         >
-          <h3 id="creation-clear-title">作成準備を閉じますか？</h3>
+          <h3 id="creation-clear-title">
+            {creation?.state === 'ready'
+              ? '検査結果を閉じて再編集しますか？'
+              : '作成準備を閉じますか？'}
+          </h3>
           <p>
-            未保存の準備を破棄します。保存済み候補は残ります。成否不明の場合は、一覧で作成先IDを確認してから閉じてください。
+            {creation?.state === 'ready'
+              ? '検査済みの準備を解除し、入力を保持したまま編集に戻ります。変更後は再検査が必要です。'
+              : '未保存の準備を破棄します。保存済み候補は残ります。成否不明の場合は、一覧で作成先IDを確認してから閉じてください。'}
           </p>
           <div className="trade-play-actions">
             <button

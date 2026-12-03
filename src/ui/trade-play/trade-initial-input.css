@@ -1,0 +1,78 @@
+.initial-input-editor {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--ui-border, #688471);
+  border-radius: 8px;
+}
+.initial-input-basis,
+.initial-input-picker,
+.initial-input-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.initial-input-basis {
+  align-items: center;
+}
+.initial-input-sections {
+  margin: 16px 0 24px;
+}
+.initial-input-editor h4 {
+  margin: 20px 0 8px;
+}
+.initial-input-field {
+  min-width: 0;
+}
+.initial-input-field label {
+  margin: 0 0 8px;
+}
+.trade-play .initial-input-field select {
+  min-width: 0;
+  width: 100%;
+}
+.initial-input-field input {
+  margin-top: 0;
+}
+.initial-input-field small {
+  display: block;
+  margin-top: 8px;
+}
+.initial-input-json {
+  margin: 20px 0;
+}
+.initial-input-json textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  border: 1px solid var(--ui-border, #688471);
+  border-radius: 6px;
+  font:
+    14px/1.6 Consolas,
+    monospace;
+  color: inherit;
+  background: var(--ui-surface, #102a24);
+  resize: vertical;
+  white-space: pre;
+}
+.initial-input-json .trade-play-actions {
+  margin-top: 12px;
+}
+.initial-input-contract {
+  min-width: 0;
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--ui-border, #688471);
+}
+.initial-input-contract legend {
+  padding: 0 8px;
+}
+@media (max-width: 720px) {
+  .initial-input-editor {
+    padding: 14px;
+  }
+  .initial-input-basis,
+  .initial-input-picker,
+  .initial-input-fields {
+    grid-template-columns: 1fr;
+  }
+}

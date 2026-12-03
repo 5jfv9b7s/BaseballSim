@@ -1,8 +1,10 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome } from './main-entry.ts';
 import { test, expect } from '@playwright/test';
 import type { WorldWorkerResponse } from '../src/world-worker.ts';
 
 async function observe(page: import('@playwright/test').Page, legacy = false) {
+  await useFullWorldResponses(page);
   await page.addInitScript((legacy) => {
     const NativeWorker = Worker;
     Reflect.set(window, 'leagueCommands', 0);

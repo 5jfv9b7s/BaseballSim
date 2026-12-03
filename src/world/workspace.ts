@@ -1,3 +1,4 @@
+import type { WorldViewFrame } from './view-transport.ts';
 import type { ReportWorkProgress } from './work-progress.ts';
 import type {
   TradeInspectionRequest,
@@ -25,14 +26,17 @@ interface Context {
 }
 export type WorkspaceRequest =
   | WorldCommand
-  | { kind: 'query' }
+  | { kind: 'query'; responseFormat?: 'full' | 'shared' }
   | { kind: 'inspectStorage' }
   | (TradeInspectionRequest & { kind: 'inspectTrade' })
   | (Context & { kind: 'exportSnapshot'; slot: WorldSlotKind })
   | (Context & { kind: 'importSnapshot'; bytes: Uint8Array; requestId: string })
   | (Context & { kind: 'openPlay'; targetLocalWorldId: string; slot: WorldSlotKind });
-export type WorkspaceResponse = ({ ok: true } | { ok: false; error: string }) & {
-  view: WorldView;
+export type WorkspaceResponse = WorkspaceResult<WorldView>;
+export type WorkspaceFrameResponse = WorkspaceResult<WorldViewFrame>;
+
+type WorkspaceResult<View> = ({ ok: true } | { ok: false; error: string }) & {
+  view: View;
   newPlayOptions: NewPlayOptions;
   plays: StoredPlay[];
   playListError?: string;
@@ -130,10 +134,32 @@ export class WorldWorkspace {
     await this.controller.initializeStorage();
   }
 
-  async handle(request: WorkspaceRequest, report?: ReportWorkProgress): Promise<WorkspaceResponse> {
+  handle(request: WorkspaceRequest, report?: ReportWorkProgress): Promise<WorkspaceResponse> {
+    return this.respond(request, report, 'full');
+  }
+
+  handleForWorker(request: WorkspaceRequest): Promise<WorkspaceFrameResponse> {
+    return this.respond(request, undefined, 'frame');
+  }
+
+  private respond(
+    request: WorkspaceRequest,
+    report: ReportWorkProgress | undefined,
+    mode: 'full',
+  ): Promise<WorkspaceResponse>;
+  private respond(
+    request: WorkspaceRequest,
+    report: ReportWorkProgress | undefined,
+    mode: 'frame',
+  ): Promise<WorkspaceFrameResponse>;
+  private async respond(
+    request: WorkspaceRequest,
+    report: ReportWorkProgress | undefined,
+    mode: 'full' | 'frame',
+  ): Promise<WorkspaceResult<WorldView | WorldViewFrame>> {
     try {
       const before = this.controller.context();
-      let dispatched: WorldView | undefined;
+      let dispatched: WorldView | WorldViewFrame | undefined;
       let inspection: StorageInspection | undefined;
       let tradeInspection: TradeInspectionReport | undefined;
       let backup: WorkspaceResponse['backup'];
@@ -189,14 +215,18 @@ export class WorldWorkspace {
             before.slots.storageRevision === 0,
           '以前の保存があります。保存を読み込むか、新規プレイを作成してください',
         );
-        const view = await this.controller.dispatch(request, report);
-        dispatched = view;
-        if (view.slots.storageRevision !== before.slots.storageRevision) await this.refreshPlays();
+        dispatched =
+          mode === 'frame'
+            ? await this.controller.dispatchFrame(request, report)
+            : await this.controller.dispatch(request, report);
+        if (this.controller.context().slots.storageRevision !== before.slots.storageRevision)
+          await this.refreshPlays();
       }
       report?.({ stage: 'project', message: '画面に表示する情報を準備しています' });
       return {
         ok: true,
-        view: dispatched ?? this.controller.query(),
+        view:
+          dispatched ?? (mode === 'frame' ? this.controller.queryFrame() : this.controller.query()),
         plays: this.plays,
         newPlayOptions: structuredClone(this.newPlayOptions),
         ...(this.playListError ? { playListError: this.playListError } : {}),
@@ -210,7 +240,7 @@ export class WorldWorkspace {
       return {
         ok: false,
         error: error instanceof Error ? error.message : '保存の処理に失敗しました',
-        view: this.controller.query(),
+        view: mode === 'frame' ? this.controller.queryFrame() : this.controller.query(),
         plays: this.plays,
         newPlayOptions: structuredClone(this.newPlayOptions),
       };

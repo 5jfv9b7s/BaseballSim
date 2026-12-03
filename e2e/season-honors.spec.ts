@@ -1,3 +1,4 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { selectSaveChoice } from './saved-play.ts';
 import { openDevelopmentHome, reloadDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page } from '@playwright/test';
@@ -15,6 +16,7 @@ async function menu(page: Page, name: string) {
     .click();
 }
 async function start(page: Page) {
+  await useFullWorldResponses(page);
   await page.addInitScript(() => {
     Reflect.set(window, 'honorsCommands', 0);
     const NativeWorker = Worker;

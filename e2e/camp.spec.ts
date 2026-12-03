@@ -1,3 +1,4 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page } from '@playwright/test';
 import type { WorldView } from '../src/world/controller.ts';
@@ -8,6 +9,7 @@ test.beforeAll(async () => {
   fixture = await campSaveFixture();
 });
 async function observe(page: Page, mode: 'current' | 'failOnce' = 'current') {
+  await useFullWorldResponses(page);
   await page.addInitScript((mode) => {
     const NativeWorker = Worker;
     Reflect.set(window, 'trainingCommands', []);

@@ -1,8 +1,10 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page } from '@playwright/test';
 import type { WorldView } from '../src/world/controller.ts';
 
 async function observe(page: Page, legacy = false) {
+  await useFullWorldResponses(page);
   await page.addInitScript((legacy) => {
     const NativeWorker = Worker;
     Reflect.set(window, 'leaderboardReadCommands', 0);

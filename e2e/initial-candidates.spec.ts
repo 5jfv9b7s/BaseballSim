@@ -1,9 +1,11 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page } from '@playwright/test';
 import type { InitialDataResponse } from '../src/initial-data/controller.ts';
 import type { WorldView } from '../src/world/controller.ts';
 
 async function openCandidates(page: Page) {
+  await useFullWorldResponses(page);
   await page.addInitScript(() => {
     const NativeWorker = Worker;
     Reflect.set(window, 'candidateWorldCommands', 0);

@@ -1,9 +1,11 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome, reloadDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page } from '@playwright/test';
 import type { WorldView } from '../src/world/controller.ts';
 
 test.setTimeout(150000);
 async function start(page: Page, legacy = false) {
+  await useFullWorldResponses(page);
   await page.addInitScript((legacy) => {
     const NativeWorker = Worker;
     Reflect.set(window, 'seasonGrowthCommands', []);

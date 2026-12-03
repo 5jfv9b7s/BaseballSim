@@ -1,3 +1,4 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome, reloadDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page } from '@playwright/test';
 import type { WorldView } from '../src/world/controller.ts';
@@ -5,6 +6,7 @@ import { pitchNames } from '../src/data/pitch-types/index.ts';
 
 test.setTimeout(180000);
 async function observe(page: Page) {
+  await useFullWorldResponses(page);
   await page.addInitScript(() => {
     const Native = Worker;
     Reflect.set(window, 'learningCommands', []);

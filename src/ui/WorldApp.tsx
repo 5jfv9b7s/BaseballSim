@@ -1,3 +1,4 @@
+import { WorldViewReceiver } from '../world/view-transport.ts';
 import { SaveSlotSummary } from './SaveSlots.tsx';
 import type {
   TradeInspectionProposal,
@@ -33,7 +34,7 @@ import { allWorldSquads } from '../world/squads.ts';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { LoadingOverlay, LoadingScreen } from './LoadingScreen.tsx';
 import type { WorldAction, WorldCommand, WorldView } from '../world/controller.ts';
-import type { WorldWorkerResponse } from '../world-worker.ts';
+import type { WorldWorkerMessage, WorldWorkerResponse } from '../world-worker.ts';
 import { paintBeforeWork } from './paint-before-work.ts';
 import { TitleScreen } from './TitleScreen.tsx';
 import './world.css';
@@ -498,8 +499,53 @@ export function WorldApp({
   useEffect(() => {
     const instance = new Worker(new URL('../world-worker.ts', import.meta.url), { type: 'module' });
     worker.current = instance;
-    instance.onmessage = ({ data }: MessageEvent<WorldWorkerResponse>) => {
+    const receiver = new WorldViewReceiver();
+    let refreshingView = false;
+    let refreshWasProgress = false;
+    instance.onmessage = ({ data: message }: MessageEvent<WorldWorkerMessage>) => {
       if (worker.current !== instance) return;
+      let data: WorldWorkerResponse;
+      try {
+        data = { ...message, view: receiver.read(message.view) };
+      } catch {
+        // 基準が欠けた表示を混ぜない。最新表示だけを再取得し、ゲーム指示は再送しない。
+        refreshWasProgress ||= auto.current || lastAction.current === 'saveProgress';
+        auto.current = false;
+        pending.current = false;
+        setRunning(false);
+        setBusy(false);
+        pendingInspection.current?.reject(
+          new Error('表示を更新できませんでした。再確認してください。'),
+        );
+        pendingInspection.current = null;
+        setError('表示を更新できなかったため、進行を停止しました。');
+        if (!refreshingView) {
+          refreshingView = true;
+          pending.current = true;
+          lastAction.current = 'query';
+          setBusy(true);
+          void postRequest({ kind: 'query' });
+        }
+        return;
+      }
+      if (refreshingView) {
+        refreshingView = false;
+        if (refreshWasProgress && data.view.unsavedChanges) {
+          const target = progressTarget.current;
+          progressStop.current =
+            target && reachedProgressTarget(data.view.currentDate, target) ? 'complete' : 'paused';
+          if (target) {
+            // 取得し直した状態を保存して停止する。試合・日次更新は追加実行しない。
+            auto.current = true;
+            setRunning(true);
+          } else markProgressSaveFailed(true);
+        } else {
+          progressTarget.current = null;
+          markProgressSaveFailed(false);
+        }
+        refreshWasProgress = false;
+        setMessage('最新の表示を取得しました。進行は停止しています。');
+      }
       const completedAction = lastAction.current;
       pending.current = false;
       setBusy(false);
@@ -711,7 +757,7 @@ export function WorldApp({
     pending.current = true;
     lastAction.current = 'query';
     setBusy(true);
-    void postRequest({ kind: 'query' });
+    void postRequest({ kind: 'query', responseFormat: 'shared' });
     return () => {
       auto.current = false;
       pendingInspection.current?.reject(new Error('画面を閉じたため確認を終了しました。'));

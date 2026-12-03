@@ -1,3 +1,4 @@
+import { WorldViewSender, type WorldViewFrame } from './view-transport.ts';
 import type { ReportWorkProgress } from './work-progress.ts';
 import { CompletedProjectionCache } from './completed-projection-cache.ts';
 import { inspectWorldTrade } from './trade-inspection.ts';
@@ -145,6 +146,7 @@ export type WorldContext = Pick<
 /** Workerが直列実行する正本。期間進行中は未保存を明示し、停止時にまとめて保存する。 */
 export class WorldController {
   private world: WorldRecord;
+  private readonly viewSender = new WorldViewSender();
   private revision = 0;
   private slots = emptyWorldSlots();
   private storageError: string | null = null;
@@ -275,6 +277,11 @@ export class WorldController {
 
   query(): WorldView {
     return structuredClone(this.projectView());
+  }
+
+  /** Worker向けの全表示。queryは共有基準を作り直せる読取要求。 */
+  queryFrame(): WorldViewFrame {
+    return this.viewSender.encode(this.projectView(), true);
   }
 
   private display(game: GameRecord) {
@@ -450,6 +457,14 @@ export class WorldController {
   }
 
   async dispatch(command: WorldCommand, report?: ReportWorkProgress): Promise<WorldView> {
+    return structuredClone(await this.apply(command, report));
+  }
+
+  async dispatchFrame(command: WorldCommand, report?: ReportWorkProgress): Promise<WorldViewFrame> {
+    return this.viewSender.encode(await this.apply(command, report), command.kind === 'load');
+  }
+
+  private async apply(command: WorldCommand, report?: ReportWorkProgress): Promise<WorldView> {
     id(command.commandId);
     ensure(command.localWorldId === this.localWorldId, '対象のローカル世界が異なります');
     integer(command.expectedStateRevision, 0, Number.MAX_SAFE_INTEGER - 1, '状態版');
@@ -490,7 +505,7 @@ export class WorldController {
     if (prior) {
       ensure(prior === fingerprint, '同じ指示IDの内容が異なります');
       const response = this.recentResponses.get(command.commandId);
-      return response ? structuredClone(response) : this.query();
+      return response ?? this.projectView();
     }
     ensure(command.expectedStateRevision === this.revision, '古い世界状態への指示です');
     ensure(this.processed.size < 10000, '指示上限です。手動保存して再読み込みしてください');
@@ -624,6 +639,6 @@ export class WorldController {
     this.recentResponses.set(command.commandId, view);
     if (this.recentResponses.size > 16)
       this.recentResponses.delete(this.recentResponses.keys().next().value!);
-    return structuredClone(view);
+    return view;
   }
 }

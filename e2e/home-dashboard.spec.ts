@@ -1,3 +1,4 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome } from './main-entry.ts';
 import { leagueStandings } from '../src/world/league-standings.ts';
 import { test, expect, type Page } from '@playwright/test';
@@ -5,6 +6,7 @@ import type { WorldView } from '../src/world/controller.ts';
 
 /** 独立したテスト用ブラウザでWorkerの実応答を観測する。ゲーム指示は追加しない。 */
 async function observeHome(page: Page) {
+  await useFullWorldResponses(page);
   await page.addInitScript(() => {
     const OriginalWorker = Worker;
     Reflect.set(window, 'homeCommands', 0);

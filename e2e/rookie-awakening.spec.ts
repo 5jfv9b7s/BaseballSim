@@ -1,3 +1,4 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page } from '@playwright/test';
 import type { WorldView } from '../src/world/controller.ts';
@@ -18,6 +19,7 @@ for (const width of [1280, 390, 320])
     await page.setViewportSize({ width, height: 960 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    await useFullWorldResponses(page);
     await page.addInitScript(() => {
       const NativeWorker = Worker;
       Reflect.set(window, 'rookieCommands', 0);

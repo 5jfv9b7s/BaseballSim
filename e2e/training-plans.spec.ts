@@ -1,3 +1,4 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome, reloadDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page } from '@playwright/test';
 import type { WorldView } from '../src/world/controller.ts';
@@ -5,6 +6,7 @@ import type { WorldView } from '../src/world/controller.ts';
 test.setTimeout(120000);
 
 async function observe(page: Page, mode: 'current' | 'legacy' | 'failOnce' = 'current') {
+  await useFullWorldResponses(page);
   await page.addInitScript((mode) => {
     const NativeWorker = Worker;
     Reflect.set(window, 'trainingCommands', []);

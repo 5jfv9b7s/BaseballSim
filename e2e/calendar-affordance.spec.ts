@@ -1,8 +1,10 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { openDevelopmentHome } from './main-entry.ts';
 import { expect, test, type Page } from '@playwright/test';
 import type { WorldView } from '../src/world/controller.ts';
 
 async function openCalendar(page: Page) {
+  await useFullWorldResponses(page);
   await page.addInitScript(() => {
     const OriginalWorker = Worker;
     Reflect.set(window, 'calendarCommands', 0);

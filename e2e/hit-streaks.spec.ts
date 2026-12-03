@@ -1,3 +1,4 @@
+import { useFullWorldResponses } from './world-response-mode.ts';
 import { selectSaveChoice } from './saved-play.ts';
 import { openDevelopmentHome, reloadDevelopmentHome } from './main-entry.ts';
 import { test, expect, type Page, type Locator } from '@playwright/test';
@@ -10,6 +11,7 @@ const read = (page: Page) =>
 const commands = (page: Page) =>
   page.evaluate(() => Reflect.get(window, 'streakCommands')) as Promise<number>;
 async function start(page: Page) {
+  await useFullWorldResponses(page);
   await page.addInitScript(() => {
     const NativeWorker = Worker;
     Reflect.set(window, 'streakCommands', 0);

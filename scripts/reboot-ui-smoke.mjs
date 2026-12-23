@@ -28,9 +28,39 @@ try {
   );
   await start.click();
   await wait();
-  await page.getByRole('heading', { name: '青凪ハーバーズ', exact: true }).waitFor();
+  await page.getByRole('heading', { name: '青凪ハーバーズ', level: 1, exact: true }).waitFor();
   await page.screenshot({ path: '.tmp/reboot-qa/home-desktop.png', fullPage: true });
+  const cards = page.getByRole('region', { name: '球団情報カード', exact: true });
+  assert.equal(
+    await cards.getByRole('button', { name: /結果を見る|この日を含めて進める/ }).count(),
+    6,
+  );
+  assert.equal(
+    await page.getByRole('progressbar', { name: '自球団のシーズン進行' }).getAttribute('max'),
+    '6',
+  );
+  await cards.getByRole('button', { name: '次の情報カード', exact: true }).click();
+  await cards.getByRole('heading', { name: '順位', exact: true }).waitFor();
+  await cards.getByRole('button', { name: '次の情報カード', exact: true }).click();
+  await cards.getByText('105,000,000円', { exact: true }).waitFor();
+  for (const label of ['打撃', '投手']) {
+    await cards.getByRole('button', { name: label, exact: true }).click();
+    await cards.getByText('まだ記録がありません', { exact: true }).waitFor();
+  }
+  await cards.getByRole('button', { name: '日程・結果', exact: true }).click();
+  await cards
+    .getByRole('button', { name: /この日を含めて進める/ })
+    .nth(2)
+    .click();
+  const confirmation = page.getByRole('dialog', { name: '日程を進めますか？' });
+  assert.match(await confirmation.innerText(), /最大3日、指定日を含めて/);
+  await confirmation.getByRole('button', { name: 'キャンセル', exact: true }).click();
+  assert.equal(
+    await page.getByRole('progressbar', { name: '自球団のシーズン進行' }).getAttribute('value'),
+    '0',
+  );
   const nav = page.getByRole('navigation', { name: 'メインメニュー' });
+  assert.equal(await nav.getByRole('button').count(), 5);
   await nav.getByRole('button', { name: '編成', exact: true }).click();
   const first = page.getByLabel('1番の選手', { exact: true });
   const nextId = await page.getByLabel('2番の選手', { exact: true }).inputValue();
@@ -55,7 +85,18 @@ try {
   assert.equal(await page.getByLabel('1番の選手', { exact: true }).inputValue(), nextId);
   await nav.getByRole('button', { name: 'ホーム', exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileCards = page.getByRole('region', { name: '球団情報カード', exact: true });
+  await mobileCards.getByRole('button', { name: '順位', exact: true }).click();
   await page.screenshot({ path: '.tmp/reboot-qa/home-mobile.png', fullPage: true });
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const label of ['日程・結果', '順位', '収支', '打撃', '投手']) {
+    await mobileCards.getByRole('button', { name: label, exact: true }).click();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+      `320px / ${label}`,
+    );
+  }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   assert.equal(overflow, false);
   assert.deepEqual(errors, []);
@@ -63,7 +104,17 @@ try {
     JSON.stringify({
       status: 'passed',
       pageErrors: errors.length,
-      checked: ['new', 'lineup', '22 abilities', 'manual save', 'reload', 'mobile overflow'],
+      checked: [
+        'new',
+        'five home cards',
+        'inclusive date confirmation and cancel',
+        'five home menus',
+        'lineup',
+        '22 abilities',
+        'manual save',
+        'reload',
+        '390px and 320px overflow',
+      ],
       calculatedGames: 0,
       screenshots: '.tmp/reboot-qa/home-*.png',
     }),

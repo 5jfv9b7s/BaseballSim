@@ -4,9 +4,10 @@ import { battingAverage, era, playerStats } from '../stats.ts';
 import type { RebootCommand, RebootResponse, SaveSlot } from '../types.ts';
 import type { GameRecord } from '../../game/types.ts';
 import { PlayerDetail } from './PlayerDetail.tsx';
-import { TeamMark, Standings } from './Standings.tsx';
+import { Standings } from './Standings.tsx';
 import { playerName as name, money } from './format.ts';
 import './reboot.css';
+import { HomeDashboard } from './HomeDashboard.tsx';
 
 type Page = 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'offseason' | 'saves';
 const pages: [Page, string][] = [
@@ -163,7 +164,7 @@ export default function RebootApp() {
     (value) => /^(0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value)),
   );
   return (
-    <div className="r-shell">
+    <div className={`r-shell${c && page === 'home' ? ' r-home-shell' : ''}`}>
       <aside className="r-sidebar">
         <div className="r-brand">
           <span className="r-diamond" />
@@ -194,27 +195,29 @@ export default function RebootApp() {
         </small>
       </aside>
       <main className="r-main">
-        <header className="r-top">
-          <div>
-            <p className="r-kicker">PENNANT PROTOTYPE</p>
-            <h1>{pages.find(([value]) => value === page)![1]}</h1>
-          </div>
-          <div>
-            {c ? (
-              <>
-                <strong>{c.season.year} SEASON</strong>
-                <span>
-                  {c.season.phase === 'offseason'
-                    ? 'オフシーズン'
-                    : c.season.dates[c.season.dayIndex]}
-                </span>
-                <span>{club?.name}</span>
-              </>
-            ) : (
-              <span>4球団・各6試合の複数年試作</span>
-            )}
-          </div>
-        </header>
+        {!(c && page === 'home') && (
+          <header className="r-top">
+            <div>
+              <p className="r-kicker">PENNANT PROTOTYPE</p>
+              <h1>{pages.find(([value]) => value === page)![1]}</h1>
+            </div>
+            <div>
+              {c ? (
+                <>
+                  <strong>{c.season.year} SEASON</strong>
+                  <span>
+                    {c.season.phase === 'offseason'
+                      ? 'オフシーズン'
+                      : c.season.dates[c.season.dayIndex]}
+                  </span>
+                  <span>{club?.name}</span>
+                </>
+              ) : (
+                <span>4球団・各6試合の複数年試作</span>
+              )}
+            </div>
+          </header>
+        )}
         {error && (
           <div className="r-error" role="alert">
             {error}
@@ -280,121 +283,18 @@ export default function RebootApp() {
           </section>
         )}
         {c && club && page === 'home' && (
-          <>
-            <section className="r-match">
-              <div className="r-heading">
-                <span className="r-kicker">
-                  {c.season.phase === 'regular' ? 'TODAY’S GAME' : 'SEASON COMPLETE'}
-                </span>
-                <span>
-                  {c.season.phase === 'regular'
-                    ? c.season.dates[c.season.dayIndex]
-                    : `${c.season.year}年度`}
-                </span>
-              </div>
-              {c.season.phase === 'regular' ? (
-                (() => {
-                  const today = c.season.games.find(
-                    (g) =>
-                      g.date === c.season.dates[c.season.dayIndex] &&
-                      (g.homeClubId === club.clubId || g.awayClubId === club.clubId),
-                  )!;
-                  const home = c.clubs.find((v) => v.clubId === today.homeClubId)!,
-                    away = c.clubs.find((v) => v.clubId === today.awayClubId)!;
-                  return (
-                    <>
-                      <div className="r-matchup">
-                        <div>
-                          <TeamMark club={away} />
-                          <h2>{away.name}</h2>
-                          <small>AWAY</small>
-                        </div>
-                        <b>VS</b>
-                        <div>
-                          <TeamMark club={home} />
-                          <h2>{home.name}</h2>
-                          <small>HOME</small>
-                        </div>
-                      </div>
-                      <button
-                        className="r-primary"
-                        disabled={disabled}
-                        onClick={() => void send({ kind: 'advance', days: 1 })}
-                      >
-                        今日を進める <span>全2試合</span>
-                      </button>
-                    </>
-                  );
-                })()
-              ) : (
-                <>
-                  <h2>シーズンの記録を、次の世代へ。</h2>
-                  <p>引退予定と更新条件を確認し、翌年の日程を始めます。</p>
-                  <button className="r-primary" onClick={() => setPage('offseason')}>
-                    オフシーズンへ
-                  </button>
-                </>
-              )}
-            </section>
-            <div className="r-summary">
-              <div>
-                <span>球団資金</span>
-                <b>{money(club.cashYen)}</b>
-              </div>
-              <div>
-                <span>今季の試合</span>
-                <b>
-                  {
-                    c.season.games.filter(
-                      (g) =>
-                        g.result && (g.homeClubId === club.clubId || g.awayClubId === club.clubId),
-                    ).length
-                  }{' '}
-                  / 6
-                </b>
-              </div>
-              <div>
-                <span>残した年度</span>
-                <b>{c.archives.length} 年</b>
-              </div>
-            </div>
-            <h2 className="r-section-title">LEAGUE / 順位</h2>
-            <Standings c={c} year={c.season.year} />
-            <div className="r-heading">
-              <h2 className="r-section-title">RECENT / 直近の試合</h2>
-              <button onClick={() => setPage('schedule')}>日程を見る</button>
-            </div>
-            <div className="r-recent">
-              {c.season.games
-                .filter(
-                  (g) => g.result && (g.homeClubId === club.clubId || g.awayClubId === club.clubId),
-                )
-                .slice(-3)
-                .map((g) => {
-                  const own = g.homeClubId === club.clubId ? 'home' : 'away';
-                  return (
-                    <button
-                      key={g.gameId}
-                      disabled={busy || !g.recordRef}
-                      onClick={() => openGame(g.gameId)}
-                    >
-                      <small>{g.date}</small>
-                      <b>
-                        {g.result!.winner === 'draw' ? '△' : g.result!.winner === own ? '〇' : '✕'}
-                        　{g.result!.score.away} − {g.result!.score.home}
-                      </b>
-                      <span>
-                        {
-                          c.clubs.find(
-                            (v) => v.clubId === (own === 'home' ? g.awayClubId : g.homeClubId),
-                          )!.name
-                        }
-                      </span>
-                    </button>
-                  );
-                })}
-            </div>
-          </>
+          <HomeDashboard
+            key={c.careerId}
+            c={c}
+            club={club}
+            disabled={disabled}
+            busy={busy}
+            onNavigate={setPage}
+            onAdvance={() => void send({ kind: 'advance', days: 1 })}
+            onAdvanceTo={setTarget}
+            onOpenGame={openGame}
+            onOpenPlayer={openPlayer}
+          />
         )}
         {c && (page === 'schedule' || page === 'records') && selectedSeason && (
           <>

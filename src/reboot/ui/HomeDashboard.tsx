@@ -5,6 +5,7 @@ import { standings } from '../stats.ts';
 import { TeamMark } from './Standings.tsx';
 import { money, playerName } from './format.ts';
 import { homeLeaders } from './home-data.ts';
+import { HomeCardPager, useHomeCardPageSizes } from './HomeCardPaging.tsx';
 import scheduleIcon from '../../ui/icons/schedule.svg';
 import lineupIcon from '../../ui/icons/lineup.svg';
 import teamIcon from '../../ui/icons/team.svg';
@@ -51,6 +52,8 @@ export function HomeDashboard({
   onOpenPlayer: (id: string) => void;
 }) {
   const [card, setCard] = useState(0);
+  const sizes = useHomeCardPageSizes();
+  const [paging, setPaging] = useState<{ key: string; page: number } | null>(null);
   const rows = useMemo(() => standings(c, c.season), [c]);
   const own = rows.find((r) => r.clubId === club.clubId)!;
   const games = c.season.games.filter(
@@ -82,6 +85,20 @@ export function HomeDashboard({
     games.filter((g) => g.homeClubId === club.clubId).length * c.rules.homeGameRevenueYen;
   const completed = games.filter((g) => g.result).length;
   const last = games.filter((g) => g.result).at(-1);
+  const size = card === 0 ? sizes.schedule : sizes.leaders;
+  const total = card === 0 ? games.length : leaders.length;
+  const pagingKey = `${c.season.year}/${date}/${card}/${size}`;
+  const currentIndex = Math.max(
+    0,
+    games.findIndex((g) => g.date === date),
+  );
+  const defaultPage = card === 0 ? Math.floor(currentIndex / size) : 0;
+  const listPage = Math.min(
+    Math.max(0, Math.ceil(total / size) - 1),
+    paging?.key === pagingKey ? paging.page : defaultPage,
+  );
+  const start = listPage * size;
+  const setListPage = (page: number) => setPaging({ key: pagingKey, page });
   const moveCard = (delta: number) =>
     setCard((current) => (current + delta + cards.length) % cards.length);
 
@@ -257,7 +274,7 @@ export function HomeDashboard({
             {card === 0 && (
               <>
                 <div className="rh-schedule">
-                  {games.map((g) => {
+                  {games.slice(start, start + size).map((g) => {
                     const side = g.homeClubId === club.clubId ? 'home' : 'away';
                     const opponent = c.clubs.find(
                       (v) => v.clubId === (side === 'home' ? g.awayClubId : g.homeClubId),
@@ -301,9 +318,14 @@ export function HomeDashboard({
                     );
                   })}
                 </div>
-                <button className="rh-more" onClick={() => onNavigate('schedule')}>
-                  日程を開く →
-                </button>
+                <HomeCardPager
+                  page={listPage}
+                  size={size}
+                  total={total}
+                  label="日程"
+                  onPage={setListPage}
+                  onOpen={() => onNavigate('schedule')}
+                />
               </>
             )}
             {card === 1 && (
@@ -400,7 +422,7 @@ export function HomeDashboard({
                         </tr>
                       </thead>
                       <tbody>
-                        {leaders.map((row) => (
+                        {leaders.slice(start, start + size).map((row) => (
                           <tr key={row.playerId} data-own={row.clubId === club.clubId}>
                             <th scope="row">
                               <button onClick={() => onOpenPlayer(row.playerId)}>
@@ -422,9 +444,14 @@ export function HomeDashboard({
                     <p>試合が終わると、ここに成績が並びます。</p>
                   </div>
                 )}
-                <button className="rh-more" onClick={() => onNavigate('records')}>
-                  年度記録を開く →
-                </button>
+                <HomeCardPager
+                  page={listPage}
+                  size={size}
+                  total={total}
+                  label="年度記録"
+                  onPage={setListPage}
+                  onOpen={() => onNavigate('records')}
+                />
               </>
             )}
           </div>

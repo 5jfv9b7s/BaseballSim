@@ -814,3 +814,384 @@
     font-size: 14px;
   }
 }
+
+/* PCのホームは、画面の高さからヘッダー・メニューを引いた範囲を中央に配分する。 */
+@media (min-width: 900px) and (min-height: 600px) {
+  .r-home-shell .r-main {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    gap: 10px;
+    padding: 12px clamp(20px, 2.5vw, 40px) 8px;
+  }
+  .r-home-shell footer {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 4px 0 0;
+    line-height: 1.5;
+  }
+  .r-home-shell .r-error {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 10px 14px;
+  }
+  .r-home-shell .r-error button {
+    display: inline-block;
+    margin: 0 0 0 12px;
+  }
+  .rh-home {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .rh-mode {
+    padding: 0;
+  }
+  .rh-header {
+    grid-template-columns: auto minmax(0, 1fr) minmax(180px, 240px);
+    gap: 20px;
+    padding-bottom: 10px;
+  }
+  .rh-date {
+    padding-right: 20px;
+  }
+  .rh-date time {
+    font-size: 32px;
+  }
+  .rh-club h1 {
+    font-size: 24px;
+  }
+  .rh-club .r-mark {
+    width: 48px;
+    height: 48px;
+    font-size: 17px;
+  }
+  .rh-progress {
+    display: block;
+    grid-column: auto;
+  }
+  .rh-progress > div {
+    min-width: 0;
+  }
+  .rh-progress progress {
+    margin-top: 8px;
+  }
+  .rh-stage {
+    min-height: 0;
+    align-items: stretch;
+    gap: 20px;
+    padding: 0;
+  }
+  .rh-fixture {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .rh-fixture-bar {
+    flex-shrink: 0;
+    padding: 10px 16px;
+  }
+  .rh-fixture-bar h2 {
+    font-size: 16px;
+  }
+  .rh-versus {
+    flex: 1;
+    align-content: center;
+    gap: 40px;
+    padding: 12px 20px;
+  }
+  .rh-side {
+    margin-bottom: 8px;
+  }
+  .rh-team .r-mark {
+    width: clamp(56px, 8svh, 80px);
+    height: clamp(56px, 8svh, 80px);
+    font-size: 24px;
+  }
+  .rh-team h3 {
+    font-size: 22px;
+    margin: 8px -8px 0;
+  }
+  .rh-team-record {
+    margin-bottom: 8px;
+  }
+  .rh-vs {
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .rh-starter {
+    padding-top: 8px;
+  }
+  .rh-starter > small {
+    margin-bottom: 4px;
+  }
+  .rh-match-meta {
+    font-size: 12px;
+  }
+  .rh-start {
+    grid-template-columns: minmax(0, 1.5fr) minmax(130px, 1fr);
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 20px;
+  }
+  .rh-home .rh-play {
+    min-width: 0;
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 12px;
+    font-size: 22px;
+  }
+  .rh-start .rh-play {
+    grid-area: 1 / 1;
+  }
+  .rh-play > span {
+    margin-left: 12px;
+  }
+  .rh-start > small {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .rh-home .rh-edit {
+    grid-area: 1 / 2;
+    padding: 8px 4px;
+    font-size: 14px;
+  }
+  .rh-match-footer {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 16px;
+  }
+  .rh-season-end {
+    flex: 1;
+    min-height: 0;
+    padding: 16px 20px;
+  }
+  .rh-info {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .rh-info-heading {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .rh-info-heading h2 {
+    font-size: 16px;
+  }
+  .rh-info-body {
+    flex: 1;
+    min-height: 0;
+    padding: 10px 14px 0;
+    overflow: auto;
+  }
+  .rh-asof {
+    margin: 0 0 6px;
+    line-height: 1.4;
+  }
+  .rh-home .rh-schedule button {
+    min-height: 44px;
+    padding: 4px 8px;
+  }
+  .rh-home .rh-more {
+    min-height: 44px;
+    margin: 0 0 0 auto;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .rh-table th,
+  .rh-table td {
+    padding: 6px;
+  }
+  .rh-table tbody th,
+  .rh-table tbody td {
+    padding: 0 6px;
+  }
+  .rh-home .rh-table th button {
+    padding: 4px 2px;
+  }
+  .rh-cash {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 0;
+  }
+  .rh-cash > strong {
+    text-align: right;
+    font-size: 28px;
+  }
+  .rh-cash > small {
+    display: none;
+  }
+  .rh-finances {
+    margin: 6px 0;
+  }
+  .rh-finances > div {
+    padding: 9px 0;
+  }
+  .rh-finances dt small {
+    display: inline;
+    margin: 0 0 0 6px;
+  }
+  .rh-note {
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .rh-empty {
+    min-height: 160px;
+  }
+  .rh-card-controls {
+    flex-shrink: 0;
+    padding: 4px 8px;
+  }
+  .rh-home .rh-menu button {
+    min-height: 68px;
+    padding: 8px 14px;
+    gap: 12px;
+  }
+  .rh-menu button > span {
+    font-size: 18px;
+  }
+  .rh-menu img {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* 高さが限られるPCでは、球団マークと球団名を横に並べて先発・開始操作を残す。 */
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 740px) {
+  .rh-side {
+    margin-bottom: 4px;
+  }
+  .rh-starter {
+    padding-top: 4px;
+  }
+  .rh-start {
+    padding: 8px 20px;
+    gap: 4px 12px;
+  }
+  .rh-home .rh-play {
+    min-height: 48px;
+  }
+  .rh-home {
+    gap: 8px;
+  }
+  .rh-team {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+  }
+  .rh-side {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .rh-team .r-mark {
+    grid-area: 2 / 1 / 4 / 2;
+    width: 52px;
+    height: 52px;
+    font-size: 20px;
+  }
+  .rh-team h3 {
+    grid-area: 2 / 2;
+    margin: 0;
+    font-size: 18px;
+    text-align: left;
+  }
+  .rh-team-record {
+    grid-area: 3 / 2;
+    margin: 0;
+    text-align: left;
+  }
+  .rh-starter {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  .rh-versus {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .rh-cash > strong {
+    font-size: 24px;
+  }
+  .rh-leader-label {
+    margin-bottom: 6px;
+  }
+  .rh-leader-label small {
+    margin-top: 2px;
+  }
+}
+
+.rh-page-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 44px;
+}
+.rh-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+}
+.rh-home .rh-page-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  background: transparent;
+  border-color: transparent;
+  color: #d6eafa;
+  font-size: 24px;
+}
+.rh-home .rh-page-actions button:hover:not(:disabled) {
+  background: #26465e;
+}
+.rh-page-actions > span {
+  white-space: nowrap;
+  font-size: 12px;
+  color: #bfd5e4;
+}
+
+@media (min-width: 900px) and (max-width: 1100px) and (min-height: 600px) {
+  .rh-menu button small {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (max-width: 1100px) and (min-height: 600px) and (max-height: 740px) {
+  .rh-versus {
+    gap: 24px;
+    padding: 8px 12px;
+  }
+  .rh-team {
+    column-gap: 8px;
+  }
+  .rh-team h3 {
+    font-size: 17px;
+  }
+  .rh-start {
+    padding: 8px 12px;
+  }
+}
+
+/* 特に低いウィンドウでは、重複するモード名だけを省いて操作と試合情報を優先する。 */
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 640px) {
+  .rh-mode {
+    display: none;
+  }
+  .rh-home {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+}
+
+/* 保存失敗などの通知があるときは、復旧操作を押し出さず通常の縦配置を許可する。 */
+@media (min-width: 900px) and (min-height: 600px) {
+  .r-home-shell:has(.r-error) .r-main {
+    height: auto;
+    min-height: 100svh;
+  }
+  .r-home-shell:has(.r-error) .rh-stage {
+    min-height: 480px;
+  }
+}

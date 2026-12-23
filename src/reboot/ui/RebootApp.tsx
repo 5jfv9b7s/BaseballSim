@@ -132,9 +132,12 @@ export default function RebootApp() {
   const selectedSeason = c && [...c.archives, c.season].find((s) => s.year === activeYear);
   const players = useMemo(
     () =>
-      c?.players.filter(
-        (p) => (includeRetired || !p.retiredOn) && (name(p) + p.playerId).includes(search),
-      ) ?? [],
+      c?.players
+        .filter((p) => (includeRetired || !p.retiredOn) && (name(p) + p.playerId).includes(search))
+        .sort(
+          (a, b) =>
+            Number(b.clubId === c.controlledClubId) - Number(a.clubId === c.controlledClubId),
+        ) ?? [],
     [c, includeRetired, search],
   );
   const player =
@@ -173,13 +176,16 @@ export default function RebootApp() {
           <small>BASEBALL SIM / REBOOT R1</small>
         </div>
         <nav aria-label="メインメニュー">
-          {pages.map(([value, label]) => (
+          {pages.map(([value, label], index) => (
             <button
               key={value}
               onClick={() => setPage(value)}
               aria-current={page === value ? 'page' : undefined}
             >
-              {label}
+              <span className="r-nav-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{label}</span>
             </button>
           ))}
         </nav>
@@ -653,6 +659,7 @@ export default function RebootApp() {
                       return (
                         <button
                           key={slot}
+                          data-empty={!s}
                           disabled={!s || disabled}
                           onClick={() => {
                             if (
@@ -665,6 +672,9 @@ export default function RebootApp() {
                             }
                           }}
                         >
+                          <span className="r-slot-index" aria-hidden="true">
+                            {{ manual: '01', auto: '02', previousAuto: '03' }[slot]}
+                          </span>
                           <span>{slotLabels[slot]}</span>
                           <b>{s ? `${s.year}年度 / ${s.date}` : '空き'}</b>
                           <small>

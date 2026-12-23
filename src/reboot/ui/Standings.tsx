@@ -38,6 +38,7 @@ export function Standings({ c, year }: { c: Career; year: number }) {
               <th scope="row">
                 <span className="r-color" style={{ background: row.color }} />
                 {row.name}
+                {row.clubId === c.controlledClubId && <span className="r-own-label">自球団</span>}
               </th>
               <td>{row.games}</td>
               <td>{row.wins}</td>

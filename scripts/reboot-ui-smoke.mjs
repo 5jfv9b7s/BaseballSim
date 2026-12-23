@@ -60,9 +60,47 @@ try {
     await page.getByRole('progressbar', { name: '自球団のシーズン進行' }).getAttribute('value'),
     '0',
   );
+  for (const [width, height] of [
+    [1366, 768],
+    [1280, 720],
+    [1280, 640],
+    [900, 600],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const label of ['日程・結果', '順位', '収支', '打撃', '投手']) {
+      await cards
+        .getByRole('group', { name: '情報カードを選択' })
+        .getByRole('button', { name: label, exact: true })
+        .click();
+      assert.equal(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollHeight > innerHeight + 1 ||
+            document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+        `${width}x${height} / ${label}`,
+      );
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await cards
+    .getByRole('group', { name: '情報カードを選択' })
+    .getByRole('button', { name: '日程・結果', exact: true })
+    .click();
+  const pager = cards.getByRole('group', { name: '日程のページ切替' });
+  await pager.getByRole('button', { name: '次の日程', exact: true }).click();
+  assert.match(await pager.innerText(), /4–6 \/ 6/);
+  await pager.getByRole('button', { name: '前の日程', exact: true }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: '.tmp/reboot-qa/home-desktop.png', fullPage: true });
   const nav = page.getByRole('navigation', { name: 'メインメニュー' });
   assert.equal(await nav.getByRole('button').count(), 5);
+  await nav.getByRole('button', { name: '日程', exact: true }).click();
+  assert.equal(await page.locator('.r-calendar > button').count(), 6);
+  await page.screenshot({ path: '.tmp/reboot-qa/ui-schedule.png' });
   await nav.getByRole('button', { name: '編成', exact: true }).click();
+  await page.screenshot({ path: '.tmp/reboot-qa/ui-lineup.png' });
   const first = page.getByLabel('1番の選手', { exact: true });
   const nextId = await page.getByLabel('2番の選手', { exact: true }).inputValue();
   await first.selectOption(nextId);
@@ -70,9 +108,17 @@ try {
   assert.equal(await first.inputValue(), nextId);
   await nav.getByRole('button', { name: '選手', exact: true }).click();
   assert.equal((await page.getByRole('meter').count()) >= 22, true);
+  await page.screenshot({ path: '.tmp/reboot-qa/ui-players.png' });
+  await nav.getByRole('button', { name: '年度記録', exact: true }).click();
+  await page.getByRole('heading', { name: '年度記録', level: 1, exact: true }).waitFor();
+  await page.screenshot({ path: '.tmp/reboot-qa/ui-records.png' });
+  await nav.getByRole('button', { name: 'オフ', exact: true }).click();
+  await page.getByRole('heading', { name: 'オフ', level: 1, exact: true }).waitFor();
+  await page.screenshot({ path: '.tmp/reboot-qa/ui-offseason.png' });
   await nav.getByRole('button', { name: 'セーブ', exact: true }).click();
   await page.getByRole('button', { name: '現在のプレイを手動保存', exact: true }).click();
   await wait();
+  await page.screenshot({ path: '.tmp/reboot-qa/ui-saves.png' });
   await page.reload();
   await wait();
   await nav.getByRole('button', { name: 'セーブ', exact: true }).click();
@@ -98,6 +144,15 @@ try {
       `320px / ${label}`,
     );
   }
+  for (const label of ['日程', '編成', '選手', '年度記録', 'オフ', 'セーブ']) {
+    await nav.getByRole('button', { name: label, exact: true }).click();
+    await page.getByRole('heading', { name: label, level: 1, exact: true }).waitFor();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+      `320px / ${label}`,
+    );
+  }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   assert.equal(overflow, false);
   assert.deepEqual(errors, []);
@@ -108,13 +163,15 @@ try {
       checked: [
         'new',
         'five home cards',
+        'desktop viewport fit and card paging',
+        'schedule, lineup, players, records, offseason and saves',
         'inclusive date confirmation and cancel',
         'five home menus',
         'lineup',
         '22 abilities',
         'manual save',
         'reload',
-        '390px and 320px overflow',
+        '390px home and 320px all main pages overflow',
       ],
       calculatedGames: 0,
       screenshots: '.tmp/reboot-qa/home-*.png',

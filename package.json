@@ -33,7 +33,12 @@
     "cloudflare:prepare": "npm run build && node cloudflare-test/prepare.mjs && node cloudflare-test/check.mjs",
     "cloudflare:check": "node cloudflare-test/check.mjs",
     "cloudflare:dry-run": "node cloudflare-test/check.mjs && wrangler deploy --dry-run --config wrangler.test.jsonc",
-    "cloudflare:dev": "node cloudflare-test/check.mjs && wrangler dev --config wrangler.test.jsonc --ip 127.0.0.1 --port 8787 --local"
+    "cloudflare:dev": "node cloudflare-test/check.mjs && wrangler dev --config wrangler.test.jsonc --ip 127.0.0.1 --port 8787 --local",
+    "dev:reboot": "vite --config vite.reboot.config.ts",
+    "build:reboot": "vite build --config vite.reboot.config.ts",
+    "typecheck:reboot": "tsc --noEmit -p tsconfig.reboot.json",
+    "smoke:reboot": "node scripts/reboot-smoke.ts",
+    "smoke:reboot:ui": "node scripts/reboot-ui-smoke.mjs"
   },
   "dependencies": {
     "dexie": "4.4.6",

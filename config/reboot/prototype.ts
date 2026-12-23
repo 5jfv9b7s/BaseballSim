@@ -1,0 +1,23 @@
+/** R1の仮定。未校正の架空小リーグであり、正式制度・査定・NPBルールではない。 */
+export const prototypeRules = {
+  version: 'reboot-rules-v1',
+  startYear: 2026,
+  startMonthDay: '04-01',
+  rounds: 2,
+  initialCashYen: 120_000_000,
+  salaryYen: 1_000_000,
+  annualBaseRevenueYen: 40_000_000,
+  homeGameRevenueYen: 1_000_000,
+  retireAtAge: 38,
+  rookieAge: 18,
+  rookieVariationMilli: 8_000,
+  dailyGrowthMilli: 70,
+  growthChanceMinimum: 0.25,
+  growthChanceAmbitionWeight: 0.75,
+  annualDeclineMilli: 900,
+  energyUseMilli: 9_000,
+  pitchEnergyUseMilli: 110,
+  dailyRecoveryMilli: 12_000,
+  dailyFatigueRecoveryMilli: 3_000,
+  maxGameEvents: 12_000,
+} as const;

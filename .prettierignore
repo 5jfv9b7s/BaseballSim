@@ -19,3 +19,5 @@ package-lock.json
 dist-cloudflare-test/
 .cloudflare-test-stage-*/
 .wrangler/
+
+dist-reboot/

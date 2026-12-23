@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/reboot", "config/reboot", "vite.reboot.config.ts", "scripts/reboot-smoke.ts"]
+}

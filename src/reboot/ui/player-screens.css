@@ -1,0 +1,544 @@
+/* 選手プレートと情報欄は編成・選手一覧で共通。位置は文字でも識別する。 */
+.rp-position {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  min-height: 30px;
+  flex-shrink: 0;
+  background: #dce4eb;
+  border: 1px solid #8c9ba8;
+  border-radius: 2px;
+  color: #193045;
+  font-size: 14px;
+  font-weight: 750;
+}
+.rp-position[data-group='pitcher'] {
+  background: #edb0b3;
+}
+.rp-position[data-group='catcher'] {
+  background: #c9c2ec;
+}
+.rp-position[data-group='infield'] {
+  background: #ebd78c;
+}
+.rp-position[data-group='outfield'] {
+  background: #a0d5ba;
+}
+.rp-plate {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 7px;
+  border: 1px solid #adbdc8;
+  border-radius: 2px;
+  color: var(--r-ink);
+  background: linear-gradient(100deg, #f8fafb, #dee7ed);
+  text-align: left;
+}
+.rp-plate b {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.rp-plate .rp-hand {
+  color: #385064;
+  font-size: 12px;
+  text-align: right;
+}
+.rp-plate[aria-pressed='true'] {
+  border-color: #69d6ff;
+  background: #d6f0fc;
+  box-shadow:
+    inset 3px 0 #0876b9,
+    0 0 0 1px #69d6ff;
+}
+.rp-plate:hover:not(:disabled) {
+  border-color: #63c8eb;
+  background: #fff;
+}
+.rp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rp-tabs button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 2px;
+  font-size: 14px;
+}
+.rp-tabs button[aria-pressed='true'],
+.rp-tabs button[aria-pressed='true']:hover:not(:disabled) {
+  color: #fff;
+  background: linear-gradient(110deg, #0969a4, #1588a3);
+  border-color: #84d9f5;
+  box-shadow: inset 0 -3px #96e5fa;
+}
+.rp-rank {
+  font-style: normal;
+  font-weight: 850;
+  color: #cce4f4;
+}
+.rp-rank[data-rank='SS'],
+.rp-rank[data-rank='S'] {
+  color: #f5bcdf;
+}
+.rp-rank[data-rank='A'] {
+  color: #f0bd8e;
+}
+.rp-rank[data-rank='B'] {
+  color: #e7d48e;
+}
+.rp-rank[data-rank='C'] {
+  color: #b1dab5;
+}
+.rp-text-button {
+  width: 100%;
+  margin-top: 14px;
+  text-align: left;
+  font-size: 13px;
+}
+.rp-facts {
+  margin: 0;
+}
+.rp-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--r-border);
+}
+.rp-facts dt {
+  color: var(--r-muted);
+  font-size: 13px;
+}
+.rp-facts dd {
+  margin: 0;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.rp-facts .rp-small-value {
+  font-size: 13px;
+}
+.rf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 0 16px;
+}
+.rf-toolbar p {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  font-size: 14px;
+}
+.rf-toolbar p span {
+  color: var(--r-muted);
+  font-size: 13px;
+}
+.rf-board {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.05fr) minmax(170px, 0.9fr) minmax(130px, 0.7fr) minmax(
+      280px,
+      1.5fr
+    );
+  gap: 10px;
+  align-items: start;
+}
+.rf-column {
+  min-width: 0;
+  min-height: 490px;
+  border: 1px solid var(--r-border);
+  background: #10283dcc;
+}
+.rf-column h2,
+.rp-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--r-border);
+  background: var(--r-panel-head);
+  font-size: 14px;
+}
+.rf-column h2 small {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.rf-column-body {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+}
+.rf-order-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  border-radius: 2px;
+}
+.rf-order-row > div {
+  min-width: 0;
+}
+.rf-order-number {
+  color: #c5deee;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+}
+.rf-order-row[data-drop='true'] {
+  outline: 3px solid var(--r-accent);
+  outline-offset: 2px;
+  background: #246b87;
+}
+.rf-board [draggable='true'],
+.rf-board [draggable='true'] button {
+  cursor: grab;
+}
+.rf-board [draggable='true']:active {
+  cursor: grabbing;
+}
+.rf-reserve {
+  min-width: 0;
+}
+.rf-pitcher-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+  padding-bottom: 10px;
+}
+.rf-pitcher-row small {
+  grid-column: 2;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rf-pending {
+  margin: 4px 0;
+  font-size: 13px;
+  color: var(--r-muted);
+  line-height: 1.9;
+}
+.rf-selected {
+  min-width: 0;
+  border: 1px solid #689bb9;
+  border-top: 3px solid var(--r-accent);
+  background: var(--r-panel);
+  padding: 14px;
+}
+.rf-selected-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.rf-selected-heading h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.rf-selected-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--r-muted);
+}
+.rf-selected .r-state {
+  margin-bottom: 16px;
+  gap: 16px;
+}
+.rf-selected .r-state span {
+  width: auto;
+  flex: 1;
+}
+.rf-selected .rp-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 3px;
+}
+.rf-selected .rp-tabs button {
+  padding: 8px 5px;
+  font-size: 13px;
+}
+.rf-selected-content {
+  min-height: 280px;
+  padding: 14px 0;
+}
+.rf-selected-content .r-abilities {
+  gap: 12px;
+}
+.rf-selected-content .r-abilities b {
+  font-size: 17px;
+}
+.rf-selected-content h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.rf-change {
+  padding-top: 12px;
+  border-top: 1px solid var(--r-border);
+}
+.rf-change label {
+  font-size: 13px;
+}
+.rf-help {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  font-size: 14px;
+}
+/* 選手一覧は小さなプレートを一覧、右側を詳細とし、二重に能力を羅列しない。 */
+.rp-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.3fr) minmax(180px, 1fr) minmax(140px, 0.8fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+.rp-filters .r-check {
+  align-self: center;
+  margin: 0;
+  padding-top: 20px;
+}
+.rp-directory-screen .r-directory {
+  grid-template-columns: minmax(245px, 0.85fr) minmax(0, 2fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+.rp-directory-list {
+  min-width: 0;
+  position: sticky;
+  top: 16px;
+  border: 1px solid var(--r-border);
+  background: #10283d;
+}
+.rp-list-heading span {
+  color: var(--r-muted);
+  font-size: 13px;
+}
+.rp-list-scroll {
+  max-height: max(260px, calc(100dvh - 290px));
+  overflow: auto;
+  padding: 8px;
+  scrollbar-gutter: stable;
+}
+.rp-list-scroll section {
+  padding: 0 2px 8px;
+}
+.rp-list-scroll h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 0;
+  margin: 0;
+  color: var(--r-muted);
+  font-size: 13px;
+}
+.rp-list-scroll h2 small {
+  padding: 2px 4px;
+  border: 1px solid #638da7;
+  color: #c8e8fa;
+  font-size: 11px;
+}
+.rp-list-scroll h2 > span {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 12px;
+}
+.rp-list-scroll .rp-plate {
+  margin-bottom: 5px;
+}
+.rp-no-results {
+  margin: 8px;
+  color: var(--r-muted);
+  font-size: 14px;
+}
+.rp-directory-screen .r-player-detail {
+  padding: 20px;
+}
+.rp-profile-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.rp-profile-header > .rp-position {
+  width: 44px;
+  height: 48px;
+  font-size: 22px;
+}
+.rp-profile-header .r-kicker {
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+.rp-profile-header h2 {
+  font-size: 26px;
+}
+.rp-profile-header p:last-child {
+  margin: 0;
+  font-size: 13px;
+  color: var(--r-muted);
+}
+.rp-profile-header .r-state {
+  margin-left: auto;
+  gap: 18px;
+}
+.rp-profile-header .r-state span {
+  width: 110px;
+}
+.rp-affiliation {
+  margin-bottom: 16px;
+  color: var(--r-muted);
+  font-size: 13px;
+}
+.rp-detail-content {
+  padding-top: 4px;
+}
+.rp-ability-group h3 {
+  margin-top: 18px;
+  margin-bottom: 12px;
+  padding: 7px 10px;
+  font-size: 15px;
+}
+.rp-ability-group .r-abilities > div {
+  padding-bottom: 7px;
+}
+.rp-ability-group .r-abilities {
+  gap: 10px 20px;
+}
+.rp-detail-content > label {
+  margin: 18px 0;
+  max-width: 320px;
+}
+.rp-model-note {
+  color: var(--r-muted);
+  font-size: 13px;
+}
+@media (max-width: 1280px) {
+  .rf-board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(280px, 1.3fr);
+  }
+  .rf-farm {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    min-height: 0;
+  }
+  .rf-selected {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .rf-column:not(.rf-farm) {
+    min-height: 0;
+    align-self: stretch;
+  }
+  .rp-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rp-filters .r-check {
+    padding-top: 22px;
+  }
+  .rp-directory-screen .r-directory {
+    grid-template-columns: 225px minmax(0, 1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .rf-board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .rf-selected {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .rf-selected-content {
+    min-height: 0;
+  }
+  .rf-selected .r-abilities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rp-directory-screen .r-directory {
+    grid-template-columns: 1fr;
+  }
+  .rp-directory-list {
+    position: static;
+  }
+  .rp-list-scroll {
+    max-height: 240px;
+  }
+}
+@media (max-width: 560px) {
+  .rf-toolbar {
+    align-items: stretch;
+  }
+  .rf-toolbar .rp-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .rf-board {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rf-column,
+  .rf-selected {
+    width: 100%;
+  }
+  .rf-column-body {
+    gap: 6px;
+    padding: 10px;
+  }
+  .rf-selected .r-abilities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rf-help span {
+    line-height: 1.7;
+  }
+  .rp-filters {
+    gap: 12px;
+    grid-template-columns: 1fr;
+  }
+  .rp-filters .r-check {
+    padding-top: 4px;
+  }
+  .rp-directory-screen .r-player-detail {
+    padding: 14px;
+  }
+  .rp-profile-header .r-state {
+    width: 100%;
+    margin-left: 0;
+  }
+  .rp-profile-header .r-state span {
+    width: auto;
+    flex: 1;
+  }
+  .rp-profile-header > div:nth-child(2) {
+    min-width: 0;
+  }
+  .rp-profile-header h2 {
+    font-size: 23px;
+  }
+  .rp-directory-screen .r-player-detail .rp-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+  }
+  .rp-directory-screen .r-player-detail .rp-tabs button {
+    padding: 8px 5px;
+    font-size: 13px;
+  }
+  .rp-affiliation {
+    overflow-wrap: anywhere;
+  }
+  .rp-ability-group .r-abilities {
+    gap: 10px 12px;
+  }
+  .rp-ability-group .r-abilities b {
+    font-size: 16px;
+  }
+}

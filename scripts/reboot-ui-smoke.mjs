@@ -101,14 +101,69 @@ try {
   await page.screenshot({ path: '.tmp/reboot-qa/ui-schedule.png' });
   await nav.getByRole('button', { name: '編成', exact: true }).click();
   await page.screenshot({ path: '.tmp/reboot-qa/ui-lineup.png' });
+  const formation = page.getByRole('region', { name: '球団編成', exact: true });
+  const rows = formation.locator('.rf-order-row');
   const first = page.getByLabel('1番の選手', { exact: true });
-  const nextId = await page.getByLabel('2番の選手', { exact: true }).inputValue();
+  const nextId = await rows.nth(1).getAttribute('data-player-id');
   await first.selectOption(nextId);
   await wait();
   assert.equal(await first.inputValue(), nextId);
+  const reserve = formation.locator('.rf-reserve').first();
+  const reserveId = await reserve.getAttribute('data-player-id');
+  await reserve.dragTo(rows.nth(2));
+  await wait();
+  assert.equal(await rows.nth(2).getAttribute('data-player-id'), reserveId);
+  assert.equal(await formation.locator('.rf-reserve').count(), 3);
+  const orderIds = await rows.evaluateAll((items) => items.map((v) => v.dataset.playerId));
+  assert.equal(new Set(orderIds).size, 9);
+  const info = formation.getByRole('region', { name: '選択選手情報', exact: true });
+  await info.getByRole('button', { name: '成績', exact: true }).click();
+  await rows.nth(0).getByRole('button').click();
+  assert.equal(
+    await info.getByRole('button', { name: '成績', exact: true }).getAttribute('aria-pressed'),
+    'true',
+  );
+  await info.getByRole('button', { name: '年度別・通算を開く →', exact: true }).click();
+  await page.getByRole('heading', { name: '年度別と通算', exact: true }).waitFor();
+  await nav.getByRole('button', { name: '編成', exact: true }).click();
+  await formation.getByRole('button', { name: '投手オーダー', exact: true }).click();
+  assert.equal(await formation.locator('.rf-pitcher-row').count(), 3);
+  await page.screenshot({ path: '.tmp/reboot-qa/ui-pitcher-lineup.png' });
+  await formation.getByRole('button', { name: '野手オーダー', exact: true }).click();
+  await info.getByRole('button', { name: '能力', exact: true }).click();
+  await page.screenshot({ path: '.tmp/reboot-qa/ui-lineup.png' });
   await nav.getByRole('button', { name: '選手', exact: true }).click();
-  assert.equal((await page.getByRole('meter').count()) >= 22, true);
+  await page
+    .getByRole('region', { name: '選手詳細', exact: true })
+    .getByRole('button', { name: '能力', exact: true })
+    .click();
+  assert.equal(await page.getByRole('meter').count(), 24);
   await page.screenshot({ path: '.tmp/reboot-qa/ui-players.png' });
+  await page.getByLabel('所属球団', { exact: true }).selectOption('club-h');
+  await page.getByLabel('選手の区分', { exact: true }).selectOption('pitchers');
+  const directory = page.getByLabel('選手を選択', { exact: true });
+  assert.equal(await directory.locator('.rp-plate').count(), 3);
+  const detail = page.getByRole('region', { name: '選手詳細', exact: true });
+  await detail.getByRole('button', { name: '状態・成長', exact: true }).click();
+  await page.getByLabel('継続する練習', { exact: true }).selectOption('rest');
+  await wait();
+  assert.equal(await page.getByLabel('継続する練習', { exact: true }).inputValue(), 'rest');
+  await directory.locator('.rp-plate').nth(1).click();
+  assert.equal(
+    await detail
+      .getByRole('button', { name: '状態・成長', exact: true })
+      .getAttribute('aria-pressed'),
+    'true',
+  );
+  await detail.getByRole('button', { name: '成績', exact: true }).click();
+  await detail.getByRole('heading', { name: '年度別と通算', exact: true }).waitFor();
+  await detail.getByRole('button', { name: '能力', exact: true }).click();
+  assert.equal(await detail.getByRole('meter').count(), 24);
+  await detail.getByText('持ち球', { exact: true }).waitFor();
+  await page.getByLabel('選手検索', { exact: true }).fill('存在しない選手検索');
+  await page.getByRole('heading', { name: '選手が見つかりません', exact: true }).waitFor();
+  await page.getByRole('button', { name: '検索条件をクリア', exact: true }).click();
+  assert.equal(await directory.locator('.rp-plate').count(), 60);
   await nav.getByRole('button', { name: '年度記録', exact: true }).click();
   await page.getByRole('heading', { name: '年度記録', level: 1, exact: true }).waitFor();
   await page.screenshot({ path: '.tmp/reboot-qa/ui-records.png' });
@@ -167,7 +222,8 @@ try {
         'schedule, lineup, players, records, offseason and saves',
         'inclusive date confirmation and cancel',
         'five home menus',
-        'lineup',
+        'lineup selection and bench drag, unique roster, pitcher view',
+        'player filters, empty search, info tabs retained and training',
         '22 abilities',
         'manual save',
         'reload',

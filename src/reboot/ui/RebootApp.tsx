@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LOADING_TIPS } from '../../ui/loading-tips.ts';
 import { battingAverage, era, playerStats } from '../stats.ts';
 import type { RebootCommand, RebootResponse, SaveSlot } from '../types.ts';
 import type { GameRecord } from '../../game/types.ts';
-import { PlayerDetail } from './PlayerDetail.tsx';
+import { FormationScreen } from './FormationScreen.tsx';
+import { PlayerDirectory } from './PlayerDirectory.tsx';
+import type { PlayerInfoTab } from './PlayerPanels.tsx';
 import { Standings } from './Standings.tsx';
 import { playerName as name, money } from './format.ts';
 import './reboot.css';
@@ -41,15 +43,13 @@ export default function RebootApp() {
     [page, setPage] = useState<Page>('home');
   const [seed, setSeed] = useState('20261223'),
     [newClub, setNewClub] = useState('club-h');
-  const [playerId, setPlayerId] = useState(''),
-    [search, setSearch] = useState(''),
-    [includeRetired, setIncludeRetired] = useState(false);
+  const [playerId, setPlayerId] = useState('');
+  const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
   const [year, setYear] = useState<number | null>(null),
     [game, setGame] = useState<GameRecord | null>(null);
   const [salaries, setSalaries] = useState<Record<string, string>>({}),
     [ack, setAck] = useState(false);
-  const [target, setTarget] = useState<number | null>(null),
-    [dragged, setDragged] = useState('');
+  const [target, setTarget] = useState<number | null>(null);
   const c = reply?.view?.career,
     unsaved = !!reply?.view?.unsaved,
     disabled = busy || stopped || unsaved;
@@ -130,24 +130,9 @@ export default function RebootApp() {
   const activeYear =
     c && [...c.archives, c.season].find((s) => s.year === year) ? year! : c?.season.year;
   const selectedSeason = c && [...c.archives, c.season].find((s) => s.year === activeYear);
-  const players = useMemo(
-    () =>
-      c?.players
-        .filter((p) => (includeRetired || !p.retiredOn) && (name(p) + p.playerId).includes(search))
-        .sort(
-          (a, b) =>
-            Number(b.clubId === c.controlledClubId) - Number(a.clubId === c.controlledClubId),
-        ) ?? [],
-    [c, includeRetired, search],
-  );
-  const player =
-    players.find((p) => p.playerId === playerId) ??
-    players.find((p) => p.clubId === c?.controlledClubId) ??
-    players[0];
-  const openPlayer = (id: string) => {
-    setSearch('');
-    if (c?.players.find((p) => p.playerId === id)?.retiredOn) setIncludeRetired(true);
+  const openPlayer = (id: string, tab: PlayerInfoTab = 'abilities') => {
     setPlayerId(id);
+    setPlayerTab(tab);
     setPage('players');
   };
   const openGame = (id: string) => {
@@ -420,110 +405,25 @@ export default function RebootApp() {
           </>
         )}
         {c && club && page === 'lineup' && (
-          <>
-            <p>
-              選手をドラッグして入れ替えます。選択欄でも同じ操作ができます。守備位置はこの試作の枠に固定です。
-            </p>
-            <div className="r-lineup">
-              {club.lineup.map((slot, i) => (
-                <div
-                  key={i}
-                  draggable={!disabled}
-                  onDragStart={() => setDragged(slot.playerId)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    if (dragged && !disabled)
-                      void send({ kind: 'lineup', slot: i, playerId: dragged });
-                    setDragged('');
-                  }}
-                >
-                  <b>{i + 1}</b>
-                  <span>{slot.position}</span>
-                  <label>
-                    <span className="r-sr-only">{i + 1}番の選手</span>
-                    <select
-                      disabled={disabled}
-                      value={slot.playerId}
-                      aria-label={`${i + 1}番の選手`}
-                      onChange={(e) =>
-                        void send({ kind: 'lineup', slot: i, playerId: e.target.value })
-                      }
-                    >
-                      {c.players
-                        .filter(
-                          (p) =>
-                            p.clubId === club.clubId &&
-                            !p.retiredOn &&
-                            !club.pitcherIds.includes(p.playerId),
-                        )
-                        .map((p) => (
-                          <option key={p.playerId} value={p.playerId}>
-                            {name(p)} / {p.profile.primaryPosition}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  <button onClick={() => openPlayer(slot.playerId)}>詳細</button>
-                </div>
-              ))}
-            </div>
-            <h3>投手ローテーション</h3>
-            <div className="r-roster">
-              {club.pitcherIds.map((id) => {
-                const p = c.players.find((v) => v.playerId === id)!;
-                return (
-                  <button key={id} onClick={() => openPlayer(id)}>
-                    <b>{name(p)}</b>
-                    <span>{p.pitches.length}球種</span>
-                    <small>先発を日替わりで交替</small>
-                  </button>
-                );
-              })}
-            </div>
-            <p>一軍二軍登録・当日ベンチ・救援の詳細指定：工事中</p>
-          </>
+          <FormationScreen
+            key={c.careerId}
+            c={c}
+            club={club}
+            disabled={disabled}
+            send={send}
+            onOpenPlayer={openPlayer}
+          />
         )}
         {c && page === 'players' && (
-          <>
-            <div className="r-heading">
-              <label>
-                選手検索
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="名前・選手ID"
-                />
-              </label>
-              <label className="r-check">
-                <input
-                  type="checkbox"
-                  checked={includeRetired}
-                  onChange={(e) => setIncludeRetired(e.target.checked)}
-                />
-                引退選手も表示
-              </label>
-            </div>
-            <div className="r-directory">
-              <div className="r-player-list">
-                {players.map((p) => (
-                  <button
-                    key={p.playerId}
-                    aria-pressed={p.playerId === player?.playerId}
-                    onClick={() => setPlayerId(p.playerId)}
-                  >
-                    <small>
-                      {p.profile.primaryPosition} /{' '}
-                      {p.retiredOn ? '引退' : c.clubs.find((v) => v.clubId === p.clubId)?.name}
-                    </small>
-                    <b>{name(p)}</b>
-                    <span>{p.profile.birthDate.slice(0, 4)}年生</span>
-                  </button>
-                ))}
-              </div>
-              {player && <PlayerDetail c={c} p={player} send={send} disabled={disabled} />}
-            </div>
-          </>
+          <PlayerDirectory
+            key={c.careerId}
+            c={c}
+            playerId={playerId}
+            initialTab={playerTab}
+            onSelect={setPlayerId}
+            send={send}
+            disabled={disabled}
+          />
         )}
         {c && club && page === 'offseason' && (
           <>

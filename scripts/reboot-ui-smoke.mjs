@@ -15,7 +15,8 @@ const wait = async () => {
   await page.getByRole('status').waitFor({ state: 'hidden', timeout: 60000 });
 };
 try {
-  await page.goto('http://127.0.0.1:5174/reboot.html', { timeout: 60000 });
+  await page.goto('http://127.0.0.1:5174/', { timeout: 60000 });
+  assert.equal(new URL(page.url()).pathname, '/reboot.html');
   const start = page.getByRole('button', { name: '新しい球団史を始める', exact: true });
   await start.waitFor({ state: 'visible', timeout: 60000 });
   await page.waitForFunction(

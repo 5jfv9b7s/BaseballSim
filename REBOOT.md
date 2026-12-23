@@ -9,7 +9,7 @@ cd E:\NoNewFolder\games\baseballSim-reboot
 npm.cmd run dev:reboot
 ```
 
-[新版を開く](http://127.0.0.1:5174/reboot.html)。旧版は隣の`baseballSim`・`develop`・コミット`1a596e1`に保持し、新版は`reboot/pennant-prototype`で開発します。Cloudflareへはデプロイしません。
+[新版を開く](http://127.0.0.1:5174/reboot.html)。専用サーバーでは`http://127.0.0.1:5174/`と`/index.html`も新版入口へ移動します。起動後、新版の保存を選ぶか「新しい球団史を始める」でホームを開きます。旧版は隣の`baseballSim`・`develop`・コミット`1a596e1`に保持し、新版は`reboot/pennant-prototype`で開発します。Cloudflareへはデプロイしません。
 
 1. 操作球団とシードを選び「新しい球団史を始める」。既存の架空4球団から一軍名簿の15人ずつ、計60人を取り込みます。
 2. 「編成」で打順の選手をドラッグ、または選択欄で変更。スタメン同士は入替、控えの選択は枠の守備位置を引き継ぎます。守備位置の枠は固定です。投手は既存の3人を日替わり先発にします。

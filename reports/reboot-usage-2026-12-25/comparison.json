@@ -1,0 +1,1413 @@
+{
+  "old": {
+    "model": "reboot-pennant-v2",
+    "seed": 20261224,
+    "events": 2953264,
+    "conditions": {
+      "version": "reboot-pennant-v2",
+      "annualGrowthBudgetMilli": 2000,
+      "rosterSize": 70,
+      "pitchersPerClub": 35,
+      "firstBatters": 16,
+      "firstPitchers": 15,
+      "rotationSize": 6,
+      "leagueGamesPerOpponent": 25,
+      "interleagueGamesPerOpponent": 3,
+      "playingDaysPerWeek": 6,
+      "starterRestDays": 5,
+      "injuryBaseChance": 0.001,
+      "injuryFatigueChance": 0.003,
+      "injuryMinimumDays": 3,
+      "injuryMaximumDays": 21,
+      "aiFieldingTargetMilli": 50000,
+      "aiEnergyWeight": 1,
+      "aiFatigueWeight": 1,
+      "aiConditionWeight": 1,
+      "aiPitchStaminaWeight": 1,
+      "aiRoleAptitudeWeight": 1,
+      "initialAgeMinimum": 18,
+      "initialAgeRange": 20,
+      "rosterVariationMilli": 6000,
+      "farmFamiliarityGainMilli": 50,
+      "positionExperienceFloorPermille": 700
+    },
+    "teamResults": [
+      {
+        "clubId": "yamato",
+        "leagueId": "east",
+        "name": "大和ブレイヴス",
+        "color": "#a33650",
+        "wins": 95,
+        "losses": 47,
+        "draws": 1,
+        "runsFor": 837,
+        "runsAgainst": 585,
+        "games": 143,
+        "percentage": 0.6690140845070423,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 91.72077777777778,
+        "rotationMeanStamina": 59.26166666666666
+      },
+      {
+        "clubId": "club-a",
+        "leagueId": "east",
+        "name": "星原フォックス",
+        "color": "#315d9c",
+        "wins": 85,
+        "losses": 57,
+        "draws": 1,
+        "runsFor": 723,
+        "runsAgainst": 620,
+        "games": 143,
+        "percentage": 0.5985915492957746,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 89.91211111111112,
+        "rotationMeanStamina": 71.88833333333334
+      },
+      {
+        "clubId": "nanpu",
+        "leagueId": "west",
+        "name": "南風ファルコンズ",
+        "color": "#9b6232",
+        "wins": 84,
+        "losses": 57,
+        "draws": 2,
+        "runsFor": 809,
+        "runsAgainst": 605,
+        "games": 143,
+        "percentage": 0.5957446808510638,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 90.74033333333334,
+        "rotationMeanStamina": 64.806
+      },
+      {
+        "clubId": "takamine",
+        "leagueId": "west",
+        "name": "高嶺スターズ",
+        "color": "#76599b",
+        "wins": 79,
+        "losses": 61,
+        "draws": 3,
+        "runsFor": 698,
+        "runsAgainst": 618,
+        "games": 143,
+        "percentage": 0.5642857142857143,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 93.60288888888888,
+        "rotationMeanStamina": 64.913
+      },
+      {
+        "clubId": "minato",
+        "leagueId": "east",
+        "name": "湊ブルーウェーブ",
+        "color": "#1c7197",
+        "wins": 78,
+        "losses": 65,
+        "draws": 0,
+        "runsFor": 670,
+        "runsAgainst": 581,
+        "games": 143,
+        "percentage": 0.5454545454545454,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 93.20444444444443,
+        "rotationMeanStamina": 71.89866666666667
+      },
+      {
+        "clubId": "seiran",
+        "leagueId": "west",
+        "name": "青嵐ドラゴンズ",
+        "color": "#345eaa",
+        "wins": 74,
+        "losses": 67,
+        "draws": 2,
+        "runsFor": 683,
+        "runsAgainst": 659,
+        "games": 143,
+        "percentage": 0.524822695035461,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 87.5831111111111,
+        "rotationMeanStamina": 65.57333333333334
+      },
+      {
+        "clubId": "kohaku",
+        "leagueId": "east",
+        "name": "湖白スワンズ",
+        "color": "#805c9d",
+        "wins": 75,
+        "losses": 68,
+        "draws": 0,
+        "runsFor": 680,
+        "runsAgainst": 642,
+        "games": 143,
+        "percentage": 0.5244755244755245,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 87.61922222222223,
+        "rotationMeanStamina": 60.910000000000004
+      },
+      {
+        "clubId": "hokuto",
+        "leagueId": "west",
+        "name": "北斗ベアーズ",
+        "color": "#68722a",
+        "wins": 71,
+        "losses": 71,
+        "draws": 1,
+        "runsFor": 627,
+        "runsAgainst": 630,
+        "games": 143,
+        "percentage": 0.5,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 92.12844444444445,
+        "rotationMeanStamina": 71.21266666666668
+      },
+      {
+        "clubId": "sakura",
+        "leagueId": "west",
+        "name": "桜ヶ丘イーグルス",
+        "color": "#ae425f",
+        "wins": 66,
+        "losses": 75,
+        "draws": 2,
+        "runsFor": 609,
+        "runsAgainst": 665,
+        "games": 143,
+        "percentage": 0.46808510638297873,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 88.03188888888889,
+        "rotationMeanStamina": 88.07033333333334
+      },
+      {
+        "clubId": "nishino",
+        "leagueId": "west",
+        "name": "西野タイガース",
+        "color": "#9c7421",
+        "wins": 54,
+        "losses": 88,
+        "draws": 1,
+        "runsFor": 509,
+        "runsAgainst": 714,
+        "games": 143,
+        "percentage": 0.38028169014084506,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 90.31866666666666,
+        "rotationMeanStamina": 77.67566666666666
+      },
+      {
+        "clubId": "asagiri",
+        "leagueId": "east",
+        "name": "朝霧フォックス",
+        "color": "#bc7137",
+        "wins": 52,
+        "losses": 90,
+        "draws": 1,
+        "runsFor": 488,
+        "runsAgainst": 678,
+        "games": 143,
+        "percentage": 0.36619718309859156,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 88.8741111111111,
+        "rotationMeanStamina": 64.1025
+      },
+      {
+        "clubId": "club-h",
+        "leagueId": "east",
+        "name": "青凪ハーバーズ",
+        "color": "#147c79",
+        "wins": 38,
+        "losses": 105,
+        "draws": 0,
+        "runsFor": 449,
+        "runsAgainst": 785,
+        "games": 143,
+        "percentage": 0.26573426573426573,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 79.14544444444445,
+        "rotationMeanStamina": 66.5275
+      }
+    ],
+    "annual": [
+      {
+        "year": 2026,
+        "players": 840,
+        "joined": 0,
+        "pa": 71021,
+        "joinedPA": 0,
+        "joinedShare": 0,
+        "youngPA": 39.36,
+        "joinedOutShare": 0,
+        "youngOutShare": 38.7,
+        "average": 0.31206813675419093,
+        "runs": 3.0553613053613056,
+        "registerChanges": 600,
+        "injuries": 27
+      },
+      {
+        "year": 2027,
+        "players": 840,
+        "joined": 13,
+        "pa": 71159,
+        "joinedPA": 0,
+        "joinedShare": 0,
+        "youngPA": 35.87,
+        "joinedOutShare": 1.93,
+        "youngOutShare": 32.96,
+        "average": 0.3204386869275479,
+        "runs": 3.3455710955710956,
+        "registerChanges": 364,
+        "injuries": 22
+      },
+      {
+        "year": 2028,
+        "players": 840,
+        "joined": 54,
+        "pa": 70516,
+        "joinedPA": 607,
+        "joinedShare": 0.86,
+        "youngPA": 28.87,
+        "joinedOutShare": 6.85,
+        "youngOutShare": 31.71,
+        "average": 0.3197882772787932,
+        "runs": 3.361888111888112,
+        "registerChanges": 376,
+        "injuries": 22
+      },
+      {
+        "year": 2029,
+        "players": 840,
+        "joined": 94,
+        "pa": 70628,
+        "joinedPA": 478,
+        "joinedShare": 0.68,
+        "youngPA": 28.07,
+        "joinedOutShare": 8.79,
+        "youngOutShare": 29.78,
+        "average": 0.32159916148835815,
+        "runs": 3.4283216783216783,
+        "registerChanges": 342,
+        "injuries": 28
+      },
+      {
+        "year": 2030,
+        "players": 840,
+        "joined": 144,
+        "pa": 71402,
+        "joinedPA": 1082,
+        "joinedShare": 1.52,
+        "youngPA": 23.69,
+        "joinedOutShare": 14.35,
+        "youngOutShare": 32.24,
+        "average": 0.3308905927455028,
+        "runs": 3.6392773892773893,
+        "registerChanges": 290,
+        "injuries": 15
+      },
+      {
+        "year": 2031,
+        "players": 840,
+        "joined": 186,
+        "pa": 71477,
+        "joinedPA": 1241,
+        "joinedShare": 1.74,
+        "youngPA": 18.73,
+        "joinedOutShare": 20.07,
+        "youngOutShare": 35,
+        "average": 0.331105451440517,
+        "runs": 3.8566433566433567,
+        "registerChanges": 288,
+        "injuries": 20
+      },
+      {
+        "year": 2032,
+        "players": 840,
+        "joined": 230,
+        "pa": 71681,
+        "joinedPA": 1117,
+        "joinedShare": 1.56,
+        "youngPA": 13.92,
+        "joinedOutShare": 23.95,
+        "youngOutShare": 33.24,
+        "average": 0.33714210664565275,
+        "runs": 4.034382284382285,
+        "registerChanges": 270,
+        "injuries": 26
+      },
+      {
+        "year": 2033,
+        "players": 840,
+        "joined": 277,
+        "pa": 71568,
+        "joinedPA": 1189,
+        "joinedShare": 1.66,
+        "youngPA": 8.33,
+        "joinedOutShare": 27.97,
+        "youngOutShare": 32.73,
+        "average": 0.3430823117338003,
+        "runs": 4.226107226107226,
+        "registerChanges": 242,
+        "injuries": 27
+      },
+      {
+        "year": 2034,
+        "players": 840,
+        "joined": 323,
+        "pa": 71526,
+        "joinedPA": 1033,
+        "joinedShare": 1.44,
+        "youngPA": 1.44,
+        "joinedOutShare": 29.89,
+        "youngOutShare": 29.2,
+        "average": 0.33728120589561905,
+        "runs": 3.9277389277389276,
+        "registerChanges": 210,
+        "injuries": 23
+      },
+      {
+        "year": 2035,
+        "players": 840,
+        "joined": 366,
+        "pa": 71889,
+        "joinedPA": 1386,
+        "joinedShare": 1.93,
+        "youngPA": 1.87,
+        "joinedOutShare": 34.22,
+        "youngOutShare": 29.68,
+        "average": 0.35264574769872054,
+        "runs": 4.534965034965035,
+        "registerChanges": 216,
+        "injuries": 22
+      }
+    ],
+    "samples": [
+      {
+        "year": 2026,
+        "fatigued": 0,
+        "restThreshold": 0,
+        "battersUsed": 179,
+        "joinedBatters": 0,
+        "joinedOnFirst": 0,
+        "joinedUsed": 0,
+        "seconds": 148.96789729999998,
+        "compressedMiB": 66.89654350280762,
+        "age": 27.002380952380953,
+        "ageGroups": {
+          "young": {
+            "players": 313,
+            "pa": 27954,
+            "outs": 18080
+          },
+          "prime": {
+            "players": 204,
+            "pa": 13912,
+            "outs": 10276
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 18644,
+            "outs": 13868
+          },
+          "senior": {
+            "players": 94,
+            "pa": 10511,
+            "outs": 4500
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 71021,
+            "outs": 46724
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        },
+        "battingAverageDistribution": {
+          "n": 128,
+          "minimum": 0.23333333333333334,
+          "p10": 0.2674616695059625,
+          "median": 0.31164901664145234,
+          "p90": 0.344954128440367,
+          "maximum": 0.39622641509433965,
+          "mean": 0.3097352422123973
+        },
+        "earnedRunAverageDistribution": {
+          "n": 177,
+          "minimum": 0.5567010309278351,
+          "p10": 1.728,
+          "median": 2.808,
+          "p90": 4.05,
+          "maximum": 6.428571428571429,
+          "mean": 2.893214950100291
+        },
+        "contact": 69.70589047619058,
+        "power": 69.45377261904764,
+        "stamina": 74.77845595238097
+      },
+      {
+        "year": 2030,
+        "fatigued": 0,
+        "restThreshold": 0,
+        "battersUsed": 170,
+        "joinedBatters": 76,
+        "joinedOnFirst": 2,
+        "joinedUsed": 2,
+        "seconds": 971.5959617999999,
+        "compressedMiB": 337.5010623931885,
+        "age": 27.570238095238096,
+        "ageGroups": {
+          "young": {
+            "players": 289,
+            "pa": 16914,
+            "outs": 14956
+          },
+          "prime": {
+            "players": 207,
+            "pa": 23944,
+            "outs": 12134
+          },
+          "veteran": {
+            "players": 211,
+            "pa": 20365,
+            "outs": 12115
+          },
+          "senior": {
+            "players": 133,
+            "pa": 10179,
+            "outs": 7189
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 696,
+            "pa": 70320,
+            "outs": 39737
+          },
+          "joined": {
+            "players": 144,
+            "pa": 1082,
+            "outs": 6657
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        },
+        "battingAverageDistribution": {
+          "n": 129,
+          "minimum": 0.21330275229357798,
+          "p10": 0.2793594306049822,
+          "median": 0.3298791018998273,
+          "p90": 0.3730407523510972,
+          "maximum": 0.4447632711621234,
+          "mean": 0.32963506180757124
+        },
+        "earnedRunAverageDistribution": {
+          "n": 171,
+          "minimum": 1.134453781512605,
+          "p10": 2.366883116883117,
+          "median": 3.3411371237458196,
+          "p90": 4.811881188118812,
+          "maximum": 6.642857142857143,
+          "mean": 3.4891462765667414
+        },
+        "contact": 69.47740238095236,
+        "power": 69.03465000000006,
+        "stamina": 70.81530714285718
+      },
+      {
+        "year": 2035,
+        "fatigued": 0,
+        "restThreshold": 0,
+        "battersUsed": 170,
+        "joinedBatters": 189,
+        "joinedOnFirst": 7,
+        "joinedUsed": 6,
+        "seconds": 2284.8876748000002,
+        "compressedMiB": 684.2197561264038,
+        "age": 27.284523809523808,
+        "ageGroups": {
+          "young": {
+            "players": 312,
+            "pa": 1344,
+            "outs": 13598
+          },
+          "prime": {
+            "players": 199,
+            "pa": 24143,
+            "outs": 11934
+          },
+          "veteran": {
+            "players": 207,
+            "pa": 33193,
+            "outs": 13564
+          },
+          "senior": {
+            "players": 122,
+            "pa": 13209,
+            "outs": 6724
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 474,
+            "pa": 70503,
+            "outs": 30140
+          },
+          "joined": {
+            "players": 366,
+            "pa": 1386,
+            "outs": 15680
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        },
+        "battingAverageDistribution": {
+          "n": 134,
+          "minimum": 0.22306525037936267,
+          "p10": 0.2901639344262295,
+          "median": 0.34507042253521125,
+          "p90": 0.4146341463414634,
+          "maximum": 0.48174157303370785,
+          "mean": 0.34980156887447783
+        },
+        "earnedRunAverageDistribution": {
+          "n": 176,
+          "minimum": 0.75,
+          "p10": 2.675675675675676,
+          "median": 4.358267716535433,
+          "p90": 5.845360824742268,
+          "maximum": 9.152542372881356,
+          "mean": 4.396629115887889
+        },
+        "contact": 67.9099333333333,
+        "power": 67.80434404761901,
+        "stamina": 65.71422142857142
+      }
+    ],
+    "clubs": [
+      {
+        "club": "星原フォックス",
+        "joinedPA": 0,
+        "pa": 6113,
+        "joinedShare": 0,
+        "lineupContact": 89.91211111111112,
+        "first": 31
+      },
+      {
+        "club": "青凪ハーバーズ",
+        "joinedPA": 1265,
+        "pa": 5701,
+        "joinedShare": 22.19,
+        "lineupContact": 79.14544444444445,
+        "first": 31
+      },
+      {
+        "club": "湖白スワンズ",
+        "joinedPA": 79,
+        "pa": 6027,
+        "joinedShare": 1.31,
+        "lineupContact": 87.61922222222223,
+        "first": 31
+      },
+      {
+        "club": "朝霧フォックス",
+        "joinedPA": 42,
+        "pa": 5820,
+        "joinedShare": 0.72,
+        "lineupContact": 88.8741111111111,
+        "first": 31
+      },
+      {
+        "club": "湊ブルーウェーブ",
+        "joinedPA": 0,
+        "pa": 5947,
+        "joinedShare": 0,
+        "lineupContact": 93.20444444444443,
+        "first": 31
+      },
+      {
+        "club": "大和ブレイヴス",
+        "joinedPA": 0,
+        "pa": 6284,
+        "joinedShare": 0,
+        "lineupContact": 91.72077777777778,
+        "first": 31
+      },
+      {
+        "club": "北斗ベアーズ",
+        "joinedPA": 0,
+        "pa": 5934,
+        "joinedShare": 0,
+        "lineupContact": 92.12844444444445,
+        "first": 31
+      },
+      {
+        "club": "桜ヶ丘イーグルス",
+        "joinedPA": 0,
+        "pa": 5975,
+        "joinedShare": 0,
+        "lineupContact": 88.03188888888889,
+        "first": 31
+      },
+      {
+        "club": "西野タイガース",
+        "joinedPA": 0,
+        "pa": 5917,
+        "joinedShare": 0,
+        "lineupContact": 90.31866666666666,
+        "first": 31
+      },
+      {
+        "club": "青嵐ドラゴンズ",
+        "joinedPA": 0,
+        "pa": 5948,
+        "joinedShare": 0,
+        "lineupContact": 87.5831111111111,
+        "first": 31
+      },
+      {
+        "club": "南風ファルコンズ",
+        "joinedPA": 0,
+        "pa": 6134,
+        "joinedShare": 0,
+        "lineupContact": 90.74033333333334,
+        "first": 31
+      },
+      {
+        "club": "高嶺スターズ",
+        "joinedPA": 0,
+        "pa": 6089,
+        "joinedShare": 0,
+        "lineupContact": 93.60288888888888,
+        "first": 31
+      }
+    ]
+  },
+  "updated": {
+    "model": "reboot-pennant-v3",
+    "seed": 20261224,
+    "events": 2949197,
+    "conditions": {
+      "version": "reboot-pennant-v3",
+      "annualGrowthBudgetMilli": 2000,
+      "rosterSize": 70,
+      "pitchersPerClub": 35,
+      "firstBatters": 16,
+      "firstPitchers": 15,
+      "rotationSize": 6,
+      "leagueGamesPerOpponent": 25,
+      "interleagueGamesPerOpponent": 3,
+      "playingDaysPerWeek": 6,
+      "starterRestDays": 5,
+      "injuryBaseChance": 0.001,
+      "injuryFatigueChance": 0.003,
+      "injuryMinimumDays": 3,
+      "injuryMaximumDays": 21,
+      "aiFieldingTargetMilli": 50000,
+      "aiEnergyWeight": 1,
+      "aiFatigueWeight": 1,
+      "aiConditionWeight": 1,
+      "aiPitchStaminaWeight": 1,
+      "aiRoleAptitudeWeight": 1,
+      "initialAgeMinimum": 18,
+      "initialAgeRange": 20,
+      "rosterVariationMilli": 6000,
+      "farmFamiliarityGainMilli": 50,
+      "positionExperienceFloorPermille": 700,
+      "batterEnergyUseMilli": 13500,
+      "rookieBatterGapMilli": 4000,
+      "reservePracticeMilli": 50
+    },
+    "teamResults": [
+      {
+        "clubId": "minato",
+        "leagueId": "east",
+        "name": "湊ブルーウェーブ",
+        "color": "#1c7197",
+        "wins": 95,
+        "losses": 45,
+        "draws": 3,
+        "runsFor": 693,
+        "runsAgainst": 486,
+        "games": 143,
+        "percentage": 0.6785714285714286,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 94.23533333333334,
+        "rotationMeanStamina": 59.89166666666667
+      },
+      {
+        "clubId": "hokuto",
+        "leagueId": "west",
+        "name": "北斗ベアーズ",
+        "color": "#68722a",
+        "wins": 88,
+        "losses": 47,
+        "draws": 8,
+        "runsFor": 691,
+        "runsAgainst": 485,
+        "games": 143,
+        "percentage": 0.6518518518518519,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 92.35433333333333,
+        "rotationMeanStamina": 69.02550000000001
+      },
+      {
+        "clubId": "takamine",
+        "leagueId": "west",
+        "name": "高嶺スターズ",
+        "color": "#76599b",
+        "wins": 83,
+        "losses": 59,
+        "draws": 1,
+        "runsFor": 679,
+        "runsAgainst": 550,
+        "games": 143,
+        "percentage": 0.5845070422535211,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 91.595,
+        "rotationMeanStamina": 62.13083333333333
+      },
+      {
+        "clubId": "yamato",
+        "leagueId": "east",
+        "name": "大和ブレイヴス",
+        "color": "#a33650",
+        "wins": 72,
+        "losses": 67,
+        "draws": 4,
+        "runsFor": 584,
+        "runsAgainst": 565,
+        "games": 143,
+        "percentage": 0.5179856115107914,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 91.77222222222223,
+        "rotationMeanStamina": 63.105333333333334
+      },
+      {
+        "clubId": "nanpu",
+        "leagueId": "west",
+        "name": "南風ファルコンズ",
+        "color": "#9b6232",
+        "wins": 72,
+        "losses": 67,
+        "draws": 4,
+        "runsFor": 643,
+        "runsAgainst": 649,
+        "games": 143,
+        "percentage": 0.5179856115107914,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 90.95622222222224,
+        "rotationMeanStamina": 71.63333333333333
+      },
+      {
+        "clubId": "kohaku",
+        "leagueId": "east",
+        "name": "湖白スワンズ",
+        "color": "#805c9d",
+        "wins": 69,
+        "losses": 72,
+        "draws": 2,
+        "runsFor": 529,
+        "runsAgainst": 574,
+        "games": 143,
+        "percentage": 0.48936170212765956,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 89.23500000000001,
+        "rotationMeanStamina": 64.27266666666667
+      },
+      {
+        "clubId": "club-a",
+        "leagueId": "east",
+        "name": "星原フォックス",
+        "color": "#315d9c",
+        "wins": 67,
+        "losses": 73,
+        "draws": 3,
+        "runsFor": 544,
+        "runsAgainst": 565,
+        "games": 143,
+        "percentage": 0.4785714285714286,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 88.613,
+        "rotationMeanStamina": 78.86883333333334
+      },
+      {
+        "clubId": "asagiri",
+        "leagueId": "east",
+        "name": "朝霧フォックス",
+        "color": "#bc7137",
+        "wins": 63,
+        "losses": 77,
+        "draws": 3,
+        "runsFor": 507,
+        "runsAgainst": 572,
+        "games": 143,
+        "percentage": 0.45,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 90.11933333333334,
+        "rotationMeanStamina": 70.1965
+      },
+      {
+        "clubId": "sakura",
+        "leagueId": "west",
+        "name": "桜ヶ丘イーグルス",
+        "color": "#ae425f",
+        "wins": 63,
+        "losses": 78,
+        "draws": 2,
+        "runsFor": 505,
+        "runsAgainst": 586,
+        "games": 143,
+        "percentage": 0.44680851063829785,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 87.6247777777778,
+        "rotationMeanStamina": 88.00033333333334
+      },
+      {
+        "clubId": "nishino",
+        "leagueId": "west",
+        "name": "西野タイガース",
+        "color": "#9c7421",
+        "wins": 58,
+        "losses": 80,
+        "draws": 5,
+        "runsFor": 465,
+        "runsAgainst": 593,
+        "games": 143,
+        "percentage": 0.42028985507246375,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 89.66544444444443,
+        "rotationMeanStamina": 78.17333333333333
+      },
+      {
+        "clubId": "seiran",
+        "leagueId": "west",
+        "name": "青嵐ドラゴンズ",
+        "color": "#345eaa",
+        "wins": 55,
+        "losses": 84,
+        "draws": 4,
+        "runsFor": 563,
+        "runsAgainst": 635,
+        "games": 143,
+        "percentage": 0.39568345323741005,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 90.79366666666665,
+        "rotationMeanStamina": 62.74183333333334
+      },
+      {
+        "clubId": "club-h",
+        "leagueId": "east",
+        "name": "青凪ハーバーズ",
+        "color": "#147c79",
+        "wins": 52,
+        "losses": 88,
+        "draws": 3,
+        "runsFor": 477,
+        "runsAgainst": 620,
+        "games": 143,
+        "percentage": 0.37142857142857144,
+        "cashYen": 1315000000,
+        "lineupMeanContact": 83.48522222222223,
+        "rotationMeanStamina": 66.92583333333333
+      }
+    ],
+    "annual": [
+      {
+        "year": 2026,
+        "players": 840,
+        "joined": 0,
+        "pa": 70440,
+        "joinedPA": 0,
+        "joinedShare": 0,
+        "youngPA": 37.56,
+        "joinedOutShare": 0,
+        "youngOutShare": 37.4,
+        "average": 0.3073694381954615,
+        "runs": 2.9743589743589745,
+        "registerChanges": 1360,
+        "injuries": 36
+      },
+      {
+        "year": 2027,
+        "players": 840,
+        "joined": 13,
+        "pa": 70280,
+        "joinedPA": 1099,
+        "joinedShare": 1.56,
+        "youngPA": 36.35,
+        "joinedOutShare": 1.85,
+        "youngOutShare": 32.63,
+        "average": 0.3092063587825405,
+        "runs": 2.914918414918415,
+        "registerChanges": 1058,
+        "injuries": 35
+      },
+      {
+        "year": 2028,
+        "players": 840,
+        "joined": 54,
+        "pa": 70556,
+        "joinedPA": 2261,
+        "joinedShare": 3.2,
+        "youngPA": 30.23,
+        "joinedOutShare": 7.13,
+        "youngOutShare": 32.75,
+        "average": 0.3116236522052097,
+        "runs": 3.087995337995338,
+        "registerChanges": 1112,
+        "injuries": 33
+      },
+      {
+        "year": 2029,
+        "players": 840,
+        "joined": 94,
+        "pa": 70720,
+        "joinedPA": 1729,
+        "joinedShare": 2.44,
+        "youngPA": 28.49,
+        "joinedOutShare": 9.89,
+        "youngOutShare": 30.44,
+        "average": 0.31622259394229046,
+        "runs": 3.184149184149184,
+        "registerChanges": 1100,
+        "injuries": 36
+      },
+      {
+        "year": 2030,
+        "players": 840,
+        "joined": 144,
+        "pa": 71184,
+        "joinedPA": 2590,
+        "joinedShare": 3.64,
+        "youngPA": 26.54,
+        "joinedOutShare": 14.85,
+        "youngOutShare": 31.31,
+        "average": 0.3201111373847245,
+        "runs": 3.282051282051282,
+        "registerChanges": 922,
+        "injuries": 25
+      },
+      {
+        "year": 2031,
+        "players": 840,
+        "joined": 186,
+        "pa": 70502,
+        "joinedPA": 5158,
+        "joinedShare": 7.32,
+        "youngPA": 24.34,
+        "joinedOutShare": 19.21,
+        "youngOutShare": 31.81,
+        "average": 0.31939605110336816,
+        "runs": 3.233682983682984,
+        "registerChanges": 848,
+        "injuries": 30
+      },
+      {
+        "year": 2032,
+        "players": 840,
+        "joined": 230,
+        "pa": 71023,
+        "joinedPA": 6842,
+        "joinedShare": 9.63,
+        "youngPA": 22.43,
+        "joinedOutShare": 22.31,
+        "youngOutShare": 30.47,
+        "average": 0.3293560299548324,
+        "runs": 3.5984848484848486,
+        "registerChanges": 822,
+        "injuries": 42
+      },
+      {
+        "year": 2033,
+        "players": 840,
+        "joined": 277,
+        "pa": 71517,
+        "joinedPA": 8685,
+        "joinedShare": 12.14,
+        "youngPA": 17.54,
+        "joinedOutShare": 25.76,
+        "youngOutShare": 31.54,
+        "average": 0.3333674274525848,
+        "runs": 3.7837995337995336,
+        "registerChanges": 836,
+        "injuries": 34
+      },
+      {
+        "year": 2034,
+        "players": 840,
+        "joined": 323,
+        "pa": 70978,
+        "joinedPA": 15490,
+        "joinedShare": 21.82,
+        "youngPA": 17.97,
+        "joinedOutShare": 31.23,
+        "youngOutShare": 30.43,
+        "average": 0.32869424645455214,
+        "runs": 3.530885780885781,
+        "registerChanges": 958,
+        "injuries": 31
+      },
+      {
+        "year": 2035,
+        "players": 840,
+        "joined": 366,
+        "pa": 71809,
+        "joinedPA": 15215,
+        "joinedShare": 21.19,
+        "youngPA": 14.18,
+        "joinedOutShare": 34.09,
+        "youngOutShare": 28.85,
+        "average": 0.3382534360894617,
+        "runs": 4.0093240093240095,
+        "registerChanges": 672,
+        "injuries": 35
+      }
+    ],
+    "samples": [
+      {
+        "year": 2026,
+        "fatigued": 152,
+        "restThreshold": 10,
+        "battersUsed": 267,
+        "joinedBatters": 0,
+        "joinedOnFirst": 0,
+        "joinedUsed": 0,
+        "seconds": 105.4241562,
+        "compressedMiB": 66.5324878692627,
+        "age": 27.002380952380953,
+        "ageGroups": {
+          "young": {
+            "players": 313,
+            "pa": 26460,
+            "outs": 17434
+          },
+          "prime": {
+            "players": 204,
+            "pa": 14382,
+            "outs": 10297
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 19541,
+            "outs": 13695
+          },
+          "senior": {
+            "players": 94,
+            "pa": 10057,
+            "outs": 5189
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 70440,
+            "outs": 46615
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        },
+        "battingAverageDistribution": {
+          "n": 151,
+          "minimum": 0.21611721611721613,
+          "p10": 0.25985663082437277,
+          "median": 0.311804008908686,
+          "p90": 0.35,
+          "maximum": 0.3795309168443497,
+          "mean": 0.30783002159080164
+        },
+        "earnedRunAverageDistribution": {
+          "n": 175,
+          "minimum": 0.39705882352941174,
+          "p10": 1.6638655462184875,
+          "median": 2.7532894736842106,
+          "p90": 4.175257731958763,
+          "maximum": 5.909871244635193,
+          "mean": 2.862703726311809
+        },
+        "contact": 69.70300000000005,
+        "power": 69.45088214285715,
+        "stamina": 74.77863452380957
+      },
+      {
+        "year": 2030,
+        "fatigued": 152,
+        "restThreshold": 9,
+        "battersUsed": 245,
+        "joinedBatters": 76,
+        "joinedOnFirst": 17,
+        "joinedUsed": 15,
+        "seconds": 596.4520838999999,
+        "compressedMiB": 337.0293893814087,
+        "age": 27.570238095238096,
+        "ageGroups": {
+          "young": {
+            "players": 289,
+            "pa": 18895,
+            "outs": 14654
+          },
+          "prime": {
+            "players": 207,
+            "pa": 23990,
+            "outs": 13289
+          },
+          "veteran": {
+            "players": 211,
+            "pa": 20512,
+            "outs": 12061
+          },
+          "senior": {
+            "players": 133,
+            "pa": 7787,
+            "outs": 6806
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 696,
+            "pa": 68594,
+            "outs": 39858
+          },
+          "joined": {
+            "players": 144,
+            "pa": 2590,
+            "outs": 6952
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        },
+        "battingAverageDistribution": {
+          "n": 145,
+          "minimum": 0.21524663677130046,
+          "p10": 0.27411167512690354,
+          "median": 0.32093933463796476,
+          "p90": 0.36619718309859156,
+          "maximum": 0.41483516483516486,
+          "mean": 0.3207822611734008
+        },
+        "earnedRunAverageDistribution": {
+          "n": 172,
+          "minimum": 0.38571428571428573,
+          "p10": 1.9004854368932038,
+          "median": 3.13953488372093,
+          "p90": 4.2772277227722775,
+          "maximum": 5.796610169491525,
+          "mean": 3.12824569544656
+        },
+        "contact": 70.90557500000004,
+        "power": 70.26627380952381,
+        "stamina": 72.262675
+      },
+      {
+        "year": 2035,
+        "fatigued": 157,
+        "restThreshold": 17,
+        "battersUsed": 247,
+        "joinedBatters": 189,
+        "joinedOnFirst": 51,
+        "joinedUsed": 75,
+        "seconds": 1234.8459638,
+        "compressedMiB": 683.8223056793213,
+        "age": 27.284523809523808,
+        "ageGroups": {
+          "young": {
+            "players": 312,
+            "pa": 10186,
+            "outs": 13373
+          },
+          "prime": {
+            "players": 199,
+            "pa": 25935,
+            "outs": 12126
+          },
+          "veteran": {
+            "players": 207,
+            "pa": 26685,
+            "outs": 13654
+          },
+          "senior": {
+            "players": 122,
+            "pa": 9003,
+            "outs": 7197
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 474,
+            "pa": 56594,
+            "outs": 30547
+          },
+          "joined": {
+            "players": 366,
+            "pa": 15215,
+            "outs": 15803
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        },
+        "battingAverageDistribution": {
+          "n": 152,
+          "minimum": 0.22752808988764045,
+          "p10": 0.28501228501228504,
+          "median": 0.3347826086956522,
+          "p90": 0.39361702127659576,
+          "maximum": 0.46332737030411447,
+          "mean": 0.3367117444026434
+        },
+        "earnedRunAverageDistribution": {
+          "n": 171,
+          "minimum": 1.2717391304347827,
+          "p10": 2.653179190751445,
+          "median": 3.717391304347826,
+          "p90": 5.444444444444445,
+          "maximum": 7.279863481228669,
+          "mean": 3.8492505322598576
+        },
+        "contact": 71.60098809523815,
+        "power": 70.97017261904755,
+        "stamina": 69.69162023809517
+      }
+    ],
+    "clubs": [
+      {
+        "club": "星原フォックス",
+        "joinedPA": 1590,
+        "pa": 5933,
+        "joinedShare": 26.8,
+        "lineupContact": 88.613,
+        "first": 31
+      },
+      {
+        "club": "青凪ハーバーズ",
+        "joinedPA": 2362,
+        "pa": 5803,
+        "joinedShare": 40.7,
+        "lineupContact": 83.48522222222223,
+        "first": 31
+      },
+      {
+        "club": "湖白スワンズ",
+        "joinedPA": 1690,
+        "pa": 5879,
+        "joinedShare": 28.75,
+        "lineupContact": 89.23500000000001,
+        "first": 31
+      },
+      {
+        "club": "朝霧フォックス",
+        "joinedPA": 2540,
+        "pa": 5912,
+        "joinedShare": 42.96,
+        "lineupContact": 90.11933333333334,
+        "first": 31
+      },
+      {
+        "club": "湊ブルーウェーブ",
+        "joinedPA": 1073,
+        "pa": 6056,
+        "joinedShare": 17.72,
+        "lineupContact": 94.23533333333334,
+        "first": 31
+      },
+      {
+        "club": "大和ブレイヴス",
+        "joinedPA": 399,
+        "pa": 6000,
+        "joinedShare": 6.65,
+        "lineupContact": 91.77222222222223,
+        "first": 31
+      },
+      {
+        "club": "北斗ベアーズ",
+        "joinedPA": 472,
+        "pa": 6162,
+        "joinedShare": 7.66,
+        "lineupContact": 92.35433333333333,
+        "first": 31
+      },
+      {
+        "club": "桜ヶ丘イーグルス",
+        "joinedPA": 77,
+        "pa": 5945,
+        "joinedShare": 1.3,
+        "lineupContact": 87.6247777777778,
+        "first": 31
+      },
+      {
+        "club": "西野タイガース",
+        "joinedPA": 1232,
+        "pa": 5977,
+        "joinedShare": 20.61,
+        "lineupContact": 89.66544444444443,
+        "first": 31
+      },
+      {
+        "club": "青嵐ドラゴンズ",
+        "joinedPA": 1183,
+        "pa": 6001,
+        "joinedShare": 19.71,
+        "lineupContact": 90.79366666666665,
+        "first": 31
+      },
+      {
+        "club": "南風ファルコンズ",
+        "joinedPA": 1323,
+        "pa": 6068,
+        "joinedShare": 21.8,
+        "lineupContact": 90.95622222222224,
+        "first": 31
+      },
+      {
+        "club": "高嶺スターズ",
+        "joinedPA": 1274,
+        "pa": 6073,
+        "joinedShare": 20.98,
+        "lineupContact": 91.595,
+        "first": 31
+      }
+    ]
+  }
+}

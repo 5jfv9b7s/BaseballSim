@@ -40,7 +40,12 @@ export function autoManageClub(c: Career, clubId: string) {
   const batters = eligible.filter((p) => !club.pitcherIds.includes(p.playerId));
   const lineup = d.lineup.map((slot) => ({ ...slot }));
   const used = new Set<string>();
-  for (const slot of lineup) {
+  // CPUは守備8枠を先に選び、残った打者からDHを選ぶ。打順自体は変更しない。
+  const order =
+    !own && cfg.version === 'reboot-pennant-v3'
+      ? [...lineup].sort((a, b) => Number(a.position === 'DH') - Number(b.position === 'DH'))
+      : lineup;
+  for (const slot of order) {
     const ideal = batters.find((p) => p.playerId === slot.playerId);
     const next =
       own && ideal && available(ideal) && !used.has(ideal.playerId)
@@ -163,17 +168,20 @@ export function finishPennantDay(c: Career, date: string, blocks: GameBlock[]) {
         c.pennant.injuries.push({ playerId: p.playerId, ...u.injury });
       }
     }
-    // 二軍の出場成績は作らない。守備練習だけを位置経験へ反映する。
-    if (u.level === 'farm' && p.training === 'fielding' && !injured(c, p.playerId, date)) {
-      const pos = p.profile.primaryPosition;
-      if (pos !== 'DH') {
-        const skill = p.development.positionSkills[pos];
-        skill.familiarity.valueMilli = Math.min(
-          skill.familiarity.ceilingMilli,
-          skill.familiarity.valueMilli +
-            Math.round(cfg.farmFamiliarityGainMilli * (0.5 + skill.aptitudeMilli / 120000)),
-        );
-      }
+    // 非出場日の練習だけを加算する。実戦経験との二重計上や架空の守備記録は作らない。
+    const pos = p.profile.primaryPosition;
+    if (pos === 'DH' || injured(c, p.playerId, date) || p.training === 'rest') continue;
+    let practice =
+      u.level === 'farm' && p.training === 'fielding' ? cfg.farmFamiliarityGainMilli : 0;
+    if (cfg.version === 'reboot-pennant-v3' && !p.pitches.length && !used.has(p.playerId)) {
+      practice =
+        cfg.reservePracticeMilli + (p.training === 'fielding' ? cfg.farmFamiliarityGainMilli : 0);
     }
+    if (!practice) continue;
+    const skill = p.development.positionSkills[pos];
+    skill.familiarity.valueMilli = Math.min(
+      skill.familiarity.ceilingMilli,
+      skill.familiarity.valueMilli + Math.round(practice * (0.5 + skill.aptitudeMilli / 120000)),
+    );
   }
 }

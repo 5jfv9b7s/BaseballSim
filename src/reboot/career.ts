@@ -1,6 +1,7 @@
+import { ageOn } from './age.ts';
 import { preparePennantDay, finishPennantDay } from './pennant-management.ts';
 import { initialPennantData } from '../data/reboot/roster.ts';
-import { pennantConfig, pennantRules } from '../../config/reboot/pennant.ts';
+import { pennantConfig, pennantRules, usesAnnualGrowth } from '../../config/reboot/pennant.ts';
 import { pennantSchedule } from './pennant-schedule.ts';
 import {
   initializeManagement,
@@ -29,13 +30,7 @@ import type { GameFixture, GamePlayer } from '../game/types.ts';
 
 export const fullName = (p: Pick<CareerPlayer, 'familyName' | 'givenName'>) =>
   p.familyName + ' ' + p.givenName;
-export function ageOn(p: CareerPlayer, date: string): number {
-  return (
-    Number(date.slice(0, 4)) -
-    Number(p.profile.birthDate.slice(0, 4)) -
-    Number(date.slice(5) < p.profile.birthDate.slice(5))
-  );
-}
+export { ageOn } from './age.ts';
 export function careerDate(c: Career): string {
   return c.season.phase === 'offseason'
     ? `${c.season.year}-11-30`
@@ -355,7 +350,7 @@ export async function playGame(
   return { gameId: scheduled.gameId, record };
 }
 function growDaily(c: Career, date: string, blocks: GameBlock[]) {
-  const annual = c.pennant?.config.version === 'reboot-pennant-v2';
+  const annual = usesAnnualGrowth(c.pennant?.config);
   const growth = annual
     ? c.pennant!.config.annualGrowthBudgetMilli / c.season.dates.length
     : c.rules.dailyGrowthMilli;
@@ -375,8 +370,12 @@ function growDaily(c: Career, date: string, blocks: GameBlock[]) {
     blocks.flatMap((b) => b.record.result!.pitching.map((p) => [p.playerId, p.pitches] as const)),
   );
   for (const p of c.players.filter((p) => !p.retiredOn && p.clubId)) {
+    const baseUse =
+      c.pennant?.config.version === 'reboot-pennant-v3' && !p.pitches.length
+        ? c.pennant.config.batterEnergyUseMilli
+        : c.rules.energyUseMilli;
     const used = appeared.has(p.playerId)
-      ? c.rules.energyUseMilli + (pitches.get(p.playerId) ?? 0) * c.rules.pitchEnergyUseMilli
+      ? baseUse + (pitches.get(p.playerId) ?? 0) * c.rules.pitchEnergyUseMilli
       : 0;
     p.energyMilli = Math.max(
       0,
@@ -429,6 +428,23 @@ function growDaily(c: Career, date: string, blocks: GameBlock[]) {
       }
   }
 }
+
+/** 何世代でも保存内の初期名簿まで辿る。引退時の衰えや新人補正を累積させない。 */
+function initialBatterAbilities(c: Career, old: CareerPlayer) {
+  let source = old;
+  const seen = new Set<string>();
+  while (source.draft.origin === 'prototype-replacement') {
+    ensure(!seen.has(source.playerId), '新人の参照元が循環しています。');
+    seen.add(source.playerId);
+    const previous = c.players.find((p) => p.playerId === source.draft.templateId);
+    ensure(previous && !previous.pitches.length, '新人野手の参照元が不明です。');
+    source = previous;
+  }
+  const initial = source.history.find((h) => h.reason === 'initial');
+  ensure(initial, '新人野手の基準となる開幕能力がありません。');
+  return initial.abilities;
+}
+
 function replacement(c: Career, old: CareerPlayer, serial: number): CareerPlayer {
   const p = structuredClone(old),
     year = c.season.year + 1;
@@ -447,14 +463,18 @@ function replacement(c: Career, old: CareerPlayer, serial: number): CareerPlayer
     firstProYear: year,
     generationBatchId: `reboot-rookies-${year}`,
   };
-  for (const a of Object.values(p.abilities))
-    a.valueMilli = Math.max(
-      0,
-      Math.min(
-        a.ceilingMilli,
-        50000 + Math.round((random(c, 'generation') * 2 - 1) * c.rules.rookieVariationMilli),
-      ),
-    );
+  const cfg = c.pennant?.config;
+  const batter =
+    cfg?.version === 'reboot-pennant-v3' && !p.pitches.length
+      ? { initial: initialBatterAbilities(c, old), gap: cfg.rookieBatterGapMilli }
+      : null;
+  // 旧保存・投手と同じ順序と回数で生成用乱数だけを消費する。
+  for (const code of Object.keys(p.abilities) as CommonAbilityCode[]) {
+    const a = p.abilities[code];
+    const base = batter ? batter.initial[code] - batter.gap : 50000;
+    const variation = Math.round((random(c, 'generation') * 2 - 1) * c.rules.rookieVariationMilli);
+    a.valueMilli = Math.max(0, Math.min(a.ceilingMilli, base + variation));
+  }
   for (const [position, skill] of Object.entries(p.development.positionSkills)) {
     skill.familiarity.valueMilli = Math.min(
       skill.familiarity.ceilingMilli,
@@ -484,8 +504,7 @@ function replacement(c: Career, old: CareerPlayer, serial: number): CareerPlayer
   p.energyMilli = 100000;
   p.fatigueMilli = 0;
   p.retiredOn = null;
-  if (c.pennant?.config.version === 'reboot-pennant-v2')
-    p.training = p.pitches.length ? 'pitching' : 'batting';
+  if (usesAnnualGrowth(c.pennant?.config)) p.training = p.pitches.length ? 'pitching' : 'batting';
   p.growthPeaks = {
     physical: 25 + Math.floor(random(c, 'generation') * 7),
     technique: 29 + Math.floor(random(c, 'generation') * 7),
@@ -649,7 +668,7 @@ export function rollover(current: Career, year: number, salaries: Record<string,
         u.level === 'first',
       );
       // 固定は選手IDに対する指定。新人へ引退者の個人指定を自動移植しない。
-      if (c.pennant?.config.version !== 'reboot-pennant-v2') m.players[next.playerId]!.pin = u.pin;
+      if (!usesAnnualGrowth(c.pennant?.config)) m.players[next.playerId]!.pin = u.pin;
       u.level = 'farm';
       plan.rotation = plan.rotation.map((v) => (v === id ? next.playerId : v));
       plan.relief = plan.relief.map((v) =>
@@ -682,7 +701,7 @@ export function rollover(current: Career, year: number, salaries: Record<string,
         a.valueMilli - Math.round(c.rules.annualDeclineMilli * Math.min(2, beyond / 5)),
       );
     }
-    if (c.pennant?.config.version === 'reboot-pennant-v2') {
+    if (usesAnnualGrowth(c.pennant?.config)) {
       const decline = Math.round(
         c.rules.annualDeclineMilli * Math.min(2, Math.max(0, age - p.growthPeaks.technique) / 5),
       );
@@ -732,7 +751,9 @@ export function validateCareer(c: Career): void {
   if (c.pennant) {
     ensure(
       c.rules.version === 'reboot-rules-v2' &&
-        ['reboot-pennant-v1', 'reboot-pennant-v2'].includes(c.pennant.config.version) &&
+        ['reboot-pennant-v1', 'reboot-pennant-v2', 'reboot-pennant-v3'].includes(
+          c.pennant.config.version,
+        ) &&
         c.management,
       '通常日程の設定が不足しています。',
     );
@@ -744,6 +765,12 @@ export function validateCareer(c: Career): void {
           '怪我の確率が不正です。',
         );
       else integer(value as number, 0, 120000, key);
+    }
+    const cfg = c.pennant.config;
+    if (cfg.version === 'reboot-pennant-v3') {
+      integer(cfg.batterEnergyUseMilli, 0, 100000, '野手出場負荷');
+      integer(cfg.rookieBatterGapMilli, 0, 120000, '新人野手の能力差');
+      integer(cfg.reservePracticeMilli, 0, 120000, '控え野手の基礎練習');
     }
     integer(c.pennant.config.positionExperienceFloorPermille, 0, 1000, '習熟補正の下限');
     ensure(

@@ -22,10 +22,4 @@ export const throwingHandLabel = (hand: CareerPlayer['throwingHand']) =>
 export const battingHandLabel = (hand: CareerPlayer['battingHand']) =>
   ({ R: '右', L: '左', S: '両' })[hand];
 /** 実時刻ではなく、世界の日付と生年月日から満年齢を表示する。 */
-export function playerAge(p: CareerPlayer, date: string) {
-  return (
-    Number(date.slice(0, 4)) -
-    Number(p.profile.birthDate.slice(0, 4)) -
-    Number(date.slice(5) < p.profile.birthDate.slice(5))
-  );
-}
+export { ageOn as playerAge } from '../age.ts';

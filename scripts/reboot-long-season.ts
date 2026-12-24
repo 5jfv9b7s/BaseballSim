@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { pennantV2Config } from '../config/reboot/pennant.ts';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
@@ -17,18 +18,19 @@ import { injured } from '../src/reboot/management.ts';
 import type { Career } from '../src/reboot/types.ts';
 
 /** 実v11の全投球を計算する連続10年。1・5・10年の同一経路の節目を比較する。 */
-const model = process.env.REBOOT_LONG_MODEL ?? 'v2';
-assert.ok(['v1', 'v2'].includes(model));
-const output =
-  process.env.REBOOT_LONG_OUTPUT ??
-  `.tmp/reboot-qa/${model === 'v1' ? 'long-pennant' : 'long-pennant-corrected'}`;
+const model = process.env.REBOOT_LONG_MODEL ?? 'v3';
+assert.ok(model === 'v1' || model === 'v2' || model === 'v3');
+const directories = { v1: 'long-pennant', v2: 'long-pennant-corrected', v3: 'long-pennant-v3' };
+const output = process.env.REBOOT_LONG_OUTPUT ?? `.tmp/reboot-qa/${directories[model]}`;
 const years = Number(process.env.REBOOT_LONG_YEARS ?? '10');
 assert.ok(Number.isInteger(years) && years >= 1 && years <= 10);
 await mkdir(`${output}/raw`, { recursive: true });
 let c = createCareer('long-pennant-20261224', 20261224, 'club-h', 'pennant');
 // 人間の操作を省略する試験では、自軍の登録自動化だけを明示的にONにする。
 c.management!.clubs[c.controlledClubId]!.autoRegister = true;
-if (model === 'v1') c.pennant!.config.version = 'reboot-pennant-v1';
+if (model !== 'v3') {
+  c.pennant!.config = { ...pennantV2Config, version: `reboot-pennant-${model}` };
+}
 let saved = await saveCareer(c, [], 0, 'auto');
 c = saved.career;
 let revision = saved.revision;
@@ -86,7 +88,7 @@ function metrics(c: Career) {
     ),
     pitchersUsed: rows.filter((r) => r.totals.pitching).length,
     ages: distribution(active.map((p) => ageOn(p, `${c.season.year}-04-01`))),
-    ageGroups: [18, 23, 28, 33, 38].map((from, i, froms) => ({
+    ageGroups: [17, 23, 28, 33, 38].map((from, i, froms) => ({
       from,
       until: (froms[i + 1] ?? 100) - 1,
       count: active.filter((p) => {

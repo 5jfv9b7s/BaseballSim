@@ -6,7 +6,7 @@ const dir = resolve('.tmp/reboot-qa');
 await mkdir(resolve(dir, 'temp'), { recursive: true });
 process.env.TEMP = resolve(dir, 'temp');
 process.env.TMP = process.env.TEMP;
-const input = process.env.REBOOT_LONG_UI_INPUT ?? 'long-pennant-corrected';
+const input = process.env.REBOOT_LONG_UI_INPUT ?? 'long-pennant-v3';
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }),
   errors = [];
@@ -43,7 +43,7 @@ try {
                 revision: 1,
                 ok: true,
                 view: {
-                  version: 'reboot-prototype-0.3.0',
+                  version: 'reboot-prototype-0.3.1',
                   career: this.career,
                   unsaved: false,
                   storageRevision: 20,
@@ -125,6 +125,80 @@ try {
   await page.screenshot({ path: resolve(dir, `${input}-ten-year-detail.png`) });
   await dialog.getByRole('button', { name: '一覧へ戻る', exact: true }).click();
   assert.equal(await screen.getByLabel('表示年度', { exact: true }).inputValue(), '2026');
+  const recordsAndDetailMs = performance.now() - recordsStart;
+  await screen.getByRole('button', { name: '世代別起用', exact: true }).click();
+  const report = screen.getByRole('region', { name: '世代別起用' });
+  const annual = screen.getByLabel('表示年度', { exact: true });
+  await annual.selectOption('2035');
+  const cohort = report.locator('[data-group="joined"]');
+  const entryPA = cohort.locator('[data-measure="pa"] strong');
+  const readShare = async (club, year) => {
+    const expected = await page.evaluate(
+      ({ club, year }) => {
+        const c = window.__longUiWorker.career;
+        const initial = new Set(c.archives[0].rosterAtStart.map((p) => p.playerId));
+        let pa = 0,
+          joined = 0;
+        for (const season of [...c.archives, c.season]) {
+          if (year !== 'career' && season.year !== year) continue;
+          const players = new Set(
+            season.rosterAtStart
+              .filter((r) => club === 'all' || r.clubId === club)
+              .map((r) => r.playerId),
+          );
+          for (const g of season.games)
+            for (const b of g.result.batting)
+              if (players.has(b.playerId)) {
+                pa += b.plateAppearances;
+                if (!initial.has(b.playerId)) joined += b.plateAppearances;
+              }
+        }
+        return ((joined * 100) / pa).toFixed(2) + '%';
+      },
+      { club, year },
+    );
+    assert.equal(await entryPA.innerText(), expected);
+    return expected;
+  };
+  const newBatterShare = await readShare('all', 2035);
+  await cohort.getByRole('button').click();
+  assert.equal(await report.locator('svg circle').count(), 10);
+  await report.getByRole('img', { name: /翌年以降の加入の打席割合/ }).waitFor();
+  await report.screenshot({
+    animations: 'disabled',
+    path: resolve(dir, `${input}-generation-report.png`),
+  });
+  await report.getByLabel('起用の球団').selectOption('club-h');
+  await readShare('club-h', 2035);
+  await annual.selectOption('career');
+  await readShare('club-h', 'career');
+  await report.getByRole('button', { name: '投球アウト', exact: true }).click();
+  await report.getByRole('img', { name: /翌年以降の加入の投球アウト割合/ }).waitFor();
+  for (const width of [1280, 1024, 860, 768, 560, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const fit = await report.evaluate((el) => ({
+      document: document.documentElement.scrollWidth,
+      screen: innerWidth,
+      overflows: [...el.querySelectorAll('.rg-share,.rg-line,.rg-grid')].filter(
+        (v) => v.scrollWidth > v.clientWidth + 1,
+      ).length,
+    }));
+    assert.ok(fit.document <= fit.screen + 1 && fit.overflows === 0, JSON.stringify(fit));
+    const overlap = await report
+      .locator('.ra-chart-date')
+      .evaluateAll((nodes) =>
+        nodes.some(
+          (v, i) =>
+            i > 0 && nodes[i - 1].getBoundingClientRect().right > v.getBoundingClientRect().left,
+        ),
+      );
+    assert.equal(overlap, false, `年度表示が重なっています ${width}px`);
+    if (width === 390)
+      await report.screenshot({
+        animations: 'disabled',
+        path: resolve(dir, `${input}-generation-390.png`),
+      });
+  }
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
@@ -134,7 +208,8 @@ try {
   assert.deepEqual(errors, []);
   const result = {
     ...counts,
-    recordsAndDetailMs: performance.now() - recordsStart,
+    newBatterShare,
+    recordsAndDetailMs,
     retiredCareerAverage: expected.avg,
     queriesOnly: true,
     pageErrors: errors,

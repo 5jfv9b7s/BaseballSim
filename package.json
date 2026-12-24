@@ -51,6 +51,7 @@
     "test:reboot:year-ui": "node scripts/reboot-normal-season-ui.mjs",
     "smoke:reboot:long-records": "node scripts/reboot-long-records-ui.mjs",
     "analyze:reboot:generations": "node scripts/analyze-reboot-generations.ts",
+    "report:reboot:usage": "node scripts/report-reboot-usage.ts",
     "report:reboot:long": "python scripts/report-reboot-pennant.py",
     "bench:reboot:storage": "node --max-old-space-size=6144 --expose-gc scripts/benchmark-reboot-storage.ts",
     "test:reboot:replay": "node scripts/reboot-replay-checkpoints.ts"

@@ -5,7 +5,7 @@ import { ageOn, validateCareer } from '../src/reboot/career.ts';
 import type { Career } from '../src/reboot/types.ts';
 
 /** 年度人数だけでなく、実際の打席・投球アウトのうち新しい世代が担う割合を測る。 */
-const input = process.env.REBOOT_LONG_OUTPUT ?? '.tmp/reboot-qa/long-pennant-corrected';
+const input = process.env.REBOOT_LONG_OUTPUT ?? '.tmp/reboot-qa/long-pennant-v3';
 const c = JSON.parse(
   gunzipSync(await readFile(`${input}/career-2035.json.gz`)).toString('utf8'),
 ) as Career;

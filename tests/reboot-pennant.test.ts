@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createCareer, fixtureFor, playDay, rollover, closeSeason } from '../src/reboot/career.ts';
 import { formationDraft, commitFormation, selectTeam, injured } from '../src/reboot/management.ts';
-import { autoManageClub } from '../src/reboot/pennant-management.ts';
+import { pennantV2Config } from '../config/reboot/pennant.ts';
+import { fieldingFit } from '../src/reboot/management.ts';
+import { autoManageClub, finishPennantDay } from '../src/reboot/pennant-management.ts';
 import { saveCareer, loadCareer, prepareGames, readGame } from '../src/reboot/storage.ts';
 
 const create = (id = 'pennant-test') => createCareer(id, 20261224, 'club-h', 'pennant');
@@ -256,4 +258,130 @@ test('新しい選手IDには引退者の個人固定・休養指定を引き継
   const next = rollover(c, 2026, salaries);
   assert.equal(next.management!.players[rookie.playerId]!.pin, 'auto');
   assert.equal(next.players.find((v) => v.playerId === p.playerId)!.retiredOn, '2026-11-30');
+});
+
+test('通常v3は野手の連戦で疲労が蓄積し自動休養へ。旧保存・投手の負荷は維持', async () => {
+  const c = create('workload');
+  const club = c.clubs.find((v) => v.clubId === c.controlledClubId)!;
+  const id = club.lineup[0]!.playerId;
+  const batter = c.players.find((v) => v.playerId === id)!;
+  batter.fatigueMilli = 44_000;
+  c.pennant!.config.injuryBaseChance = 0;
+  c.pennant!.config.injuryFatigueChance = 0;
+  const legacy = structuredClone(c);
+  legacy.pennant!.config = { ...pennantV2Config, injuryBaseChance: 0, injuryFatigueChance: 0 };
+  const v2 = await playDay(legacy);
+  const v3 = await playDay(c);
+  const after = v3.career;
+  assert.equal(after.players.find((p) => p.playerId === id)!.fatigueMilli, 45_500);
+  assert.equal(v2.career.players.find((p) => p.playerId === id)!.fatigueMilli, 44_000);
+  assert.equal(batter.fatigueMilli, 44_000);
+  const rest = selectTeam(after, club.clubId, after.season.dates[1]!);
+  assert.ok(rest.changes.some((s) => s.idealId === id && s.reason.includes('疲労')));
+  assert.ok(!rest.lineup.some((s) => s.playerId === id));
+  assert.equal(after.clubs.find((v) => v.clubId === club.clubId)!.lineup[0]!.playerId, id);
+  const day2 = await playDay(after);
+  const played = day2.blocks.find((b) =>
+    Object.values(b.record.fixture.teams).some((t) => t.clubId === club.clubId),
+  )!;
+  assert.ok(!played.record.result!.batting.some((l) => l.playerId === id && l.plateAppearances));
+  const sub = rest.changes.find((s) => s.idealId === id)!.actualId;
+  assert.ok(played.record.result!.batting.some((l) => l.playerId === sub && l.plateAppearances));
+  assert.equal(day2.career.players.find((p) => p.playerId === id)!.fatigueMilli, 42_500);
+  for (const line of played.record.result!.pitching.filter((l) => l.pitches > 0)) {
+    const p = after.players.find((v) => v.playerId === line.playerId)!;
+    const end = day2.career.players.find((v) => v.playerId === line.playerId)!;
+    const use = c.rules.energyUseMilli + line.pitches * c.rules.pitchEnergyUseMilli;
+    assert.equal(
+      end.fatigueMilli,
+      Math.max(0, p.fatigueMilli + Math.floor(use / 3) - c.rules.dailyFatigueRecoveryMilli),
+    );
+  }
+});
+
+test('通常v3の控えは非出場の基礎練習と守備集中を分離し、怪我・休養・個別上限を尊重', () => {
+  const c = create('reserve-development');
+  const p = c.players.find((p) => !p.pitches.length && p.profile.primaryPosition === 'CF')!;
+  const skill = p.development.positionSkills.CF;
+  const u = c.management!.players[p.playerId]!;
+  const day = () => finishPennantDay(c, '2026-04-01', []);
+  u.level = 'first';
+  skill.aptitudeMilli = 60_000;
+  skill.familiarity.valueMilli = 40_000;
+  p.training = 'batting';
+  day();
+  assert.equal(skill.familiarity.valueMilli, 40_050);
+  u.level = 'farm';
+  p.training = 'fielding';
+  day();
+  assert.equal(skill.familiarity.valueMilli, 40_150);
+  p.training = 'rest';
+  day();
+  p.training = 'fielding';
+  u.injury = { occurredOn: '2026-03-31', recoverOn: '2026-04-02' };
+  day();
+  assert.equal(skill.familiarity.valueMilli, 40_150);
+  delete u.injury;
+  skill.familiarity.ceilingMilli = 40_160;
+  day();
+  assert.equal(skill.familiarity.valueMilli, 40_160);
+  assert.equal(skill.aptitudeMilli, 60_000);
+  assert.ok(c.season.games.every((g) => !g.result));
+});
+
+test('通常v3の新人野手は初期の特徴・上限を保持。補正を次世代へ累積せず旧版の乱数消費も維持', () => {
+  const c = create('replacement-baseline');
+  const retired = c.players.find((p) => !p.pitches.length && p.clubId === c.controlledClubId)!;
+  retired.profile.birthDate = '1980-01-01';
+  const key = 'batting.contactVsRight';
+  const initial = retired.history[0]!.abilities[key];
+  retired.abilities[key].valueMilli = 10;
+  c.rules = { ...c.rules, rookieVariationMilli: 0 };
+  c.season.games = [];
+  c.season.dayIndex = c.season.dates.length;
+  const old = structuredClone(c);
+  old.pennant!.config = structuredClone(pennantV2Config);
+  closeSeason(old);
+  closeSeason(c);
+  const recruit = c.season.recruits.find((v) => v.draft.templateId === retired.playerId)!;
+  assert.equal(recruit.abilities[key].valueMilli, initial - 4000);
+  assert.equal(recruit.abilities[key].ceilingMilli, retired.abilities[key].ceilingMilli);
+  assert.equal(
+    old.season.recruits.find((v) => v.draft.templateId === retired.playerId)!.abilities[key]
+      .valueMilli,
+    50000,
+  );
+  assert.deepEqual(c.generationRng, old.generationRng);
+  assert.deepEqual(
+    c.season.recruits.filter((v) => v.pitches.length),
+    old.season.recruits.filter((v) => v.pitches.length),
+  );
+  const salaries = Object.fromEntries(
+    c.players
+      .filter((p) => p.clubId === c.controlledClubId && !c.season.retiringIds.includes(p.playerId))
+      .map((p) => [p.playerId, p.contracts[0]!.salaryYen]),
+  );
+  const next = rollover(c, 2026, salaries);
+  const player = next.players.find((p) => p.playerId === recruit.playerId)!;
+  player.profile.birthDate = '1981-01-01';
+  next.season.games = [];
+  next.season.dayIndex = next.season.dates.length;
+  closeSeason(next);
+  assert.equal(
+    next.season.recruits.find((v) => v.draft.templateId === player.playerId)!.abilities[key]
+      .valueMilli,
+    initial - 4000,
+  );
+});
+
+test('通常v3のDHは守備範囲で加点せず、旧保存は既存評価を再現する', () => {
+  const c = create('dh-evaluation');
+  const p = c.players.find((v) => !v.pitches.length)!;
+  const before = fieldingFit(p, 'DH', c);
+  const defense = fieldingFit(p, 'CF', c);
+  p.abilities['fielding.range'].valueMilli += 1000;
+  assert.equal(fieldingFit(p, 'DH', c), before);
+  assert.ok(fieldingFit(p, 'CF', c) > defense);
+  c.pennant!.config = structuredClone(pennantV2Config);
+  assert.ok(fieldingFit(p, 'DH', c) > before);
 });

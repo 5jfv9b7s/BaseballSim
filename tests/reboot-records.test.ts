@@ -15,6 +15,7 @@ import {
   metricText,
   RECORD_METRICS,
 } from '../src/reboot/record-metrics.ts';
+import { generationReports, usagePercent } from '../src/reboot/generations.ts';
 import { playerStats } from '../src/reboot/stats.ts';
 import type { BattingLine, GameResult, PitchingLine } from '../src/game/types.ts';
 import type { CareerGame } from '../src/reboot/types.ts';
@@ -232,4 +233,46 @@ test('当時の名簿にない選手は、現在の名前や所属で補完し�
   assert.equal(row.name, id);
   assert.deepEqual(row.clubIds, []);
   assert.equal(row.totals.batting!.hits, 1);
+});
+
+test('各年の開幕年齢・当時の球団・最初の名簿で分類。引退・移籍後の通算は実数を合算', () => {
+  const { c, id, pid } = firstDay();
+  const p = c.players.find((v) => v.playerId === id)!;
+  const club = p.clubId!;
+  p.profile.birthDate = '2001-04-02'; // 初年度の開幕は24歳、翌年度は25歳
+  p.clubId = null;
+  p.retiredOn = '2027-11-30';
+  c.archives = [structuredClone(c.season)];
+  const rookie = structuredClone(c.season.rosterAtStart.find((v) => v.playerId === pid)!);
+  c.archives[0]!.rosterAtStart = c.archives[0]!.rosterAtStart.filter((v) => v.playerId !== pid);
+  c.archives[0]!.games[0]!.result!.pitching = [];
+  c.season.year = 2027;
+  c.season.dates = c.season.dates.map((v) => v.replace('2026', '2027'));
+  for (const g of c.season.games) g.date = g.date.replace('2026', '2027');
+  const other = c.clubs[1]!.clubId;
+  c.season.rosterAtStart.find((v) => v.playerId === id)!.clubId = other;
+  c.season.games[0]!.result!.batting = [batting(id, 12)];
+  const before = structuredClone(c);
+  const { years, career } = generationReports(c, 'all');
+  assert.equal(years[0]!.groups.young.pa, 4);
+  assert.equal(years[1]!.groups.prime.pa, 12);
+  assert.equal(career.total.players, 255);
+  assert.equal(career.groups.initial.pa, 16);
+  assert.deepEqual(career.groups.joined, { players: 1, pa: 0, outs: 3 });
+  assert.equal(usagePercent(career.groups.young.pa, career.total.pa), 25);
+  assert.equal(generationReports(c, club).career.total.pa, 4);
+  assert.equal(generationReports(c, other).career.total.pa, 12);
+  assert.equal(generationReports(c, rookie.clubId).career.groups.joined.outs, 3);
+  assert.deepEqual(c, before);
+});
+
+test('未確定日を除外し、世代割合は分母0なら未計算、分子だけが0なら0%', () => {
+  const { c } = firstDay();
+  c.season.games[1]!.result = null;
+  const r = generationReports(c, 'all').career;
+  assert.equal(r.total.players, 128);
+  assert.equal(r.total.pa, 0);
+  assert.equal(r.total.outs, 0);
+  assert.equal(usagePercent(r.groups.young.pa, r.total.pa), null);
+  assert.equal(usagePercent(r.groups.joined.players, r.total.players), 0);
 });

@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { rollover, playDay } from '../src/reboot/career.ts';
 import type { Career } from '../src/reboot/types.ts';
-const input = '.tmp/reboot-qa/long-pennant-corrected';
+const input = process.env.REBOOT_LONG_OUTPUT ?? '.tmp/reboot-qa/long-pennant-corrected';
 function freeze(value: unknown): void {
   if (!value || typeof value !== 'object') return;
   for (const child of Object.values(value)) freeze(child);

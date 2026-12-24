@@ -55,7 +55,13 @@ export function StatsChart({
       return point;
     })
     .join(' ');
-  const every = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(width / 110))));
+  // 始点と終点を含めて等間隔に間引く。最終年だけ追加すると、直前の年と重なる。
+  const last = points.length - 1;
+  const intervals = Math.max(1, Math.min(last, Math.floor((width - left - right) / 105)));
+  const labels = new Set(
+    Array.from({ length: intervals + 1 }, (_, i) => Math.round((last * i) / intervals)),
+  );
+  const ticks = unit === '%' ? 4 : 3;
   return (
     <figure className="ra-chart">
       <figcaption>
@@ -69,8 +75,8 @@ export function StatsChart({
         role="img"
         aria-label={`${title}。${description}。${valid.length}点。単位：${unit}`}
       >
-        {[0, 1, 2, 3].map((tick) => {
-          const value = (max * tick) / 3;
+        {Array.from({ length: ticks + 1 }, (_, tick) => {
+          const value = (max * tick) / ticks;
           return (
             <g key={tick} className="ra-chart-guide">
               <line x1={left} x2={width - right} y1={y(value)} y2={y(value)} />
@@ -98,7 +104,7 @@ export function StatsChart({
           ),
         )}
         {points.map((p, i) =>
-          i % every === 0 || i === points.length - 1 ? (
+          labels.has(i) ? (
             <text
               className="ra-chart-date"
               key={p.key}

@@ -2,16 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Career } from '../types.ts';
 import { recordIndex, recordRows, type RecordKind, type RecordPeriod } from '../records.ts';
 import { compareMetric, metricText, RECORD_METRICS, recordKindLabels } from '../record-metrics.ts';
+import { GenerationReport } from './GenerationReport.tsx';
 import { Standings } from './Standings.tsx';
 import { PlayerDetail } from './PlayerDetail.tsx';
 import './records.css';
 
-type Tab = RecordKind | 'standings' | 'members';
+type Tab = RecordKind | 'standings' | 'members' | 'generations';
 const labels: [Tab, string][] = [
   ['batting', '打撃'],
   ['pitching', '投手'],
   ['fielding', '守備'],
   ['standings', '順位'],
+  ['generations', '世代別起用'],
   ['members', '年度のメンバー'],
 ];
 export function RecordLimitations() {
@@ -76,9 +78,11 @@ export function RecordsScreen({
   const dialog = useRef<HTMLDialogElement>(null);
   const currentPlayers = useMemo(() => new Map(c.players.map((p) => [p.playerId, p])), [c]);
   const data = useMemo(() => recordRows(c, period), [c, period]);
-  const metrics = tab === 'standings' || tab === 'members' ? [] : RECORD_METRICS[tab];
+  const metrics =
+    tab === 'standings' || tab === 'members' || tab === 'generations' ? [] : RECORD_METRICS[tab];
   const metric = metrics.find((v) => v.key === sort.key) ?? metrics[0];
   const rows = useMemo(() => {
+    if (tab === 'generations' || tab === 'standings') return [];
     const q = search.normalize('NFKC').trim().toLowerCase();
     return data
       .filter((row) => {
@@ -136,7 +140,7 @@ export function RecordsScreen({
     setTab(value);
     setPage(0);
     setMinimum(0);
-    if (value !== 'standings' && value !== 'members') {
+    if (value !== 'standings' && value !== 'members' && value !== 'generations') {
       const first = RECORD_METRICS[value][0]!;
       setSort({ key: first.key, ascending: !!first.ascending });
     }
@@ -184,7 +188,17 @@ export function RecordsScreen({
           </button>
         ))}
       </div>
-      {tab === 'standings' ? (
+      {tab === 'generations' ? (
+        <GenerationReport
+          c={c}
+          period={period}
+          clubId={clubId}
+          onClub={(id) => {
+            setClubId(id);
+            setPage(0);
+          }}
+        />
+      ) : tab === 'standings' ? (
         period === 'career' ? (
           <p>順位は年度ごとに表示します。表示年度を選択してください。</p>
         ) : (

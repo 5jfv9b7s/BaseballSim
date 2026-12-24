@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 390" width="940" height="390" role="img">
+<title>初年度の翌年以降に加入した選手の打席割合</title>
+<rect width="940" height="390" fill="#102537" rx="6"/>
+<g font-family="Meiryo, sans-serif" fill="#f2f7fb" font-size="16">
+<text x="26" y="38" font-size="21" font-weight="bold">2年目以降に加入した選手の打席割合</text>
+<text x="26" y="65" fill="#aec6dc">全球団・一軍公式戦　各年度の総打席に占める割合</text>
+<path d="M80 320H818" stroke="#38516a"/><text x="63" y="325" text-anchor="end">0%</text>
+<path d="M80 275H818" stroke="#38516a"/><text x="63" y="280" text-anchor="end">5%</text>
+<path d="M80 230H818" stroke="#38516a"/><text x="63" y="235" text-anchor="end">10%</text>
+<path d="M80 185H818" stroke="#38516a"/><text x="63" y="190" text-anchor="end">15%</text>
+<path d="M80 140H818" stroke="#38516a"/><text x="63" y="145" text-anchor="end">20%</text>
+<path d="M80 95H818" stroke="#38516a"/><text x="63" y="100" text-anchor="end">25%</text>
+<text x="80" y="355" text-anchor="middle">2026</text>
+<text x="162" y="355" text-anchor="middle">2027</text>
+<text x="244" y="355" text-anchor="middle">2028</text>
+<text x="326" y="355" text-anchor="middle">2029</text>
+<text x="408" y="355" text-anchor="middle">2030</text>
+<text x="490" y="355" text-anchor="middle">2031</text>
+<text x="572" y="355" text-anchor="middle">2032</text>
+<text x="654" y="355" text-anchor="middle">2033</text>
+<text x="736" y="355" text-anchor="middle">2034</text>
+<text x="818" y="355" text-anchor="middle">2035</text>
+<path d="M600 40h50" stroke="#ffc271" stroke-width="3" stroke-dasharray="7 5" fill="none"/><text x="660" y="45">v2</text>
+<polyline points="80,320 162,320 244,312.26 326,313.88 408,306.32 490,304.34 572,305.96 654,305.06 736,307.04 818,302.63" stroke="#ffc271" stroke-width="3" stroke-dasharray="7 5" fill="none"/>
+<circle cx="80" cy="320" r="4" fill="#ffc271"><title>2026年度 0%</title></circle>
+<circle cx="162" cy="320" r="4" fill="#ffc271"><title>2027年度 0%</title></circle>
+<circle cx="244" cy="312.26" r="4" fill="#ffc271"><title>2028年度 0.86%</title></circle>
+<circle cx="326" cy="313.88" r="4" fill="#ffc271"><title>2029年度 0.68%</title></circle>
+<circle cx="408" cy="306.32" r="4" fill="#ffc271"><title>2030年度 1.52%</title></circle>
+<circle cx="490" cy="304.34" r="4" fill="#ffc271"><title>2031年度 1.74%</title></circle>
+<circle cx="572" cy="305.96" r="4" fill="#ffc271"><title>2032年度 1.56%</title></circle>
+<circle cx="654" cy="305.06" r="4" fill="#ffc271"><title>2033年度 1.66%</title></circle>
+<circle cx="736" cy="307.04" r="4" fill="#ffc271"><title>2034年度 1.44%</title></circle>
+<circle cx="818" cy="302.63" r="4" fill="#ffc271"><title>2035年度 1.93%</title></circle>
+<text x="833" y="308.63" fill="#ffc271" font-size="19" font-weight="bold">1.93%</text>
+<path d="M745 40h50" stroke="#65ddf4" stroke-width="3" stroke-dasharray="none" fill="none"/><text x="805" y="45">v3</text>
+<polyline points="80,320 162,305.96 244,291.2 326,298.04 408,287.24 490,254.12 572,233.32999999999998 654,210.74 736,123.62 818,129.29" stroke="#65ddf4" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<circle cx="80" cy="320" r="4" fill="#65ddf4"><title>2026年度 0%</title></circle>
+<circle cx="162" cy="305.96" r="4" fill="#65ddf4"><title>2027年度 1.56%</title></circle>
+<circle cx="244" cy="291.2" r="4" fill="#65ddf4"><title>2028年度 3.2%</title></circle>
+<circle cx="326" cy="298.04" r="4" fill="#65ddf4"><title>2029年度 2.44%</title></circle>
+<circle cx="408" cy="287.24" r="4" fill="#65ddf4"><title>2030年度 3.64%</title></circle>
+<circle cx="490" cy="254.12" r="4" fill="#65ddf4"><title>2031年度 7.32%</title></circle>
+<circle cx="572" cy="233.32999999999998" r="4" fill="#65ddf4"><title>2032年度 9.63%</title></circle>
+<circle cx="654" cy="210.74" r="4" fill="#65ddf4"><title>2033年度 12.14%</title></circle>
+<circle cx="736" cy="123.62" r="4" fill="#65ddf4"><title>2034年度 21.82%</title></circle>
+<circle cx="818" cy="129.29" r="4" fill="#65ddf4"><title>2035年度 21.19%</title></circle>
+<text x="833" y="135.29" fill="#65ddf4" font-size="19" font-weight="bold">21.19%</text>
+</g></svg>

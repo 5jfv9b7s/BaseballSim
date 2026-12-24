@@ -250,10 +250,13 @@ export function fieldingFit(
 ) {
   const cfg = c.management!.config;
   const skill = position === 'DH' ? null : p.development.positionSkills[position];
-  return (
+  const batting =
     (p.abilities['batting.contactVsRight'].valueMilli +
       p.abilities['batting.powerVsRight'].valueMilli) *
-      cfg.battingAbilityWeight +
+    cfg.battingAbilityWeight;
+  if (position === 'DH' && c.pennant?.config.version === 'reboot-pennant-v3') return batting;
+  return (
+    batting +
     p.abilities['fielding.range'].valueMilli * cfg.fieldingAbilityWeight +
     (skill?.aptitudeMilli ?? 0) * cfg.aptitudeWeight +
     (skill?.familiarity.valueMilli ?? 0) * cfg.familiarityWeight

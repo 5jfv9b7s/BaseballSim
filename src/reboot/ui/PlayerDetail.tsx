@@ -1,3 +1,4 @@
+import { injured } from '../management.ts';
 import { useState } from 'react';
 import { COMMON_ABILITIES, type CommonAbilityCode } from '../../players/abilities.ts';
 import { PITCH_TYPES } from '../../data/pitch-types/index.ts';
@@ -50,11 +51,13 @@ export function PlayerDetail({
           <p className="r-kicker">{p.retiredOn ? 'CAREER ARCHIVE / 引退' : 'PLAYER FILE / 現役'}</p>
           <h2>{name(p)}</h2>
           <p>
-            {playerAge(p, date)}歳 · {throwingHandLabel(p.throwingHand)}投
+            {p.retiredOn ? '引退時 ' : '現在 '}
+            {playerAge(p, p.retiredOn ?? date)}歳 · {throwingHandLabel(p.throwingHand)}投
             {battingHandLabel(p.battingHand)}打 · {p.profile.birthDate}生
           </p>
         </div>
         <PlayerCondition
+          injury={injured(c, p.playerId) ? c.management!.players[p.playerId]!.injury : undefined}
           p={p}
           condition={c.management?.players[p.playerId]?.condition.conditionMilli}
           boundaries={c.management?.conditionConfig.stageBoundariesMilli}
@@ -182,14 +185,45 @@ export function PlayerDetail({
             {p.draft.year
               ? `${p.draft.year}年度・新人補充（試作）`
               : p.draft.origin === 'prototype-roster-extension'
-                ? 'R2試作ロスター追加（架空テンプレート由来）'
+                ? '試作ロスター追加（架空テンプレート由来）'
                 : '初期在籍（旧ドラフト情報は未記録）'}{' '}
             ／ 才能 {Math.floor(p.development.growthProfile.talentMilli / 1000)} ／ 向上心{' '}
             {Math.floor(p.development.growthProfile.ambitionMilli / 1000)}
           </p>
+          {c.pennant && (
+            <section aria-label="傷病履歴">
+              <h3>傷病履歴（試作）</h3>
+              {c.pennant.injuries.some((v) => v.playerId === p.playerId) ? (
+                <div className="r-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>発生日</th>
+                        <th>復帰予定日</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {c.pennant.injuries
+                        .filter((v) => v.playerId === p.playerId)
+                        .map((v) => (
+                          <tr key={v.occurredOn}>
+                            <td>{v.occurredOn}</td>
+                            <td>{v.recoverOn}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p>記録なし</p>
+              )}
+            </section>
+          )}
           <p className="rp-model-note">
             {c.management
-              ? '調子は滑らかな波の試作モデルです。怪我は工事中です。'
+              ? c.pennant
+                ? '調子は滑らかな波、怪我は出場・疲労に基づく試作です。復帰日まで出場しません。'
+                : '調子は滑らかな波の試作モデルです。この短縮保存には怪我モデルを導入していません。'
               : '調子・怪我のモデルは工事中です。'}
             体力・疲労と能力履歴は保存された現在値です。
           </p>

@@ -72,24 +72,36 @@ export function initializeManagement(c: Career) {
     registrationLog: [],
   };
   const m = c.management;
+  if (c.pennant) m.config.starterRestDays = c.pennant.config.starterRestDays;
   for (const club of c.clubs) {
-    const rotation = club.pitcherIds.slice(0, 3);
-    const relief = club.pitcherIds.slice(3, 7).map((id, index) => {
-      const role = (['relief', 'setup', 'closer', 'longRelief'] as const)[index]!;
-      return {
-        playerId: id,
-        role,
-        priority: index + 1,
-        conditions: structuredClone(reliefConfig.templates[role]),
-      };
-    });
-    m.clubs[club.clubId] = { rotation, rotationCursor: 0, relief, autoRest: true };
+    const rotation = club.pitcherIds.slice(0, c.pennant?.config.rotationSize ?? 3);
+    const relief = club.pitcherIds
+      .slice(rotation.length, c.pennant?.config.firstPitchers ?? 7)
+      .map((id, index) => {
+        const role = (['relief', 'setup', 'closer', 'longRelief'] as const)[index % 4]!;
+        return {
+          playerId: id,
+          role,
+          priority: index + 1,
+          conditions: structuredClone(reliefConfig.templates[role]),
+        };
+      });
+    m.clubs[club.clubId] = {
+      rotation,
+      rotationCursor: 0,
+      relief,
+      autoRest: true,
+      ...(c.pennant ? { autoRegister: club.clubId !== c.controlledClubId } : {}),
+    };
     const firstPitchers = [...rotation, ...relief.map((r) => r.playerId)];
-    // 初期の野手12人と投手7人だけが一軍。二軍は独立した同球団の名簿。
+    // R2は野手12・投手7、R3は開始時設定の人数を一軍へ。残りは同球団の二軍名簿。
     const batters = c.players.filter(
       (p) => p.clubId === club.clubId && !club.pitcherIds.includes(p.playerId),
     );
-    const first = new Set([...batters.slice(0, 12).map((p) => p.playerId), ...firstPitchers]);
+    const first = new Set([
+      ...batters.slice(0, c.pennant?.config.firstBatters ?? 12).map((p) => p.playerId),
+      ...firstPitchers,
+    ]);
     for (const p of c.players.filter((p) => p.clubId === club.clubId))
       m.players[p.playerId] = usagePlayer(c, p, c.season.dates[0]!, first.has(p.playerId));
   }
@@ -105,6 +117,9 @@ export function formationDraft(c: Career, clubId = c.controlledClubId): Formatio
     rotation: m.clubs[clubId]!.rotation,
     relief: m.clubs[clubId]!.relief,
     autoRest: m.clubs[clubId]!.autoRest,
+    ...(m.clubs[clubId]!.autoRegister !== undefined
+      ? { autoRegister: m.clubs[clubId]!.autoRegister }
+      : {}),
   });
 }
 export function validateFormation(c: Career, clubId: string, d: FormationDraft) {
@@ -177,6 +192,10 @@ export function validateFormation(c: Career, clubId: string, d: FormationDraft) 
       ),
     '一軍投手全員に先発または救援の役割を設定してください。',
   );
+  ensure(
+    d.autoRegister === undefined || typeof d.autoRegister === 'boolean',
+    '登録自動化の指定が不正です。',
+  );
   ensure(typeof d.autoRest === 'boolean', '自動休養の指定が不正です。');
 }
 export function currentDate(c: Career) {
@@ -188,11 +207,20 @@ export function commitFormation(career: Career, draft: FormationDraft) {
     career.management && career.season.phase === 'regular',
     'この保存では編成の確定に対応していません。',
   );
-  validateFormation(career, career.controlledClubId, draft);
-  const c = structuredClone(career),
-    m = c.management!,
+  const c = {
+    ...career,
+    clubs: structuredClone(career.clubs),
+    management: structuredClone(career.management),
+  };
+  applyFormation(c, career.controlledClubId, draft);
+  return c;
+}
+/** 所有者が管理する日次候補だけを変更。人間とCPUで同じ登録検査・履歴を使う。 */
+export function applyFormation(c: Career, clubId: string, draft: FormationDraft) {
+  validateFormation(c, clubId, draft);
+  const m = c.management!,
     date = currentDate(c);
-  const club = c.clubs.find((v) => v.clubId === c.controlledClubId)!;
+  const club = c.clubs.find((v) => v.clubId === clubId)!;
   const plan = m.clubs[club.clubId]!;
   const oldNext = plan.rotation[plan.rotationCursor % plan.rotation.length];
   for (const p of c.players.filter((p) => p.clubId === club.clubId && !p.retiredOn)) {
@@ -213,9 +241,9 @@ export function commitFormation(career: Career, draft: FormationDraft) {
   plan.rotation = [...draft.rotation];
   plan.relief = structuredClone(draft.relief);
   plan.autoRest = draft.autoRest;
-  return c;
+  if (draft.autoRegister !== undefined) plan.autoRegister = draft.autoRegister;
 }
-function fieldingFit(
+export function fieldingFit(
   p: CareerPlayer,
   position: CareerClub['lineup'][number]['position'],
   c: Career,
@@ -231,9 +259,14 @@ function fieldingFit(
     (skill?.familiarity.valueMilli ?? 0) * cfg.familiarityWeight
   );
 }
+export function injured(c: Career, id: string, date = currentDate(c)) {
+  const injury = c.management?.players[id]?.injury;
+  return !!injury && injury.recoverOn > date;
+}
 function needsRest(c: Career, p: CareerPlayer) {
   const cfg = c.management!.config;
   const reasons = [];
+  if (injured(c, p.playerId)) reasons.push('怪我');
   if (p.energyMilli < cfg.restEnergyMilli) reasons.push('体力低下');
   if (p.fatigueMilli >= cfg.restFatigueMilli) reasons.push('疲労');
   if (c.management!.players[p.playerId]!.condition.conditionMilli < cfg.restConditionMilli)
@@ -252,7 +285,7 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
   const order = [
     ...plan.rotation.slice(plan.rotationCursor),
     ...plan.rotation.slice(0, plan.rotationCursor),
-  ].filter((id) => firstIds.has(id));
+  ].filter((id) => firstIds.has(id) && !injured(c, id, date));
   const rested = (id: string) => {
     const p = get(id),
       u = m.players[id]!;
@@ -263,10 +296,18 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
       u.condition.conditionMilli >= cfg.restConditionMilli
     );
   };
-  const starterId = order.find(rested) ?? order[0];
+  const emergency = first
+    .filter((p) => club.pitcherIds.includes(p.playerId) && !injured(c, p.playerId, date))
+    .sort(
+      (a, b) =>
+        b.development.pitchingAptitudes.starterMilli -
+          a.development.pitchingAptitudes.starterMilli || a.playerId.localeCompare(b.playerId),
+    )[0]?.playerId;
+  const starterId = order.find(rested) ?? order[0] ?? emergency;
   ensure(starterId, '一軍に先発候補がいません。');
-  const starterReason =
-    starterId === order[0]
+  const starterReason = !order.includes(starterId)
+    ? '登録内の健康な救援投手を緊急先発に起用'
+    : starterId === order[0]
       ? rested(starterId)
         ? 'ローテーション順'
         : '先発候補全員が休養基準未達のため、登録内の予定先発を起用'
@@ -277,14 +318,19 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
   const used = new Set(lineup.map((s) => s.playerId));
   for (const [index, slot] of lineup.entries()) {
     const ideal = get(slot.playerId);
-    const reason = !firstIds.has(slot.playerId)
-      ? '一軍登録外'
-      : plan.autoRest
-        ? needsRest(c, ideal)
-        : '';
+    const reason = injured(c, slot.playerId, date)
+      ? '怪我'
+      : !firstIds.has(slot.playerId)
+        ? '一軍登録外'
+        : plan.autoRest
+          ? needsRest(c, ideal)
+          : '';
     if (!reason) continue;
     const candidates = first.filter(
-      (p) => !club.pitcherIds.includes(p.playerId) && !used.has(p.playerId),
+      (p) =>
+        !club.pitcherIds.includes(p.playerId) &&
+        !used.has(p.playerId) &&
+        !injured(c, p.playerId, date),
     );
     candidates.sort(
       (a, b) =>
@@ -292,14 +338,19 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
         fieldingFit(b, slot.position, c) - fieldingFit(a, slot.position, c) ||
         a.playerId.localeCompare(b.playerId),
     );
-    const next = candidates.find((p) => !needsRest(c, p));
+    const next =
+      candidates.find((p) => !needsRest(c, p)) ??
+      (injured(c, ideal.playerId, date) ? candidates[0] : undefined);
     if (next) {
       used.delete(slot.playerId);
       used.add(next.playerId);
       changes.push({ slot: index, idealId: slot.playerId, actualId: next.playerId, reason });
       slot.playerId = next.playerId;
     } else {
-      ensure(firstIds.has(slot.playerId), '出場可能な野手が不足しています。');
+      ensure(
+        firstIds.has(slot.playerId) && !injured(c, slot.playerId, date),
+        '健康な一軍野手が不足しています。編成で登録を変更してください。',
+      );
       notices.push({
         playerId: slot.playerId,
         reason: `${reason}ですが、休養可能な控えがいないため理想オーダーを維持`,
@@ -310,6 +361,11 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
   const relief = plan.relief.filter((r) => firstIds.has(r.playerId)).map((r) => r.playerId);
   const availableRelief = relief.filter((id) => {
     const p = get(id);
+    if (id === starterId) return false;
+    if (injured(c, id, date)) {
+      excluded.push({ playerId: id, reason: '怪我によるベンチ外' });
+      return false;
+    }
     if (p.energyMilli < cfg.reliefMinEnergyMilli || p.fatigueMilli >= cfg.reliefMaxFatigueMilli) {
       excluded.push({ playerId: id, reason: '救援の体力・疲労によるベンチ外' });
       return false;
@@ -323,7 +379,9 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
       ...lineup.map((s) => s.playerId),
       starterId,
       ...availableRelief,
-      ...first.filter((p) => !club.pitcherIds.includes(p.playerId)).map((p) => p.playerId),
+      ...first
+        .filter((p) => !club.pitcherIds.includes(p.playerId) && !injured(c, p.playerId, date))
+        .map((p) => p.playerId),
     ]),
   ].slice(0, cfg.benchLimit);
   for (const p of first)
@@ -354,7 +412,9 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
     ),
     starterId,
     starterReason,
-    rotationNext: (plan.rotation.indexOf(starterId) + 1) % plan.rotation.length,
+    rotationNext: plan.rotation.includes(starterId)
+      ? (plan.rotation.indexOf(starterId) + 1) % plan.rotation.length
+      : plan.rotationCursor,
     lineup,
     changes,
     notices,
@@ -521,6 +581,11 @@ export function validateManagement(c: Career) {
       u.eligibleOn === null || /^\d{4}-\d{2}-\d{2}$/.test(u.eligibleOn),
       '再登録日が不正です。',
     );
+    if (u.injury)
+      ensure(
+        /^\d{4}-\d{2}-\d{2}$/.test(u.injury.occurredOn) && u.injury.recoverOn > u.injury.occurredOn,
+        '怪我の復帰日が不正です。',
+      );
     integer(u.recentPitches, 0, 10000, '直近球数');
     integer(u.consecutiveDays, 0, 365, '連投日数');
     const wave = u.condition.conditionModelState.state;

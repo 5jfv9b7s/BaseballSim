@@ -15,6 +15,11 @@ export function GameUsagePanel({ record }: { record: GameRecord }) {
   return (
     <section aria-label="登板と自動采配の結果">
       <h3>登板と自動采配</h3>
+      {record.fixture.positionExperience && (
+        <p className="rp-model-note">
+          守備習熟の試作補正を適用（基礎守備の70〜100%）。元の能力・上限とは別の当日実効値です。
+        </p>
+      )}
       {(['away', 'home'] as const).map((side) => (
         <section key={side}>
           <h4>{record.fixture.teams[side].name}</h4>

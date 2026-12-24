@@ -1,3 +1,7 @@
+import { preparePennantDay, finishPennantDay } from './pennant-management.ts';
+import { initialPennantData } from '../data/reboot/roster.ts';
+import { pennantConfig, pennantRules } from '../../config/reboot/pennant.ts';
+import { pennantSchedule } from './pennant-schedule.ts';
 import {
   initializeManagement,
   selectTeam,
@@ -84,6 +88,11 @@ function season(c: Career, year: number): CareerSeason {
       rotation.unshift(rotation.pop()!);
     }
   }
+  if (c.pennant) {
+    const normal = pennantSchedule(c, year);
+    games.splice(0, games.length, ...normal.games);
+    dates.splice(0, dates.length, ...normal.dates);
+  }
   return {
     seasonId: `reboot-S${year}`,
     year,
@@ -107,10 +116,10 @@ export function createCareer(
   careerId: string,
   seed: number,
   controlledClubId: string,
-  mode: 'managed' | 'legacy' = 'managed',
+  mode: 'managed' | 'legacy' | 'pennant' = 'managed',
 ): Career {
   integer(seed, 1, 0xffffffff, 'seed');
-  const data = initialData(mode === 'managed');
+  const data = mode === 'pennant' ? initialPennantData() : initialData(mode === 'managed');
   ensure(
     data.clubs.some((club) => club.clubId === controlledClubId),
     '操作球団がありません。',
@@ -120,7 +129,7 @@ export function createCareer(
     careerId,
     seed,
     controlledClubId,
-    rules: structuredClone(prototypeRules),
+    rules: structuredClone(mode === 'pennant' ? pennantRules : prototypeRules),
     matchConfig: createMatchConfig(),
     errorConfig: createErrorConfig(),
     performanceConfig: structuredClone(performanceConfig),
@@ -142,8 +151,19 @@ export function createCareer(
     archives: [],
     transactions: [],
   };
+  if (mode === 'pennant')
+    c.pennant = {
+      config: structuredClone(pennantConfig),
+      healthRng: {
+        streamId: `${careerId}:health`,
+        algorithmVersion: 'xorshift32-v1',
+        fullState: { word: scheduledSeed(seed, 'health') },
+        drawCount: 0,
+      },
+      injuries: [],
+    };
   c.season = season(c, c.rules.startYear);
-  if (mode === 'managed') initializeManagement(c);
+  if (mode !== 'legacy') initializeManagement(c);
   for (const p of c.players) history(p, c.season.year, careerDate(c), 'initial');
   for (const club of c.clubs) {
     c.transactions.push({
@@ -241,6 +261,35 @@ export function fixtureFor(c: Career, scheduled: CareerGame): GameFixture {
       playerIds: [...t.lineup.map((v) => v.playerId), ...t.pitcherIds],
     })),
   };
+  if (c.pennant) {
+    fixture.positionExperience = { version: 'position-experience-v1', players: {} };
+    fixture.players = structuredClone(fixture.players);
+    for (const player of fixture.players) {
+      const source = players.find((p) => p.playerId === player.playerId)!;
+      const position =
+        Object.values(teams)
+          .flatMap((t) => t.lineup)
+          .find((s) => s.playerId === player.playerId)?.position ?? 'P';
+      if (position === 'DH') continue;
+      const skill = source.development.positionSkills[position];
+      const floor = c.pennant.config.positionExperienceFloorPermille;
+      const factor = floor + Math.round(((1000 - floor) * skill.familiarity.valueMilli) / 120000);
+      fixture.positionExperience.players[player.playerId] = {
+        position,
+        baseRangeMilli: player.fieldingRange.valueMilli,
+        baseCatchingMilli: player.fielding!.catching.valueMilli,
+        aptitudeMilli: skill.aptitudeMilli,
+        familiarityMilli: skill.familiarity.valueMilli,
+        factorPermille: factor,
+      };
+      player.fieldingRange.valueMilli = Math.round(
+        (player.fieldingRange.valueMilli * factor) / 1000,
+      );
+      player.fielding!.catching.valueMilli = Math.round(
+        (player.fielding!.catching.valueMilli * factor) / 1000,
+      );
+    }
+  }
   if (c.management)
     attachUsageFixture(c, fixture, {
       away: selectTeam(c, scheduled.awayClubId, scheduled.date),
@@ -306,6 +355,10 @@ export async function playGame(
   return { gameId: scheduled.gameId, record };
 }
 function growDaily(c: Career, date: string, blocks: GameBlock[]) {
+  const annual = c.pennant?.config.version === 'reboot-pennant-v2';
+  const growth = annual
+    ? c.pennant!.config.annualGrowthBudgetMilli / c.season.dates.length
+    : c.rules.dailyGrowthMilli;
   const appeared = new Set(
     blocks.flatMap((b) =>
       c.management
@@ -359,12 +412,12 @@ function growDaily(c: Career, date: string, blocks: GameBlock[]) {
             : 'technique';
       if (age > p.growthPeaks[group]) continue;
       const focused = code.startsWith(p.training === 'pitching' ? 'pitching.' : p.training + '.');
-      const gain = Math.round(c.rules.dailyGrowthMilli * (0.5 + talent) * (focused ? 1.5 : 0.5));
+      const gain = Math.round(growth * (0.5 + talent) * (focused ? 1.5 : 0.5));
       ability.valueMilli = Math.min(ability.ceilingMilli, ability.valueMilli + gain);
     }
-    if (p.training === 'pitching')
+    if (p.training === 'pitching' && (!annual || age <= p.growthPeaks.technique))
       for (const pitch of p.pitches) {
-        const delta = Math.round(c.rules.dailyGrowthMilli * (0.5 + talent));
+        const delta = Math.round(growth * (0.5 + talent) * (annual ? 1.5 : 1));
         pitch.control.valueMilli = Math.min(
           pitch.control.ceilingMilli,
           pitch.control.valueMilli + delta,
@@ -431,6 +484,8 @@ function replacement(c: Career, old: CareerPlayer, serial: number): CareerPlayer
   p.energyMilli = 100000;
   p.fatigueMilli = 0;
   p.retiredOn = null;
+  if (c.pennant?.config.version === 'reboot-pennant-v2')
+    p.training = p.pitches.length ? 'pitching' : 'batting';
   p.growthPeaks = {
     physical: 25 + Math.floor(random(c, 'generation') * 7),
     technique: 29 + Math.floor(random(c, 'generation') * 7),
@@ -451,9 +506,46 @@ export async function playDay(
   yieldNow?: () => Promise<void>,
 ): Promise<{ career: Career; blocks: GameBlock[] }> {
   ensure(current.season.phase === 'regular', 'シーズン終了です。年度更新の確認へ進んでください。');
-  const c = structuredClone(current),
-    date = careerDate(c),
+  // 確定済みの過年度・試合結果は不変。毎日すべての原集計を複製しない。
+  const c: Career = {
+    ...current,
+    players: current.players.map((p) =>
+      p.retiredOn
+        ? p
+        : {
+            ...p,
+            abilities: structuredClone(p.abilities),
+            development: structuredClone(p.development),
+            pitches: structuredClone(p.pitches),
+            history: [...p.history],
+          },
+    ),
+    clubs: structuredClone(current.clubs),
+    ...(current.management
+      ? {
+          management: {
+            ...current.management,
+            players: Object.fromEntries(
+              Object.entries(current.management.players).map(([id, u]) => [id, { ...u }]),
+            ),
+            clubs: structuredClone(current.management.clubs),
+            registrationLog: [...current.management.registrationLog],
+          },
+        }
+      : {}),
+    ...(current.pennant
+      ? { pennant: { ...current.pennant, injuries: [...current.pennant.injuries] } }
+      : {}),
+    season: {
+      ...current.season,
+      games: current.season.games.map((g) => (g.result ? g : { ...g })),
+    },
+    archives: [...current.archives],
+    transactions: [...current.transactions],
+  };
+  const date = careerDate(c),
     blocks: GameBlock[] = [];
+  preparePennantDay(c);
   for (const game of c.season.games.filter((g) => g.date === date)) {
     const block = await playGame(c, game, yieldNow);
     game.result = structuredClone(block.record.result!);
@@ -461,13 +553,14 @@ export async function playDay(
   }
   if (c.management) for (const b of blocks) recordUsage(c, b.record);
   growDaily(c, date, blocks);
+  finishPennantDay(c, date, blocks);
   if (c.management) advanceUsageConditions(c, dateAfter(date, 1));
   c.season.dayIndex++;
   if (c.season.dayIndex === c.season.dates.length) closeSeason(c);
   validateCareer(c);
   return { career: c, blocks };
 }
-/** 完了した短縮日程を一度だけ年次確定する。原記録は削除しない。 */
+/** 完了した通常・短縮日程を一度だけ年次確定する。原記録は削除しない。 */
 export function closeSeason(c: Career): void {
   ensure(
     c.season.phase === 'regular' &&
@@ -515,8 +608,8 @@ export function rollover(current: Career, year: number, salaries: Record<string,
     current.season.year === year && current.season.phase === 'offseason',
     '年度の状態が変わっています。',
   );
-  const c = structuredClone(current),
-    old = c.season;
+  const { season: old, archives, ...body } = current;
+  const c: Career = { ...structuredClone(body), season: old, archives: [...archives] };
   ensure(
     old.games.every((g) => g.result),
     '未終了の試合があります。',
@@ -531,7 +624,7 @@ export function rollover(current: Career, year: number, salaries: Record<string,
   );
   for (const value of Object.values(salaries))
     integer(value, 0, Number.MAX_SAFE_INTEGER, '更新年俸');
-  c.archives.push(structuredClone(old));
+  c.archives.push(old);
   for (const [i, id] of old.retiringIds.entries()) {
     const p = c.players.find((p) => p.playerId === id)!,
       next = old.recruits[i]!;
@@ -555,7 +648,8 @@ export function rollover(current: Career, year: number, salaries: Record<string,
         `${year + 1}-${c.rules.startMonthDay}`,
         u.level === 'first',
       );
-      m.players[next.playerId]!.pin = u.pin;
+      // 固定は選手IDに対する指定。新人へ引退者の個人指定を自動移植しない。
+      if (c.pennant?.config.version !== 'reboot-pennant-v2') m.players[next.playerId]!.pin = u.pin;
       u.level = 'farm';
       plan.rotation = plan.rotation.map((v) => (v === id ? next.playerId : v));
       plan.relief = plan.relief.map((v) =>
@@ -588,6 +682,14 @@ export function rollover(current: Career, year: number, salaries: Record<string,
         a.valueMilli - Math.round(c.rules.annualDeclineMilli * Math.min(2, beyond / 5)),
       );
     }
+    if (c.pennant?.config.version === 'reboot-pennant-v2') {
+      const decline = Math.round(
+        c.rules.annualDeclineMilli * Math.min(2, Math.max(0, age - p.growthPeaks.technique) / 5),
+      );
+      for (const pitch of p.pitches)
+        for (const ability of [pitch.control, pitch.repeatability])
+          ability.valueMilli = Math.max(0, ability.valueMilli - decline);
+    }
     p.energyMilli = 100000;
     p.fatigueMilli = 0;
     history(p, year + 1, `${year + 1}-${c.rules.startMonthDay}`, 'aging');
@@ -617,14 +719,41 @@ export function changeLineup(current: Career, slot: number, playerId: string): C
 }
 export function validateCareer(c: Career): void {
   ensure(
-    c?.format === 'reboot-career-v1' && c.rules?.version === 'reboot-rules-v1',
+    c?.format === 'reboot-career-v1' &&
+      ['reboot-rules-v1', 'reboot-rules-v2'].includes(c.rules?.version),
     '未対応の新版セーブです。旧版セーブは読み込めません。',
   );
   integer(c.seed, 1, 0xffffffff, 'seed');
   ensure(
-    c.clubs.length === 4 && new Set(c.players.map((p) => p.playerId)).size === c.players.length,
+    (c.pennant ? c.clubs.length === 12 : c.clubs.length === 4) &&
+      new Set(c.players.map((p) => p.playerId)).size === c.players.length,
     '球団・選手の参照が不正です。',
   );
+  if (c.pennant) {
+    ensure(
+      c.rules.version === 'reboot-rules-v2' &&
+        ['reboot-pennant-v1', 'reboot-pennant-v2'].includes(c.pennant.config.version) &&
+        c.management,
+      '通常日程の設定が不足しています。',
+    );
+    for (const [key, value] of Object.entries(c.pennant.config)) {
+      if (key === 'version') continue;
+      if (key === 'injuryBaseChance' || key === 'injuryFatigueChance')
+        ensure(
+          typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1,
+          '怪我の確率が不正です。',
+        );
+      else integer(value as number, 0, 120000, key);
+    }
+    integer(c.pennant.config.positionExperienceFloorPermille, 0, 1000, '習熟補正の下限');
+    ensure(
+      c.pennant.config.injuryMaximumDays >= c.pennant.config.injuryMinimumDays,
+      '怪我の期間が不正です。',
+    );
+    ensure(new Set(c.clubs.map((v) => v.clubId)).size === 12, '球団IDが重複しています。');
+    for (const id of ['east', 'west'])
+      ensure(c.clubs.filter((v) => v.leagueId === id).length === 6, '各リーグ6球団が必要です。');
+  }
   for (const p of c.players) {
     ensure(
       Object.keys(p.abilities).length === Object.keys(COMMON_ABILITIES).length,

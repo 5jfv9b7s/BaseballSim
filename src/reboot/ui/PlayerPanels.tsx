@@ -60,14 +60,21 @@ export function PlayerCondition({
   p,
   condition,
   boundaries = [20000, 40000, 60000, 80000],
+  injury,
 }: {
   p: CareerPlayer;
   condition?: number;
   boundaries?: number[];
+  injury?: { recoverOn: string };
 }) {
   const stage = condition === undefined ? null : boundaries.filter((v) => condition >= v).length;
   return (
     <div className="r-state">
+      {injury && (
+        <span className="ru-injury">
+          <b>＋ 怪我・出場不可</b> {injury.recoverOn} 復帰予定
+        </span>
+      )}
       {condition !== undefined && (
         <span>
           <svg className="rp-state-icon" data-stage={stage} viewBox="0 0 24 24" aria-hidden="true">

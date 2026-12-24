@@ -29,7 +29,7 @@ interface Snapshot {
 interface Block {
   blockId: string;
   careerId: string;
-  kind: 'career' | 'game';
+  kind: 'career' | 'game' | 'season';
   digest: string;
   byteLength: number;
   payload: Blob;
@@ -50,6 +50,15 @@ class RebootDatabase extends Dexie {
   }
 }
 const database = () => new RebootDatabase();
+// 確定した年度だけを深く固定して再利用する。通常進行中の年度はキャッシュしない。
+const seasonBlocks = new WeakMap<Career['season'], Block>();
+const frozenSnapshots = new WeakSet<object>();
+function freezeSnapshot(value: unknown): void {
+  if (!value || typeof value !== 'object' || frozenSnapshots.has(value)) return;
+  for (const child of Object.values(value)) freezeSnapshot(child);
+  Object.freeze(value);
+  frozenSnapshots.add(value);
+}
 async function pack(careerId: string, kind: Block['kind'], value: unknown): Promise<Block> {
   const text = JSON.stringify(value),
     bytes = new TextEncoder().encode(text),
@@ -117,20 +126,46 @@ export async function listSaved(): Promise<SavedPlay[]> {
     db.close();
   }
 }
+export interface PreparedGame {
+  gameId: string;
+  block: Block;
+}
+/** 原記録は日次候補の採用前に圧縮し、進行終了までメモリに保持。途中保存・DB書込はしない。 */
+export async function prepareGames(careerId: string, games: GameBlock[]): Promise<PreparedGame[]> {
+  const prepared: PreparedGame[] = [];
+  for (const game of games)
+    prepared.push({ gameId: game.gameId, block: await pack(careerId, 'game', game.record) });
+  return prepared;
+}
 export async function saveCareer(
   current: Career,
-  games: GameBlock[],
+  games: (GameBlock | PreparedGame)[],
   expectedRevision: number,
   slot: 'auto' | 'manual',
 ) {
   validateCareer(current);
-  const career = structuredClone(current),
-    packed: Block[] = [];
+  const pendingIds = new Set(games.map((g) => g.gameId));
+  const copySeason = (season: Career['season']) =>
+    season.games.some((g) => pendingIds.has(g.gameId))
+      ? { ...season, games: season.games.map((g) => (pendingIds.has(g.gameId) ? { ...g } : g)) }
+      : season;
+  // 保存で変更するのは新しい原記録の参照だけ。選手・確定済み集計は複製しない。
+  const career: Career = {
+    ...current,
+    season: copySeason(current.season),
+    archives: current.archives.map(copySeason),
+  };
+  const targets = new Map(
+    [...career.archives, career.season].flatMap((s) => s.games).map((g) => [g.gameId, g]),
+  );
+  const packed: Block[] = [];
   for (const game of games) {
-    const block = await pack(career.careerId, 'game', game.record);
-    const target = [...career.archives, career.season]
-      .flatMap((s) => s.games)
-      .find((g) => g.gameId === game.gameId);
+    const block = 'block' in game ? game.block : await pack(career.careerId, 'game', game.record);
+    ensure(
+      block.careerId === career.careerId && block.kind === 'game',
+      '原記録の所属が異なります。',
+    );
+    const target = targets.get(game.gameId);
     ensure(target?.result, '保存対象の試合参照がありません。');
     target.recordRef = block.blockId;
     packed.push(block);
@@ -142,11 +177,30 @@ export async function saveCareer(
     completed.every((g) => g.recordRef),
     '完了試合の原記録が不足しています。',
   );
-  const state = await pack(career.careerId, 'career', career);
+  // 年度別に分け、10年分の集計を64MiBの単一ブロックへ押し込まない。
+  // R1/R2の旧単一ブロックは読込を維持する。
+  const seasons: { ref: string; year: number; current: boolean }[] = [];
+  for (const season of [...career.archives, career.season]) {
+    const cached = season.phase === 'offseason' ? seasonBlocks.get(season) : undefined;
+    const block =
+      cached?.careerId === career.careerId ? cached : await pack(career.careerId, 'season', season);
+    if (season.phase === 'offseason') {
+      freezeSnapshot(season);
+      seasonBlocks.set(season, block);
+    }
+    packed.push(block);
+    seasons.push({ ref: block.blockId, year: season.year, current: season === career.season });
+  }
+  const { season: _season, archives: _archives, ...body } = career;
+  const state = await pack(career.careerId, 'career', {
+    format: 'reboot-state-manifest-v2',
+    career: body,
+    seasons,
+  });
   packed.push(state);
   const revision = expectedRevision + 1,
     snapshotId = `${career.careerId}:snapshot:${revision}`;
-  const refs = [state.blockId, ...completed.map((g) => g.recordRef!)];
+  const refs = [state.blockId, ...seasons.map((s) => s.ref), ...completed.map((g) => g.recordRef!)];
   const db = database();
   try {
     await db.transaction(
@@ -161,10 +215,19 @@ export async function saveCareer(
           (local?.revision ?? 0) === expectedRevision,
           '別タブで保存が更新されました。未保存の作業を保持して停止しました。',
         );
-        for (const block of packed)
-          if (!(await db.save_blocks.get(block.blockId))) await db.save_blocks.add(block);
-        const keys = await db.save_blocks.where('blockId').anyOf(refs).primaryKeys();
-        ensure(new Set(keys).size === new Set(refs).size, '保存の原記録参照が欠けています。');
+        // careerIdの等価索引で一括取得する。anyOfによる大量のカーソル移動を避ける。
+        const available = new Set(
+          await db.save_blocks.where('careerId').equals(career.careerId).primaryKeys(),
+        );
+        const additions = [...new Map(packed.map((b) => [b.blockId, b])).values()].filter(
+          (b) => !available.has(b.blockId),
+        );
+        if (additions.length) await db.save_blocks.bulkAdd(additions);
+        for (const block of additions) available.add(block.blockId);
+        ensure(
+          refs.every((ref) => available.has(ref)),
+          '保存の原記録参照が欠けています。',
+        );
         await db.save_snapshots.add({
           snapshotId,
           careerId: career.careerId,
@@ -213,9 +276,11 @@ export async function loadCareer(careerId: string, slot: SaveSlot) {
         ensure(local && ref, '選択した保存枠がありません。');
         const snapshot = await db.save_snapshots.get(ref.snapshotId);
         ensure(snapshot?.careerId === careerId, '保存目録が一致しません。');
-        const keys = await db.save_blocks.where('blockId').anyOf(snapshot.blockRefs).primaryKeys();
+        const available = new Set(
+          await db.save_blocks.where('careerId').equals(careerId).primaryKeys(),
+        );
         ensure(
-          new Set(keys).size === new Set(snapshot.blockRefs).size,
+          snapshot.blockRefs.every((ref) => available.has(ref)),
           '保存に必要な原記録が欠けています。',
         );
         const block = await db.save_blocks.get(snapshot.stateRef);
@@ -226,7 +291,39 @@ export async function loadCareer(careerId: string, slot: SaveSlot) {
         return { local, block };
       },
     );
-    const career = (await unpack(source.block)) as Career;
+    const data = (await unpack(source.block)) as
+      | Career
+      | {
+          format: 'reboot-state-manifest-v2';
+          career: Omit<Career, 'season' | 'archives'>;
+          seasons: { ref: string; year: number; current: boolean }[];
+        };
+    let career: Career;
+    if (data.format === 'reboot-state-manifest-v2') {
+      ensure(
+        data.seasons.filter((s) => s.current).length === 1 &&
+          new Set(data.seasons.map((s) => s.year)).size === data.seasons.length,
+        '年度目録が不正です。',
+      );
+      const archives: Career['archives'] = [];
+      let current: Career['season'] | undefined;
+      for (const ref of data.seasons) {
+        const block = await db.save_blocks.get(ref.ref);
+        ensure(
+          block?.careerId === careerId && block.kind === 'season',
+          '年度ブロックが不足しています。',
+        );
+        const season = (await unpack(block)) as Career['season'];
+        ensure(season.year === ref.year, '年度ブロックの年が一致しません。');
+        if (season.phase === 'offseason') {
+          freezeSnapshot(season);
+          seasonBlocks.set(season, block);
+        }
+        if (ref.current) current = season;
+        else archives.push(season);
+      }
+      career = { ...data.career, season: current!, archives };
+    } else career = data;
     validateCareer(career);
     ensure(career.careerId === careerId, '保存した世界が異なります。');
     ensure(
@@ -256,6 +353,23 @@ export async function readGame(career: Career, gameId: string) {
       '原記録の試合IDが一致しません。',
     );
     return record;
+  } finally {
+    db.close();
+  }
+}
+
+/** 容量検証用の読取。原記録を展開せず実際の圧縮Blobのサイズを測る。 */
+export async function storageUsage(careerId: string) {
+  const db = database();
+  try {
+    const blocks = await db.save_blocks.where('careerId').equals(careerId).toArray();
+    return {
+      blocks: blocks.length,
+      rawBytes: blocks.reduce((n, b) => n + b.byteLength, 0),
+      compressedBytes: blocks.reduce((n, b) => n + b.payload.size, 0),
+      gameBytes: blocks.filter((b) => b.kind === 'game').reduce((n, b) => n + b.payload.size, 0),
+      snapshots: await db.save_snapshots.where('careerId').equals(careerId).count(),
+    };
   } finally {
     db.close();
   }

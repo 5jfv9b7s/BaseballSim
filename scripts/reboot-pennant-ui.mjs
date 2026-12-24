@@ -1,0 +1,201 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const dir = resolve('.tmp/reboot-qa');
+await mkdir(resolve(dir, 'temp'), { recursive: true });
+process.env.TEMP = resolve(dir, 'temp');
+process.env.TMP = process.env.TEMP;
+const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.setDefaultTimeout(60000);
+page.on('pageerror', (e) => errors.push(e.message));
+const wait = () =>
+  page.locator('.r-loading,.rs-progress').waitFor({ state: 'hidden', timeout: 120000 });
+const nav = () => page.getByRole('navigation', { name: 'メインメニュー', exact: true });
+try {
+  await page.addInitScript(() => {
+    window.__qa = { replies: [], progress: [] };
+    const Original = window.Worker;
+    window.Worker = class extends Original {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener('message', (e) => {
+          if (e.data.kind === 'advance-progress') window.__qa.progress.push(e.data);
+          else if (e.data.requestId) window.__qa.replies.push(e.data);
+        });
+      }
+    };
+  });
+  await page.goto('http://127.0.0.1:5174/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  const start = page.getByRole('button', { name: '新しい球団史を始める', exact: true });
+  await start.waitFor();
+  await page.getByLabel('日程規模').selectOption('managed');
+  await start.click();
+  await wait();
+  await nav().getByRole('button', { name: '編成', exact: true }).click();
+  await page.getByRole('button', { name: '投手オーダー', exact: true }).click();
+  const id = 'reboot-reserve-club-h-2';
+  await page.locator(`[aria-label="二軍投手"] [data-player-id="${id}"] button`).click();
+  await page.getByRole('button', { name: '一軍へ登録', exact: true }).click();
+  const unassigned = page.getByRole('region', { name: '一軍・役割未設定の投手', exact: true });
+  assert.equal(await unassigned.locator(`[data-player-id="${id}"]`).count(), 1);
+  assert.equal(await page.locator(`[aria-label="二軍投手"] [data-player-id="${id}"]`).count(), 0);
+  await unassigned.locator('button').click();
+  await page.getByLabel('投手の役割', { exact: true }).selectOption('closer');
+  await page.getByRole('button', { name: '編成を確定', exact: true }).click();
+  await wait();
+  let c = await page.evaluate(() => window.__qa.replies.at(-1).view.career);
+  assert.equal(c.management.players[id].level, 'first');
+  assert.equal(
+    c.management.clubs[c.controlledClubId].relief.find((r) => r.playerId === id).role,
+    'closer',
+  );
+  console.log('promotion saved');
+  await page.screenshot({
+    animations: 'disabled',
+    timeout: 60000,
+    path: resolve(dir, 'pitcher-promotion-fixed.png'),
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await wait();
+  await nav().getByRole('button', { name: 'セーブ', exact: true }).click();
+  page.once('dialog', (d) => d.accept());
+  await page
+    .getByRole('button', { name: /^自動保存/ })
+    .first()
+    .click();
+  await wait();
+  c = await page.evaluate(() => window.__qa.replies.at(-1).view.career);
+  assert.equal(c.management.players[id].level, 'first');
+  // 独立した2つ目のプレイは標準条件。
+  await nav().getByRole('button', { name: 'セーブ', exact: true }).click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: '別の球団史を新しく作る', exact: true }).click();
+  await wait();
+  // 新規条件の選択状態は再読込後の初期値pennant。
+  c = await page.evaluate(() => window.__qa.replies.at(-1).view.career);
+  assert.equal(c.clubs.length, 12);
+  assert.equal(c.players.length, 840);
+  assert.equal(c.season.games.length, 858);
+  console.log('normal play created');
+  const cards = page.getByRole('region', { name: '球団情報カード', exact: true });
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 640],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const label of ['日程・結果', '順位', '収支', '打撃', '投手']) {
+      await cards.getByRole('button', { name: label, exact: true }).click();
+      const fits = await page.evaluate(() => ({
+        height: document.documentElement.scrollHeight,
+        screen: innerHeight,
+      }));
+      assert.ok(fits.height <= fits.screen + 2, JSON.stringify({ width, label, ...fits }));
+    }
+  }
+  await page.screenshot({
+    animations: 'disabled',
+    timeout: 60000,
+    path: resolve(dir, 'pennant-home-1280.png'),
+  });
+  await nav().getByRole('button', { name: '編成', exact: true }).click();
+  await page.getByRole('button', { name: '投手オーダー', exact: true }).click();
+  assert.equal(await page.locator('[aria-label="先発ローテーション"] .ru-player').count(), 6);
+  const auto = page.getByLabel(/登録の自動調整を許可/);
+  await auto.check();
+  await page.getByRole('button', { name: '編成を確定', exact: true }).click();
+  await wait();
+  c = await page.evaluate(() => window.__qa.replies.at(-1).view.career);
+  assert.equal(c.management.clubs[c.controlledClubId].autoRegister, true);
+  await nav().getByRole('button', { name: '選手', exact: true }).click();
+  assert.equal(await page.locator('.rp-directory-list .rp-plate').count(), 60);
+  await page.getByLabel('所属球団', { exact: true }).selectOption('club-h');
+  assert.equal(await page.locator('.rp-directory-list .rp-plate').count(), 60);
+  await page.getByLabel('選手一覧のページ').getByRole('button', { name: '次へ' }).click();
+  assert.equal(await page.locator('.rp-directory-list .rp-plate').count(), 10);
+  await nav().getByRole('button', { name: '日程', exact: true }).click();
+  await page
+    .getByRole('region', { name: '自球団の月間日程' })
+    .getByRole('button', { name: /2026-04-07 休養日/ })
+    .click();
+  const confirm = page.getByRole('dialog', { name: '日程を進めますか？', exact: true });
+  assert.match(await confirm.innerText(), /最大7日、指定日を含めて/);
+  await confirm.getByRole('button', { name: 'キャンセル', exact: true }).click();
+  const cell = page
+    .getByRole('region', { name: '自球団の月間日程' })
+    .getByRole('button', { name: /2026-04-07 休養日/ });
+  await cell.hover();
+  assert.equal(
+    await cell.evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(43, 82, 108)',
+  );
+  await page.getByLabel('順位を表示するリーグ').selectOption('west');
+  assert.equal(await page.locator('.rs-standings tbody tr').count(), 6);
+  await page.screenshot({
+    animations: 'disabled',
+    timeout: 60000,
+    path: resolve(dir, 'pennant-league-west.png'),
+  });
+  await nav().getByRole('button', { name: 'ホーム', exact: true }).click();
+  const before = await page.evaluate(() => window.__qa.replies.at(-1).view.storageRevision);
+  await page.getByRole('button', { name: /今日の試合へ/ }).click();
+  await wait();
+  console.log('normal day completed');
+  const final = await page.evaluate(() => window.__qa.replies.at(-1));
+  assert.equal(final.view.storageRevision, before + 1);
+  assert.equal(final.view.career.season.games.filter((g) => g.result).length, 6);
+  assert.ok(
+    (await page.evaluate(() => window.__qa.progress)).some(
+      (p) => p.progress.board.completedGames === 6,
+    ),
+  );
+  await nav().getByRole('button', { name: '成績', exact: true }).click();
+  await page.getByRole('button', { name: '順位', exact: true }).click();
+  assert.equal(
+    await page
+      .locator('table')
+      .filter({ has: page.locator('caption', { hasText: 'リーグ' }) })
+      .count(),
+    2,
+  );
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const name of ['ホーム', '編成', '選手', '日程', '年度記録']) {
+      await nav().getByRole('button', { name, exact: true }).click();
+      const fits = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        screen: innerWidth,
+      }));
+      assert.ok(fits.width <= fits.screen + 1, JSON.stringify({ name, ...fits }));
+    }
+  }
+  assert.deepEqual(errors, []);
+  const result = {
+    pitcherPromotion: true,
+    reload: true,
+    normalRoster: 840,
+    leagueTables: 2,
+    actualGames: 6,
+    saveAtEnd: true,
+    pageErrors: errors,
+  };
+  await writeFile(resolve(dir, 'pennant-ui-summary.json'), JSON.stringify(result, null, 2));
+  console.log(JSON.stringify(result));
+} catch (e) {
+  console.error(e);
+  try {
+    await page.screenshot({
+      animations: 'disabled',
+      timeout: 10000,
+      path: resolve(dir, 'pennant-ui-failure.png'),
+      fullPage: true,
+    });
+  } catch (captureError) {
+    console.error('Failure screenshot unavailable:', captureError.message);
+  }
+  throw e;
+} finally {
+  await browser.close();
+}

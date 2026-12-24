@@ -38,3 +38,7 @@ dist-cloudflare-test/
 
 # Isolated reboot prototype build
 dist-reboot/
+
+# Python report tool cache
+__pycache__/
+*.py[cod]

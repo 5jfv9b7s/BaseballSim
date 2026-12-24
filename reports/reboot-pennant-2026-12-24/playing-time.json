@@ -1,0 +1,259 @@
+{
+  "source": "actual-season-results",
+  "initialYear": 2026,
+  "openingAgeReference": "04-01",
+  "reports": [
+    {
+      "year": 2026,
+      "playersUsed": 367,
+      "newPlayersUsed": 0,
+      "plateAppearances": 71021,
+      "newPlateAppearances": 0,
+      "newBatterSharePercent": 0,
+      "pitchingOuts": 46724,
+      "newPitchingOuts": 0,
+      "newPitcherSharePercent": 0,
+      "under25BatterSharePercent": 39.36018923980231,
+      "under25PitcherSharePercent": 38.69531718174814
+    },
+    {
+      "year": 2027,
+      "playersUsed": 358,
+      "newPlayersUsed": 3,
+      "plateAppearances": 71159,
+      "newPlateAppearances": 0,
+      "newBatterSharePercent": 0,
+      "pitchingOuts": 46503,
+      "newPitchingOuts": 896,
+      "newPitcherSharePercent": 1.9267574135002044,
+      "under25BatterSharePercent": 35.87178009809019,
+      "under25PitcherSharePercent": 32.96346472270606
+    },
+    {
+      "year": 2028,
+      "playersUsed": 367,
+      "newPlayersUsed": 14,
+      "plateAppearances": 70516,
+      "newPlateAppearances": 607,
+      "newBatterSharePercent": 0.8607975494923138,
+      "pitchingOuts": 46361,
+      "newPitchingOuts": 3178,
+      "newPitcherSharePercent": 6.854899592329759,
+      "under25BatterSharePercent": 28.867207442282606,
+      "under25PitcherSharePercent": 31.707685338970254
+    },
+    {
+      "year": 2029,
+      "playersUsed": 362,
+      "newPlayersUsed": 19,
+      "plateAppearances": 70628,
+      "newPlateAppearances": 478,
+      "newBatterSharePercent": 0.6767854108852014,
+      "pitchingOuts": 46311,
+      "newPitchingOuts": 4073,
+      "newPitcherSharePercent": 8.794886743970116,
+      "under25BatterSharePercent": 28.065356515829414,
+      "under25PitcherSharePercent": 29.77694284295308
+    },
+    {
+      "year": 2030,
+      "playersUsed": 352,
+      "newPlayersUsed": 31,
+      "plateAppearances": 71402,
+      "newPlateAppearances": 1082,
+      "newBatterSharePercent": 1.5153637153020922,
+      "pitchingOuts": 46394,
+      "newPitchingOuts": 6657,
+      "newPitcherSharePercent": 14.348838211837739,
+      "under25BatterSharePercent": 23.688412089297216,
+      "under25PitcherSharePercent": 32.23692718886063
+    },
+    {
+      "year": 2031,
+      "playersUsed": 361,
+      "newPlayersUsed": 41,
+      "plateAppearances": 71477,
+      "newPlateAppearances": 1241,
+      "newBatterSharePercent": 1.7362228409138605,
+      "pitchingOuts": 46354,
+      "newPitchingOuts": 9304,
+      "newPitcherSharePercent": 20.07162272943004,
+      "under25BatterSharePercent": 18.730500720511493,
+      "under25PitcherSharePercent": 34.99805841998533
+    },
+    {
+      "year": 2032,
+      "playersUsed": 355,
+      "newPlayersUsed": 50,
+      "plateAppearances": 71681,
+      "newPlateAppearances": 1117,
+      "newBatterSharePercent": 1.558292992564278,
+      "pitchingOuts": 46401,
+      "newPitchingOuts": 11114,
+      "newPitcherSharePercent": 23.952069998491414,
+      "under25BatterSharePercent": 13.918611626511906,
+      "under25PitcherSharePercent": 33.24066291674748
+    },
+    {
+      "year": 2033,
+      "playersUsed": 362,
+      "newPlayersUsed": 58,
+      "plateAppearances": 71568,
+      "newPlateAppearances": 1189,
+      "newBatterSharePercent": 1.661357031075341,
+      "pitchingOuts": 46046,
+      "newPitchingOuts": 12879,
+      "newPitcherSharePercent": 27.9698562307258,
+      "under25BatterSharePercent": 8.329141515761235,
+      "under25PitcherSharePercent": 32.725969682491424
+    },
+    {
+      "year": 2034,
+      "playersUsed": 369,
+      "newPlayersUsed": 64,
+      "plateAppearances": 71526,
+      "newPlateAppearances": 1033,
+      "newBatterSharePercent": 1.4442300701842687,
+      "pitchingOuts": 46364,
+      "newPitchingOuts": 13856,
+      "newPitcherSharePercent": 29.885255801915278,
+      "under25BatterSharePercent": 1.4442300701842687,
+      "under25PitcherSharePercent": 29.199378828401347
+    },
+    {
+      "year": 2035,
+      "playersUsed": 364,
+      "newPlayersUsed": 74,
+      "plateAppearances": 71889,
+      "newPlateAppearances": 1386,
+      "newBatterSharePercent": 1.9279722906146977,
+      "pitchingOuts": 45820,
+      "newPitchingOuts": 15680,
+      "newPitcherSharePercent": 34.22086425141859,
+      "under25BatterSharePercent": 1.8695488878687976,
+      "under25PitcherSharePercent": 29.676996944565694
+    }
+  ],
+  "clubs": [
+    {
+      "clubId": "club-a",
+      "name": "星原フォックス",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "club-h",
+      "name": "青凪ハーバーズ",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "kohaku",
+      "name": "湖白スワンズ",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "asagiri",
+      "name": "朝霧フォックス",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "minato",
+      "name": "湊ブルーウェーブ",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "yamato",
+      "name": "大和ブレイヴス",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "hokuto",
+      "name": "北斗ベアーズ",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "sakura",
+      "name": "桜ヶ丘イーグルス",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "nishino",
+      "name": "西野タイガース",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "seiran",
+      "name": "青嵐ドラゴンズ",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "nanpu",
+      "name": "南風ファルコンズ",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    },
+    {
+      "clubId": "takamine",
+      "name": "高嶺スターズ",
+      "active": 70,
+      "first": 31,
+      "farm": 39,
+      "pitchers": 35,
+      "rotation": 6,
+      "relief": 9
+    }
+  ]
+}

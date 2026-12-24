@@ -1,0 +1,113 @@
+.rc-calendar {
+  margin-top: 20px;
+  min-width: 0;
+}
+.rc-month {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.rc-month label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rc-month select {
+  max-width: 100%;
+}
+.rc-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-left: 1px solid var(--r-border);
+  border-top: 1px solid var(--r-border);
+}
+.rc-weekday {
+  text-align: center;
+  padding: 8px 0;
+  background: var(--r-panel-head);
+}
+.rc-days > * {
+  border-right: 1px solid var(--r-border);
+  border-bottom: 1px solid var(--r-border);
+  min-width: 0;
+}
+.rc-days button {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  min-height: 125px;
+  border-radius: 0;
+  border-top: 0;
+  border-left: 0;
+  background: #193a53;
+  color: var(--r-text);
+}
+.rc-days button time {
+  justify-self: start;
+  font-size: 14px;
+  color: var(--r-muted);
+}
+.rc-days button span {
+  font-weight: 700;
+}
+.rc-days button strong {
+  font-size: 26px;
+  line-height: 1.15;
+  color: inherit;
+}
+.rc-days button small {
+  font-size: 12px;
+  color: var(--r-muted);
+}
+.rc-days button[data-done='true'] {
+  background: #12293c;
+  color: #b9c9d4;
+}
+.rc-days button[data-today='true'] {
+  box-shadow: inset 0 3px var(--r-accent);
+}
+.rc-days button:disabled {
+  opacity: 1;
+}
+.rc-days button[aria-label*='日程外'] {
+  color: #8295a3;
+  background: #102638;
+}
+@media (max-width: 600px) {
+  .rc-days button {
+    min-height: 104px;
+    gap: 3px;
+    padding: 6px 2px;
+  }
+  .rc-days button span {
+    font-size: 14px;
+  }
+  .rc-days button strong {
+    font-size: 23px;
+  }
+  .rc-month {
+    gap: 6px;
+  }
+  .rc-month label {
+    gap: 4px;
+  }
+  .rc-month label {
+    font-size: 14px;
+  }
+}
+
+.rc-month label {
+  white-space: nowrap;
+}
+.rc-days button:hover:not(:disabled) {
+  background: #2b526c;
+  color: var(--r-text);
+}
+.rc-days button:focus-visible {
+  outline: 3px solid var(--r-accent);
+  outline-offset: -3px;
+}

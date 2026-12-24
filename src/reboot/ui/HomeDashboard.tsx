@@ -55,7 +55,10 @@ export function HomeDashboard({
   const [card, setCard] = useState(0);
   const sizes = useHomeCardPageSizes();
   const [paging, setPaging] = useState<{ key: string; page: number } | null>(null);
-  const rows = useMemo(() => standings(c, c.season), [c]);
+  const rows = useMemo(
+    () => standings(c, c.season).filter((r) => !club.leagueId || r.leagueId === club.leagueId),
+    [c, club.leagueId],
+  );
   const own = rows.find((r) => r.clubId === club.clubId)!;
   const games = c.season.games.filter(
     (g) => g.homeClubId === club.clubId || g.awayClubId === club.clubId,
@@ -109,7 +112,9 @@ export function HomeDashboard({
     <div className="rh-home">
       <div className="rh-mode">
         <span>PENNANT RACE</span>
-        <span>REBOOT {c.management ? 'R2' : 'R1'} / 架空4球団</span>
+        <span>
+          REBOOT {c.pennant ? 'R3' : c.management ? 'R2' : 'R1'} / 架空{c.clubs.length}球団
+        </span>
       </div>
       <header className="rh-header">
         <div className="rh-date">
@@ -152,7 +157,11 @@ export function HomeDashboard({
                   ? 'オフシーズン'
                   : '今日の予定'}
             </h2>
-            <span>{today ? '一軍公式戦 / 短縮日程' : `${c.season.year} SEASON`}</span>
+            <span>
+              {today
+                ? `一軍公式戦 / ${c.pennant ? '通常日程' : '短縮日程'}`
+                : `${c.season.year} SEASON`}
+            </span>
           </div>
           {today ? (
             <>
@@ -400,7 +409,7 @@ export function HomeDashboard({
                     </div>
                   )}
                 </dl>
-                <p className="rh-note">R1の簡易会計。収入はシーズン終了時に一括入金。</p>
+                <p className="rh-note">試作の簡易会計。収入はシーズン終了時に一括入金。</p>
               </>
             )}
             {(card === 3 || card === 4) && (

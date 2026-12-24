@@ -56,6 +56,7 @@ try {
       (b) => b.textContent === '新しい球団史を始める' && !b.disabled,
     ),
   );
+  await page.getByLabel('日程規模').selectOption('managed');
   await start.click();
   await wait();
   let c = await career();

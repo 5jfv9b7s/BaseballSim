@@ -1,0 +1,161 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+const dir = resolve('.tmp/reboot-qa');
+await mkdir(resolve(dir, 'temp'), { recursive: true });
+process.env.TEMP = resolve(dir, 'temp');
+process.env.TMP = process.env.TEMP;
+const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }),
+  errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+let stage = 'start';
+const start = performance.now();
+const pulse = setInterval(
+  () =>
+    console.log(JSON.stringify({ stage, seconds: Math.round((performance.now() - start) / 1000) })),
+  15000,
+);
+const nav = () => page.getByRole('navigation', { name: 'メインメニュー', exact: true });
+const wait = () =>
+  page.locator('.r-loading,.rs-progress').waitFor({ state: 'hidden', timeout: 600000 });
+const reply = () => page.evaluate(() => window.__normalQa.last);
+try {
+  await page.addInitScript(() => {
+    window.__normalQa = { last: null, progress: 0 };
+    const Original = window.Worker;
+    window.Worker = class extends Original {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener('message', (e) => {
+          if (e.data.kind === 'advance-progress') window.__normalQa.progress++;
+          else if (e.data.requestId) window.__normalQa.last = e.data;
+        });
+      }
+    };
+  });
+  await page.goto('http://127.0.0.1:5174/reboot.html', {
+    waitUntil: 'domcontentloaded',
+    timeout: 60000,
+  });
+  await page.getByLabel('シード', { exact: true }).fill('20261224');
+  await page.getByRole('button', { name: '新しい球団史を始める', exact: true }).click();
+  await wait();
+  await nav().getByRole('button', { name: '編成', exact: true }).click();
+  await page.getByLabel(/登録の自動調整を許可/).check();
+  await page.getByRole('button', { name: '編成を確定', exact: true }).click();
+  await wait();
+  await nav().getByRole('button', { name: '日程', exact: true }).click();
+  const beforeRevision = (await reply()).view.storageRevision;
+  stage = 'normal year: 858 actual games';
+  const progressStart = performance.now();
+  await page.getByRole('button', { name: '今季終了まで', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: '日程を進めますか？', exact: true })
+    .getByRole('button', { name: '進める', exact: true })
+    .click();
+  await wait();
+  const simulatedMs = performance.now() - progressStart;
+  const progressPackets = await page.evaluate(() => window.__normalQa.progress);
+  const finished = await reply();
+  assert.equal(finished.ok, true, finished.error);
+  const before = finished.view.career;
+  assert.equal(before.season.phase, 'offseason');
+  assert.equal(before.season.games.filter((g) => g.result).length, 858);
+  assert.equal(finished.view.storageRevision, beforeRevision + 1);
+  const node = JSON.parse(
+    gunzipSync(await readFile(resolve(dir, 'long-pennant-corrected/career-2026.json.gz'))).toString(
+      'utf8',
+    ),
+  );
+  assert.deepEqual(
+    before.season.games.map((g) => g.result),
+    node.season.games.map((g) => g.result),
+  );
+  const storage = await page.evaluate(async (careerId) => {
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('baseball-sim-reboot-r1');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const blocks = await new Promise((resolve, reject) => {
+      const req = db.transaction('save_blocks').objectStore('save_blocks').getAll();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    const own = blocks.filter((b) => b.careerId === careerId);
+    return {
+      blocks: own.length,
+      compressedBytes: own.reduce((n, b) => n + b.payload.size, 0),
+      gameBlocks: own.filter((b) => b.kind === 'game').length,
+      originEstimate: await navigator.storage.estimate(),
+    };
+  }, before.careerId);
+  assert.equal(storage.gameBlocks, 858);
+  stage = 'reload actual browser IndexedDB';
+  const reloadStart = performance.now();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await wait();
+  await nav().getByRole('button', { name: 'セーブ', exact: true }).click();
+  page.on('dialog', (d) => d.accept());
+  await page
+    .getByRole('button', { name: /^自動保存/ })
+    .first()
+    .click();
+  await wait();
+  assert.deepEqual((await reply()).view.career, before);
+  const reloadMs = performance.now() - reloadStart;
+  await nav().getByRole('button', { name: 'ホーム', exact: true }).click();
+  await page.getByRole('button', { name: /来季の準備へ進む/ }).click();
+  await page
+    .getByRole('checkbox', { name: '引退・補充・更新条件を確認しました', exact: true })
+    .check();
+  stage = 'rollover and archived game';
+  await page.getByRole('button', { name: '条件を確定して2027年度へ', exact: true }).click();
+  await wait();
+  const after = (await reply()).view.career;
+  assert.equal(after.season.year, 2027);
+  assert.equal(after.archives.length, 1);
+  assert.equal(after.players.filter((p) => !p.retiredOn).length, 840);
+  assert.deepEqual(
+    after.archives[0].games.map((g) => g.result),
+    before.season.games.map((g) => g.result),
+  );
+  await nav().getByRole('button', { name: '日程', exact: true }).click();
+  await page.getByLabel('表示年度', { exact: true }).selectOption('2026');
+  await page
+    .getByRole('region', { name: '自球団の月間日程', exact: true })
+    .getByRole('button', { name: /2026-04-01/ })
+    .click();
+  await wait();
+  const raw = (await reply()).game;
+  assert.deepEqual(
+    raw.result,
+    before.season.games.find((g) => g.gameId === raw.state.gameId).result,
+  );
+  await page.screenshot({ path: resolve(dir, 'normal-year-archived-game.png') });
+  assert.deepEqual(errors, []);
+  const summary = {
+    status: 'passed',
+    actualGames: 858,
+    nodeResultsIdentical: true,
+    simulatedMs,
+    reloadMs,
+    storage,
+    progressPackets,
+    endedAt2027: true,
+    archivedRaw: true,
+    pageErrors: errors,
+  };
+  await writeFile(resolve(dir, 'normal-season-ui-summary.json'), JSON.stringify(summary, null, 2));
+  console.log(JSON.stringify(summary));
+} catch (e) {
+  await page.screenshot({ path: resolve(dir, 'normal-season-ui-failure.png'), fullPage: true });
+  throw e;
+} finally {
+  clearInterval(pulse);
+  await browser.close();
+}

@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.2.0';
+export const REBOOT_VERSION = 'reboot-prototype-0.3.0';
 export interface CareerPlayer {
   playerId: string;
   familyName: string;
@@ -47,6 +47,7 @@ export interface CareerPlayer {
 }
 export interface CareerClub {
   clubId: string;
+  leagueId?: 'east' | 'west';
   name: string;
   color: string;
   cashYen: number;
@@ -76,10 +77,22 @@ export interface Career {
   format: 'reboot-career-v1';
   /** 無い保存はR1のまま実行し、黙って新制度へ変換しない。 */
   management?: CareerManagement;
+  /** R3だけが持つ。R1/R2保存を自動的に通常日程へ変換しない。 */
+  pennant?: {
+    config: import('../../config/reboot/pennant.ts').PennantConfig;
+    healthRng: RngState;
+    injuries: { playerId: string; occurredOn: string; recoverOn: string }[];
+  };
   careerId: string;
   seed: number;
   controlledClubId: string;
-  rules: typeof prototypeRules;
+  rules: {
+    [K in keyof typeof prototypeRules]: K extends 'version'
+      ? 'reboot-rules-v1' | 'reboot-rules-v2'
+      : K extends 'startMonthDay'
+        ? string
+        : number;
+  };
   matchConfig: MatchConfig;
   errorConfig: ErrorConfig;
   performanceConfig: import('../game/performance-types.ts').PerformanceConfig;
@@ -116,7 +129,7 @@ export interface CareerView {
 }
 export type RebootCommand =
   | { kind: 'query' }
-  | { kind: 'new'; seed: number; controlledClubId: string }
+  | { kind: 'new'; seed: number; controlledClubId: string; mode?: 'managed' | 'pennant' }
   | { kind: 'advance'; days: number }
   | { kind: 'formation'; draft: FormationDraft }
   | { kind: 'lineup'; slot: number; playerId: string }
@@ -143,6 +156,7 @@ export interface FormationDraft {
   rotation: string[];
   relief: import('../game/relief-types.ts').ReliefRoleRule[];
   autoRest: boolean;
+  autoRegister?: boolean;
 }
 export interface UsagePlayer {
   level: 'first' | 'farm';
@@ -152,6 +166,7 @@ export interface UsagePlayer {
   lastPitchedOn: string | null;
   recentPitches: number;
   consecutiveDays: number;
+  injury?: { occurredOn: string; recoverOn: string };
   conditionSamples: { gameId: string; date: string; valueMilli: number }[];
 }
 export interface UsageClub {
@@ -159,6 +174,7 @@ export interface UsageClub {
   rotationCursor: number;
   relief: import('../game/relief-types.ts').ReliefRoleRule[];
   autoRest: boolean;
+  autoRegister?: boolean;
 }
 export interface CareerManagement {
   version: 'reboot-management-v1';

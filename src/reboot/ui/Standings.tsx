@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Career } from '../types.ts';
+import { leagueLabels } from '../../data/reboot/clubs.ts';
 import { standings } from '../stats.ts';
 
 export function TeamMark({ club }: { club: Pick<Career['clubs'][number], 'name' | 'color'> }) {
@@ -11,46 +12,57 @@ export function TeamMark({ club }: { club: Pick<Career['clubs'][number], 'name' 
 }
 export function Standings({ c, year }: { c: Career; year: number }) {
   const season = [...c.archives, c.season].find((s) => s.year === year)!;
-  const rows = standings(c, season);
+  const all = standings(c, season);
   return (
-    <div className="r-table">
-      <table>
-        <caption>{year}年度・一軍公式戦（試作）</caption>
-        <thead>
-          <tr>
-            <th>順位</th>
-            <th>球団</th>
-            <th>試合</th>
-            <th>勝</th>
-            <th>敗</th>
-            <th>分</th>
-            <th>勝率</th>
-            <th>得点</th>
-            <th>失点</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.clubId} data-own={row.clubId === c.controlledClubId}>
-              <td>
-                {row.games ? rows.findIndex((r) => r.percentage === row.percentage) + 1 : '—'}
-              </td>
-              <th scope="row">
-                <span className="r-color" style={{ background: row.color }} />
-                {row.name}
-                {row.clubId === c.controlledClubId && <span className="r-own-label">自球団</span>}
-              </th>
-              <td>{row.games}</td>
-              <td>{row.wins}</td>
-              <td>{row.losses}</td>
-              <td>{row.draws}</td>
-              <td>{row.percentage?.toFixed(3) ?? '—'}</td>
-              <td>{row.runsFor}</td>
-              <td>{row.runsAgainst}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      {(c.pennant ? (['east', 'west'] as const) : [undefined]).map((leagueId) => {
+        const rows = all.filter((row) => !leagueId || row.leagueId === leagueId);
+        return (
+          <div className="r-table" key={leagueId ?? 'all'}>
+            <table>
+              <caption>
+                {year}年度・{leagueId ? leagueLabels[leagueId] : '一軍公式戦'}（試作）
+              </caption>
+              <thead>
+                <tr>
+                  <th>順位</th>
+                  <th>球団</th>
+                  <th>試合</th>
+                  <th>勝</th>
+                  <th>敗</th>
+                  <th>分</th>
+                  <th>勝率</th>
+                  <th>得点</th>
+                  <th>失点</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.clubId} data-own={row.clubId === c.controlledClubId}>
+                    <td>
+                      {row.games ? rows.findIndex((r) => r.percentage === row.percentage) + 1 : '—'}
+                    </td>
+                    <th scope="row">
+                      <span className="r-color" style={{ background: row.color }} />
+                      {row.name}
+                      {row.clubId === c.controlledClubId && (
+                        <span className="r-own-label">自球団</span>
+                      )}
+                    </th>
+                    <td>{row.games}</td>
+                    <td>{row.wins}</td>
+                    <td>{row.losses}</td>
+                    <td>{row.draws}</td>
+                    <td>{row.percentage?.toFixed(3) ?? '—'}</td>
+                    <td>{row.runsFor}</td>
+                    <td>{row.runsAgainst}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
+    </>
   );
 }

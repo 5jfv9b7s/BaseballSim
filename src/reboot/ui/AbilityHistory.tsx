@@ -51,7 +51,8 @@ export function AbilityHistory({ p, date }: { p: CareerPlayer; date: string }) {
       />
       <p className="ra-note">
         現在の上限 {Math.floor(p.abilities[code].ceilingMilli / 1000)} ／
-        過去の上限・守備習熟度・調子の日別履歴は未保存です。
+        過去の全位置の習熟・上限・毎日の調子は、この履歴グラフに未収録です。
+        R3の実出場位置の適性・習熟と試合前状態は、各試合の原記録に保持します。
       </p>
     </section>
   );

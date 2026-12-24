@@ -67,8 +67,13 @@ export function scheduleBoard(c: Career, season: CareerSeason = c.season): Sched
   }
   const games = season.games.filter((g) => confirmedDate !== null && g.date <= confirmedDate);
   const rowsAt = (date: string | null) =>
-    ranked(
-      standings(c, { ...season, games: games.filter((g) => date !== null && g.date <= date) }),
+    (c.pennant ? ['east', 'west'] : [undefined]).flatMap((leagueId) =>
+      ranked(
+        standings(c, {
+          ...season,
+          games: games.filter((g) => date !== null && g.date <= date),
+        }).filter((row) => !leagueId || row.leagueId === leagueId),
+      ),
     );
   const history: RankPoint[] = [];
   if (confirmedDate) {

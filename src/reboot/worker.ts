@@ -7,15 +7,16 @@ import {
 } from './schedule.ts';
 import { commitFormation } from './management.ts';
 import { createCareer, playDay, rollover, changeLineup } from './career.ts';
-import { listSaved, saveCareer, loadCareer, readGame } from './storage.ts';
-import { ensure, integer } from '../engine/validation.ts';
 import {
-  REBOOT_VERSION,
-  type Career,
-  type GameBlock,
-  type RebootRequest,
-  type RebootResponse,
-} from './types.ts';
+  listSaved,
+  saveCareer,
+  loadCareer,
+  readGame,
+  prepareGames,
+  type PreparedGame,
+} from './storage.ts';
+import { ensure, integer } from '../engine/validation.ts';
+import { REBOOT_VERSION, type Career, type RebootRequest, type RebootResponse } from './types.ts';
 
 let career: Career | null = null,
   revision = 0,
@@ -23,7 +24,7 @@ let career: Career | null = null,
 let unsaved = false,
   busy = false,
   paused = false;
-const pendingGames = new Map<string, GameBlock>();
+const pendingGames = new Map<string, PreparedGame>();
 const receipts = new Set<string>();
 async function save(slot: 'auto' | 'manual') {
   ensure(career, '先にプレイを開始してください。');
@@ -102,7 +103,12 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       /* 読取だけ。ゲームを生成しない。 */
     } else if (request.kind === 'new') {
       ensure(!unsaved, '未保存の変更を先に保存してください。');
-      career = createCareer(crypto.randomUUID(), request.seed, request.controlledClubId);
+      career = createCareer(
+        crypto.randomUUID(),
+        request.seed,
+        request.controlledClubId,
+        request.mode ?? 'managed',
+      );
       storageRevision = 0;
       pendingGames.clear();
       unsaved = true;
@@ -144,9 +150,11 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
                 career,
                 () => new Promise((resolve) => setTimeout(resolve, 0)),
               );
+              // 圧縮失敗時も、未採用の日を世界へ反映しない。
+              const prepared = await prepareGames(career.careerId, next.blocks);
               career = next.career;
               unsaved = true;
-              next.blocks.forEach((block) => pendingGames.set(block.gameId, block));
+              prepared.forEach((block) => pendingGames.set(block.gameId, block));
               // 個人能力・過年度・原記録は送らず、確定した当日結果と順位だけ通知する。
               progress = {
                 ...progress,
@@ -180,7 +188,10 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
             ['batting', 'pitching', 'fielding', 'rest'].includes(request.training),
             '練習を選択してください。',
           );
-          const next = structuredClone(career),
+          const next = {
+              ...career,
+              players: career.players.map((p) => (p.playerId === request.playerId ? { ...p } : p)),
+            },
             player = next.players.find((p) => p.playerId === request.playerId);
           ensure(
             player && player.clubId === career.controlledClubId && !player.retiredOn,

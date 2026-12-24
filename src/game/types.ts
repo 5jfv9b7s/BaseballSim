@@ -37,6 +37,20 @@ export interface Team {
 }
 
 export interface GameFixture extends Omit<Fixture, 'players' | 'matchup'> {
+  positionExperience?: {
+    version: 'position-experience-v1';
+    players: Record<
+      string,
+      {
+        position: Exclude<Position, 'DH'>;
+        baseRangeMilli: number;
+        baseCatchingMilli: number;
+        aptitudeMilli: number;
+        familiarityMilli: number;
+        factorPermille: number;
+      }
+    >;
+  };
   pitcherUsage?: import('./usage-types.ts').PitcherUsageSnapshot;
   bullpenPolicy?: import('./bullpen-types.ts').BullpenPolicySnapshot;
   reliefPolicy?: import('./relief-types.ts').ReliefPolicySnapshot;

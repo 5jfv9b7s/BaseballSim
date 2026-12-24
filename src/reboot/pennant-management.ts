@@ -1,0 +1,179 @@
+import {
+  applyFormation,
+  formationDraft,
+  injured,
+  fieldingFit,
+  currentDate,
+  dateAfter,
+} from './management.ts';
+import { nextRandom } from '../engine/rng.ts';
+import type { Career, CareerPlayer, GameBlock } from './types.ts';
+
+/** 健康・固定登録・再登録待ちを先に満たし、その中で実能力と位置経験を比較する。 */
+export function autoManageClub(c: Career, clubId: string) {
+  if (!c.pennant || !c.management) return;
+  const own = clubId === c.controlledClubId;
+  const plan = c.management.clubs[clubId]!;
+  if (own && !plan.autoRegister) return;
+  const date = currentDate(c),
+    cfg = c.pennant.config,
+    m = c.management;
+  const club = c.clubs.find((v) => v.clubId === clubId)!;
+  const roster = c.players.filter((p) => p.clubId === clubId && !p.retiredOn);
+  const eligible = roster.filter((p) => {
+    const u = m.players[p.playerId]!;
+    return u.pin !== 'farm' && (u.level === 'first' || !u.eligibleOn || u.eligibleOn <= date);
+  });
+  const d = formationDraft(c, clubId);
+  const first = new Set(
+    roster.filter((p) => m.players[p.playerId]!.pin === 'first').map((p) => p.playerId),
+  );
+  const available = (p: CareerPlayer) => !injured(c, p.playerId, date);
+  const health = (p: CareerPlayer) =>
+    p.energyMilli * (cfg.aiEnergyWeight ?? 1) -
+    p.fatigueMilli * (cfg.aiFatigueWeight ?? 1) +
+    m.players[p.playerId]!.condition.conditionMilli * (cfg.aiConditionWeight ?? 1);
+  const compare = (score: (p: CareerPlayer) => number) => (a: CareerPlayer, b: CareerPlayer) =>
+    Number(available(b)) - Number(available(a)) ||
+    score(b) - score(a) ||
+    a.playerId.localeCompare(b.playerId);
+  const batters = eligible.filter((p) => !club.pitcherIds.includes(p.playerId));
+  const lineup = d.lineup.map((slot) => ({ ...slot }));
+  const used = new Set<string>();
+  for (const slot of lineup) {
+    const ideal = batters.find((p) => p.playerId === slot.playerId);
+    const next =
+      own && ideal && available(ideal) && !used.has(ideal.playerId)
+        ? ideal
+        : batters
+            .filter((p) => !used.has(p.playerId))
+            .sort(compare((p) => fieldingFit(p, slot.position, c) + health(p)))[0];
+    if (!next) throw new Error('自動編成に必要な野手が不足しています。');
+    slot.playerId = next.playerId;
+    used.add(next.playerId);
+    first.add(next.playerId);
+  }
+  const fill = (pool: CareerPlayer[], target: number, predicate: (p: CareerPlayer) => boolean) => {
+    let count = roster.filter((p) => first.has(p.playerId) && predicate(p)).length;
+    for (const p of pool)
+      if (count < target && !first.has(p.playerId) && first.size < m.config.firstLimit) {
+        first.add(p.playerId);
+        count++;
+      }
+  };
+  fill(
+    batters.sort(compare((p) => fieldingFit(p, 'DH', c) + health(p))),
+    cfg.firstBatters,
+    (p) => !p.pitches.length,
+  );
+  const pitchers = eligible.filter((p) => club.pitcherIds.includes(p.playerId));
+  const pitchScore = (p: CareerPlayer, starter: boolean) =>
+    p.abilities['physical.stamina'].valueMilli * (cfg.aiPitchStaminaWeight ?? 1) +
+    p.development.pitchingAptitudes[starter ? 'starterMilli' : 'relieverMilli'] *
+      (cfg.aiRoleAptitudeWeight ?? 1) +
+    health(p);
+  const intendedRotation = plan.rotation
+    .map((id) => pitchers.find((p) => p.playerId === id))
+    .filter((p) => p && available(p)) as CareerPlayer[];
+  const starters = [
+    ...intendedRotation,
+    ...pitchers
+      .filter((p) => !intendedRotation.includes(p))
+      .sort(compare((p) => pitchScore(p, true))),
+  ].slice(0, cfg.rotationSize);
+  for (const p of starters) first.add(p.playerId);
+  const intendedRelief = plan.relief
+    .map((r) => pitchers.find((p) => p.playerId === r.playerId))
+    .filter((p) => p && available(p)) as CareerPlayer[];
+  fill(
+    [
+      ...intendedRelief,
+      ...pitchers
+        .filter((p) => !intendedRelief.includes(p))
+        .sort(compare((p) => pitchScore(p, false))),
+    ],
+    cfg.firstPitchers,
+    (p) => !!p.pitches.length,
+  );
+  // 固定指定が枠を使う場合も、登録上限違反を隠して切り捨てない。
+  const starterSet = new Set(starters.filter((p) => first.has(p.playerId)).map((p) => p.playerId));
+  const rotation = [
+    ...plan.rotation.filter((id) => starterSet.has(id)),
+    ...[...starterSet].filter((id) => !plan.rotation.includes(id)),
+  ];
+  const reliefIds = pitchers
+    .filter((p) => first.has(p.playerId) && !starterSet.has(p.playerId))
+    .sort(compare((p) => pitchScore(p, false)))
+    .map((p) => p.playerId);
+  const relief = reliefIds.map((id, index) => {
+    const existing = plan.relief.find((r) => r.playerId === id);
+    if (own && existing) return structuredClone(existing);
+    const role: import('../game/relief-types.ts').ReliefRole =
+      (['closer', 'setup', 'longRelief'] as const)[index] ?? 'relief';
+    return {
+      playerId: id,
+      role,
+      priority: index + 1,
+      conditions: structuredClone(m.reliefConfig.templates[role]),
+    };
+  });
+  applyFormation(c, clubId, { ...d, firstIds: [...first], lineup, rotation, relief });
+  // 他球団だけの簡易育成AI。ユーザーの個別練習は上書きしない。
+  if (!own)
+    for (const p of roster) {
+      const pos = p.profile.primaryPosition;
+      p.training =
+        injured(c, p.playerId) || p.energyMilli < m.config.restEnergyMilli
+          ? 'rest'
+          : p.pitches.length
+            ? 'pitching'
+            : pos !== 'DH' &&
+                p.development.positionSkills[pos].familiarity.valueMilli <
+                  (cfg.aiFieldingTargetMilli ?? 50000)
+              ? 'fielding'
+              : 'batting';
+    }
+}
+export function preparePennantDay(c: Career) {
+  if (!c.pennant) return;
+  for (const club of c.clubs) autoManageClub(c, club.clubId);
+}
+export function finishPennantDay(c: Career, date: string, blocks: GameBlock[]) {
+  if (!c.pennant || !c.management) return;
+  const cfg = c.pennant.config;
+  const used = new Set(
+    blocks.flatMap((b) => [
+      ...Object.values(b.record.fixture.teams).flatMap((t) => t.lineup.map((s) => s.playerId)),
+      ...Object.values(b.record.state.usedPitcherIds ?? {}).flat(),
+    ]),
+  );
+  for (const p of c.players.filter((p) => !p.retiredOn && p.clubId)) {
+    const u = c.management.players[p.playerId]!;
+    if (u.injury && u.injury.recoverOn <= date) delete u.injury;
+    if (used.has(p.playerId) && !injured(c, p.playerId, date)) {
+      const draw = nextRandom(c.pennant.healthRng);
+      c.pennant.healthRng = draw.state;
+      if (draw.value < cfg.injuryBaseChance + (cfg.injuryFatigueChance * p.fatigueMilli) / 100000) {
+        const duration = nextRandom(c.pennant.healthRng);
+        c.pennant.healthRng = duration.state;
+        const days =
+          cfg.injuryMinimumDays +
+          Math.floor(duration.value * (cfg.injuryMaximumDays - cfg.injuryMinimumDays + 1));
+        u.injury = { occurredOn: date, recoverOn: dateAfter(date, days + 1) };
+        c.pennant.injuries.push({ playerId: p.playerId, ...u.injury });
+      }
+    }
+    // 二軍の出場成績は作らない。守備練習だけを位置経験へ反映する。
+    if (u.level === 'farm' && p.training === 'fielding' && !injured(c, p.playerId, date)) {
+      const pos = p.profile.primaryPosition;
+      if (pos !== 'DH') {
+        const skill = p.development.positionSkills[pos];
+        skill.familiarity.valueMilli = Math.min(
+          skill.familiarity.ceilingMilli,
+          skill.familiarity.valueMilli +
+            Math.round(cfg.farmFamiliarityGainMilli * (0.5 + skill.aptitudeMilli / 120000)),
+        );
+      }
+    }
+  }
+}

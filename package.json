@@ -44,7 +44,16 @@
     "test:reboot:schedule": "node --test tests/reboot-schedule.test.ts",
     "smoke:reboot:progress": "node scripts/reboot-progress-ui.mjs",
     "test:reboot:records": "node --test tests/reboot-records.test.ts",
-    "smoke:reboot:records": "node scripts/reboot-records-ui.mjs"
+    "smoke:reboot:records": "node scripts/reboot-records-ui.mjs",
+    "test:reboot:pennant": "node --test tests/reboot-pennant.test.ts",
+    "smoke:reboot:pennant": "node scripts/reboot-pennant-ui.mjs",
+    "test:reboot:long": "node --max-old-space-size=6144 --expose-gc scripts/reboot-long-season.ts",
+    "test:reboot:year-ui": "node scripts/reboot-normal-season-ui.mjs",
+    "smoke:reboot:long-records": "node scripts/reboot-long-records-ui.mjs",
+    "analyze:reboot:generations": "node scripts/analyze-reboot-generations.ts",
+    "report:reboot:long": "python scripts/report-reboot-pennant.py",
+    "bench:reboot:storage": "node --max-old-space-size=6144 --expose-gc scripts/benchmark-reboot-storage.ts",
+    "test:reboot:replay": "node scripts/reboot-replay-checkpoints.ts"
   },
   "dependencies": {
     "dexie": "4.4.6",

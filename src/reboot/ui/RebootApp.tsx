@@ -1,3 +1,5 @@
+import { PennantCalendar } from './PennantCalendar.tsx';
+import { pennantClubs } from '../../data/reboot/clubs.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LOADING_TIPS } from '../../ui/loading-tips.ts';
 import { RecordsScreen } from './RecordsScreen.tsx';
@@ -30,12 +32,7 @@ const pages: [Page, string][] = [
   ['records', '年度記録'],
   ['saves', 'セーブ'],
 ];
-const clubOptions = [
-  ['club-a', '星原フォックス'],
-  ['club-h', '青凪ハーバーズ'],
-  ['kohaku', '湖白スワンズ'],
-  ['asagiri', '朝霧フォックス'],
-];
+const clubOptions = pennantClubs.map((club) => [club.clubId, club.name]);
 const slotLabels = { auto: '自動保存', previousAuto: '直前の自動保存', manual: '手動保存' };
 export default function RebootApp() {
   const worker = useRef<Worker | null>(null),
@@ -54,6 +51,7 @@ export default function RebootApp() {
     [page, setPage] = useState<Page>('home');
   const [seed, setSeed] = useState('20261223'),
     [newClub, setNewClub] = useState('club-h');
+  const [newMode, setNewMode] = useState<'pennant' | 'managed'>('pennant');
   const [formation, setFormation] = useState<FormationDraft | null>(null);
   const [playerId, setPlayerId] = useState('');
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
@@ -207,7 +205,9 @@ export default function RebootApp() {
           <span className="r-diamond" />
           PENNANT
           <br />
-          <small>BASEBALL SIM / REBOOT {c && !c.management ? 'R1' : 'R2'}</small>
+          <small>
+            BASEBALL SIM / REBOOT {c?.pennant ? 'R3' : c && !c.management ? 'R1' : 'R2'}
+          </small>
         </div>
         <nav aria-label="メインメニュー">
           {pages.map(([value, label], index) => (
@@ -253,7 +253,7 @@ export default function RebootApp() {
                   <span>{club?.name}</span>
                 </>
               ) : (
-                <span>4球団・各6試合の複数年試作</span>
+                <span>12球団・2リーグの複数年ペナント</span>
               )}
             </div>
           </header>
@@ -286,17 +286,33 @@ export default function RebootApp() {
             <p>
               編成を変え、若手を育て、年度を越えて記録を振り返る。
               <br />
-              まずは架空4球団の小さなペナントから。
+              架空12球団、登録・起用と世代交代をつなぐペナント。
             </p>
             <div className="r-start-fields">
               <label>
+                日程規模
+                <select
+                  aria-label="日程規模"
+                  value={newMode}
+                  onChange={(e) => {
+                    setNewMode(e.target.value as 'pennant' | 'managed');
+                    setNewClub('club-h');
+                  }}
+                >
+                  <option value="pennant">通常 · 12球団 / 各70人 / 年143試合</option>
+                  <option value="managed">短縮 · 4球団 / 各32人 / 年6試合</option>
+                </select>
+              </label>
+              <label>
                 操作する球団
                 <select value={newClub} onChange={(e) => setNewClub(e.target.value)}>
-                  {clubOptions.map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
+                  {clubOptions
+                    .filter((_, index) => newMode === 'pennant' || index < 4)
+                    .map(([id, label]) => (
+                      <option key={id} value={id}>
+                        {label}
+                      </option>
+                    ))}
                 </select>
               </label>
               <label>
@@ -314,7 +330,12 @@ export default function RebootApp() {
                 Number(seed) > 0xffffffff
               }
               onClick={() =>
-                void send({ kind: 'new', seed: Number(seed), controlledClubId: newClub })
+                void send({
+                  kind: 'new',
+                  seed: Number(seed),
+                  controlledClubId: newClub,
+                  mode: newMode,
+                })
               }
             >
               新しい球団史を始める
@@ -380,49 +401,62 @@ export default function RebootApp() {
                   </button>
                 </div>
               )}
-            <div className="r-calendar">
-              {selectedSeason.dates.map((date, i) => {
-                const g = selectedSeason.games.find(
-                    (g) =>
-                      g.date === date &&
-                      (g.homeClubId === c.controlledClubId || g.awayClubId === c.controlledClubId),
-                  )!,
-                  side = g.homeClubId === c.controlledClubId ? 'home' : 'away';
-                return (
-                  <button
-                    key={date}
-                    data-done={!!g.result}
-                    disabled={
-                      busy ||
-                      (!g.result &&
-                        (disabled || activeYear !== c.season.year || i < c.season.dayIndex))
-                    }
-                    onClick={() =>
-                      g.result ? openGame(g.gameId) : setTarget(i - c.season.dayIndex + 1)
-                    }
-                  >
-                    <time>{date.slice(5)}</time>
-                    <span>
-                      {
-                        c.clubs.find(
-                          (v) => v.clubId === (side === 'home' ? g.awayClubId : g.homeClubId),
-                        )!.name
+            {c.pennant ? (
+              <PennantCalendar
+                key={selectedSeason.year}
+                c={c}
+                season={selectedSeason}
+                disabled={disabled}
+                busy={busy}
+                onAdvanceTo={setTarget}
+                onOpenGame={openGame}
+              />
+            ) : (
+              <div className="r-calendar">
+                {selectedSeason.dates.map((date, i) => {
+                  const g = selectedSeason.games.find(
+                      (g) =>
+                        g.date === date &&
+                        (g.homeClubId === c.controlledClubId ||
+                          g.awayClubId === c.controlledClubId),
+                    )!,
+                    side = g.homeClubId === c.controlledClubId ? 'home' : 'away';
+                  return (
+                    <button
+                      key={date}
+                      data-done={!!g.result}
+                      disabled={
+                        busy ||
+                        (!g.result &&
+                          (disabled || activeYear !== c.season.year || i < c.season.dayIndex))
                       }
-                    </span>
-                    <strong>
-                      {g.result
-                        ? g.result.winner === 'draw'
-                          ? '△'
-                          : g.result.winner === side
-                            ? '〇'
-                            : '✕'
-                        : '試合前'}
-                    </strong>
-                    <small>{side === 'home' ? 'HOME' : 'AWAY'}</small>
-                  </button>
-                );
-              })}
-            </div>
+                      onClick={() =>
+                        g.result ? openGame(g.gameId) : setTarget(i - c.season.dayIndex + 1)
+                      }
+                    >
+                      <time>{date.slice(5)}</time>
+                      <span>
+                        {
+                          c.clubs.find(
+                            (v) => v.clubId === (side === 'home' ? g.awayClubId : g.homeClubId),
+                          )!.name
+                        }
+                      </span>
+                      <strong>
+                        {g.result
+                          ? g.result.winner === 'draw'
+                            ? '△'
+                            : g.result.winner === side
+                              ? '〇'
+                              : '✕'
+                          : '試合前'}
+                      </strong>
+                      <small>{side === 'home' ? 'HOME' : 'AWAY'}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </>
         )}
         {c && page === 'records' && (
@@ -544,7 +578,12 @@ export default function RebootApp() {
                   if (!window.confirm('保存済みの球団史を残して新しいプレイを作成しますか？'))
                     return;
                 }
-                void send({ kind: 'new', seed: Number(seed), controlledClubId: newClub });
+                void send({
+                  kind: 'new',
+                  seed: Number(seed),
+                  controlledClubId: newClub,
+                  mode: newMode,
+                });
                 setPage('home');
               }}
             >
@@ -553,8 +592,8 @@ export default function RebootApp() {
           </>
         )}
         <footer>
-          REBOOT R1 ·
-          未校正の架空データ・短縮日程です。二軍の試合・PS・正式表彰・本格的な交渉は工事中。
+          REBOOT ·
+          未校正の架空データです。二軍の実試合・野手の試合中交代・PS・正式表彰・本格的な交渉は工事中。
         </footer>
       </main>
       {target !== null && (

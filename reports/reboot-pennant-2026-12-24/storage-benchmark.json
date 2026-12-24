@@ -1,0 +1,38 @@
+{
+  "method": "reloaded-actual-checkpoint-original-gzip",
+  "measurements": [
+    {
+      "years": 1,
+      "games": 858,
+      "coldSaveMs": 297.5235,
+      "loadMs": 211.2299999999998,
+      "repeatedSaveMs": 91.41519999999991,
+      "indexedQueryMs": 1.0021999999999025,
+      "legacyQueryMs": 146.77840000000015,
+      "allStateEqual": true,
+      "firstAndLastRawEqual": true
+    },
+    {
+      "years": 5,
+      "games": 4290,
+      "coldSaveMs": 1051.3425000000007,
+      "loadMs": 957.6512999999995,
+      "repeatedSaveMs": 207.33760000000075,
+      "indexedQueryMs": 3.987699999999677,
+      "legacyQueryMs": 3866.881799999999,
+      "allStateEqual": true,
+      "firstAndLastRawEqual": true
+    },
+    {
+      "years": 10,
+      "games": 8580,
+      "coldSaveMs": 2183.2708999999995,
+      "loadMs": 2013.9936000000016,
+      "repeatedSaveMs": 332.0799999999981,
+      "indexedQueryMs": 13.532700000003388,
+      "legacyQueryMs": 18488.459200000005,
+      "allStateEqual": true,
+      "firstAndLastRawEqual": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "checks": [
+    {
+      "fromCompletedYears": 1,
+      "replayedGames": 6,
+      "completeRawRecordsEqual": true,
+      "originalWorldUnchanged": true
+    },
+    {
+      "fromCompletedYears": 5,
+      "replayedGames": 6,
+      "completeRawRecordsEqual": true,
+      "originalWorldUnchanged": true
+    }
+  ]
+}

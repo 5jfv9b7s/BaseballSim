@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Career } from '../types.ts';
 import type { AdvanceProgress, ScheduleBoard } from '../schedule.ts';
+import { leagueLabels } from '../../data/reboot/clubs.ts';
 import { TeamMark } from './Standings.tsx';
 import './schedule-progress.css';
 
@@ -26,7 +27,10 @@ export function RankBoard({
   showHistory?: boolean;
 }) {
   const [selected, setSelected] = useState(ownId);
-  const { rows, history } = board;
+  const ownLeague = board.rows.find((r) => r.clubId === ownId)?.leagueId;
+  const [league, setLeague] = useState(ownLeague);
+  const { history } = board;
+  const rows = board.rows.filter((r) => !league || r.leagueId === league);
   const clubs = [...rows].sort((a, b) => a.clubId.localeCompare(b.clubId));
   const plot = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(720);
@@ -55,6 +59,22 @@ export function RankBoard({
     <section className="rs-board" aria-label="順位推移と現在順位">
       <div className="rs-board-heading">
         <h2>順位推移</h2>
+        {ownLeague && (
+          <select
+            aria-label="順位を表示するリーグ"
+            value={league}
+            onChange={(e) => {
+              setLeague(e.target.value as 'east' | 'west');
+              setSelected('');
+            }}
+          >
+            {Object.entries(leagueLabels).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        )}
         <span>
           {board.confirmedDate
             ? `${shortDate(history[0]!.date)} — ${shortDate(board.confirmedDate)} 確定`

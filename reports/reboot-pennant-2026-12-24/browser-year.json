@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "actualGames": 858,
+  "nodeResultsIdentical": true,
+  "simulatedMs": 158547.1362,
+  "reloadMs": 9699.286699999997,
+  "endedAt2027": true,
+  "archivedRaw": true,
+  "pageErrors": [],
+  "storage": {
+    "blocks": 863,
+    "compressedBytes": 70463191,
+    "gameBlocks": 858
+  },
+  "originEstimatedBytes": 72171520
+}

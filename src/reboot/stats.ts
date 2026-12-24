@@ -23,6 +23,7 @@ export function standings(career: Career, season: CareerSeason) {
       }
       return {
         clubId: club.clubId,
+        leagueId: club.leagueId,
         name: club.name,
         color: club.color,
         wins,

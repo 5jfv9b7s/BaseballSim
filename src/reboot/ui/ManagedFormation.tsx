@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Career, CareerClub, FormationDraft } from '../types.ts';
 import type { ReliefRole } from '../../game/relief-types.ts';
 import { reliefRoleLabels } from '../../game/relief.ts';
-import { commitFormation, selectTeam, currentDate } from '../management.ts';
+import { commitFormation, selectTeam, currentDate, injured } from '../management.ts';
 import { playerName, positionLabels } from './format.ts';
 import { PlayerPlate } from './PlayerPlate.tsx';
 import {
@@ -54,6 +54,15 @@ export function ManagedFormation({
   const canEdit = !disabled && c.season.phase === 'regular';
   const candidates = own.filter(
     (p) => club.pitcherIds.includes(p.playerId) === (mode === 'pitchers'),
+  );
+  // 登録と役割は別の状態。一軍の役割未設定投手も必ず表示する。
+  const rotation = draft.rotation.filter((id) => first.has(id));
+  const relief = draft.relief.filter((r) => first.has(r.playerId));
+  const unassigned = candidates.filter(
+    (v) =>
+      first.has(v.playerId) &&
+      !draft.rotation.includes(v.playerId) &&
+      !draft.relief.some((r) => r.playerId === v.playerId),
   );
   const farm = candidates.filter((p) => !first.has(p.playerId));
   const reserves = candidates.filter(
@@ -118,7 +127,9 @@ export function ManagedFormation({
           onSelect={() => setSelected(id)}
         />
         <small>
-          {first.has(id) ? '一軍' : '二軍'} · 疲労 {Math.floor(player.fatigueMilli / 1000)} ·{' '}
+          {first.has(id) ? '一軍' : '二軍'}
+          {injured(c, id) ? ` · 怪我 / ${c.management!.players[id]!.injury!.recoverOn}復帰` : ''} ·
+          疲労 {Math.floor(player.fatigueMilli / 1000)} ·{' '}
           {conditionLabel(
             c.management!.players[id]!.condition.conditionMilli,
             c.management!.conditionConfig.stageBoundariesMilli,
@@ -136,10 +147,23 @@ export function ManagedFormation({
     <section className="rf-screen ru-screen" aria-label="球団編成">
       <div className="rf-toolbar">
         <div className="rp-tabs" role="group" aria-label="編成する役割">
-          <button aria-pressed={mode === 'batters'} onClick={() => setMode('batters')}>
+          <button
+            aria-pressed={mode === 'batters'}
+            onClick={() => {
+              setMode('batters');
+              if (club.pitcherIds.includes(selected)) setSelected(draft.lineup[0]!.playerId);
+            }}
+          >
             野手オーダー
           </button>
-          <button aria-pressed={mode === 'pitchers'} onClick={() => setMode('pitchers')}>
+          <button
+            aria-pressed={mode === 'pitchers'}
+            onClick={() => {
+              setMode('pitchers');
+              if (!club.pitcherIds.includes(selected))
+                setSelected(rotation[0] ?? club.pitcherIds[0]!);
+            }}
+          >
             投手オーダー
           </button>
         </div>
@@ -178,7 +202,7 @@ export function ManagedFormation({
         >
           <h2>
             {mode === 'batters' ? '理想オーダー' : '先発ローテーション'}
-            <small>{mode === 'batters' ? '9人' : `${draft.rotation.length}人`}</small>
+            <small>{mode === 'batters' ? '9人' : `${rotation.length}人`}</small>
           </h2>
           <div className="rf-column-body">
             {mode === 'batters'
@@ -213,42 +237,42 @@ export function ManagedFormation({
                     {plate(s.playerId, s.position)}
                   </div>
                 ))
-              : draft.rotation.map((id, i) => (
-                  <div className="ru-rotation" key={id}>
-                    <span className="rf-order-number">{i + 1}</span>
-                    {plate(id)}
-                    <div className="ru-order-buttons">
-                      <button
-                        aria-label={`${playerName(own.find((p) => p.playerId === id)!)}をローテーションで前へ`}
-                        disabled={!canEdit || i === 0}
-                        onClick={() =>
-                          edit((d) => {
-                            [d.rotation[i - 1], d.rotation[i]] = [
-                              d.rotation[i]!,
-                              d.rotation[i - 1]!,
-                            ];
-                          })
-                        }
-                      >
-                        ↑
-                      </button>
-                      <button
-                        aria-label={`${playerName(own.find((p) => p.playerId === id)!)}をローテーションで後へ`}
-                        disabled={!canEdit || i === draft.rotation.length - 1}
-                        onClick={() =>
-                          edit((d) => {
-                            [d.rotation[i + 1], d.rotation[i]] = [
-                              d.rotation[i]!,
-                              d.rotation[i + 1]!,
-                            ];
-                          })
-                        }
-                      >
-                        ↓
-                      </button>
+              : rotation.map((id, i) => {
+                  return (
+                    <div className="ru-rotation" key={id}>
+                      <span className="rf-order-number">{i + 1}</span>
+                      {plate(id)}
+                      <div className="ru-order-buttons">
+                        <button
+                          aria-label={`${playerName(own.find((p) => p.playerId === id)!)}をローテーションで前へ`}
+                          disabled={!canEdit || i === 0}
+                          onClick={() =>
+                            edit((d) => {
+                              const a = d.rotation.indexOf(id),
+                                b = d.rotation.indexOf(rotation[i - 1]!);
+                              [d.rotation[a], d.rotation[b]] = [d.rotation[b]!, d.rotation[a]!];
+                            })
+                          }
+                        >
+                          ↑
+                        </button>
+                        <button
+                          aria-label={`${playerName(own.find((p) => p.playerId === id)!)}をローテーションで後へ`}
+                          disabled={!canEdit || i === rotation.length - 1}
+                          onClick={() =>
+                            edit((d) => {
+                              const a = d.rotation.indexOf(id),
+                                b = d.rotation.indexOf(rotation[i + 1]!);
+                              [d.rotation[a], d.rotation[b]] = [d.rotation[b]!, d.rotation[a]!];
+                            })
+                          }
+                        >
+                          ↓
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
           </div>
         </section>
         <section
@@ -261,15 +285,25 @@ export function ManagedFormation({
         >
           <h2>
             {mode === 'batters' ? '一軍控え' : '救援'}
-            <small>{mode === 'batters' ? reserves.length : draft.relief.length}人</small>
+            <small>
+              {mode === 'batters' ? reserves.length : relief.length + unassigned.length}人
+            </small>
           </h2>
           <div className="rf-column-body">
-            {mode === 'batters'
-              ? reserves.map((p) => plate(p.playerId))
-              : Object.entries(reliefRoleLabels).map(([role, label]) => (
+            {mode === 'batters' ? (
+              reserves.map((p) => plate(p.playerId))
+            ) : (
+              <>
+                {unassigned.length > 0 && (
+                  <section className="ru-role" aria-label="一軍・役割未設定の投手">
+                    <h3>役割未設定 · 選択して先発／救援を指定</h3>
+                    {unassigned.map((v) => plate(v.playerId))}
+                  </section>
+                )}
+                {Object.entries(reliefRoleLabels).map(([role, label]) => (
                   <section className="ru-role" key={role}>
                     <h3>{label}</h3>
-                    {draft.relief
+                    {relief
                       .filter((r) => r.role === role)
                       .sort((a, b) => a.priority - b.priority)
                       .map((r) => (
@@ -283,6 +317,8 @@ export function ManagedFormation({
                       ))}
                   </section>
                 ))}
+              </>
+            )}
           </div>
         </section>
         <section
@@ -302,6 +338,7 @@ export function ManagedFormation({
         <section className="rf-selected" aria-label="選択選手情報">
           <h2>{playerName(p)}</h2>
           <PlayerCondition
+            injury={injured(c, p.playerId) ? c.management!.players[p.playerId]!.injury : undefined}
             p={p}
             condition={c.management!.players[p.playerId]!.condition.conditionMilli}
             boundaries={c.management!.conditionConfig.stageBoundariesMilli}
@@ -374,7 +411,9 @@ export function ManagedFormation({
             <p>
               前回登板 {c.management!.players[p.playerId]!.lastPitchedOn ?? '未登板'} ·{' '}
               {c.management!.players[p.playerId]!.recentPitches}球<br />
-              怪我モデルは工事中です。
+              {c.pennant
+                ? '怪我の復帰日までは自動休養の指定に関わらず出場しません。'
+                : 'この短縮保存の怪我モデルは未導入です。'}
             </p>
           )}
           <button className="rp-text-button" onClick={() => onOpenPlayer(p.playerId, tab)}>
@@ -630,6 +669,21 @@ export function ManagedFormation({
         />
         理想オーダーを基本に、疲労・体力・調子による休養を自動調整
       </label>
+      {c.pennant && (
+        <label className="r-check">
+          <input
+            type="checkbox"
+            checked={!!draft.autoRegister}
+            disabled={!canEdit}
+            onChange={(e) =>
+              edit((d) => {
+                d.autoRegister = e.target.checked;
+              })
+            }
+          />
+          登録の自動調整を許可（一軍・二軍の固定を優先し、健康な理想オーダーと投手の役割を維持）
+        </label>
+      )}
       {preview.selection && (
         <section className="ru-preview" aria-label="次戦の起用見込み">
           <h2>次戦の起用見込み</h2>

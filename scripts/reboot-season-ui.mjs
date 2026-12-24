@@ -20,7 +20,7 @@ const pulse = setInterval(
   15000,
 );
 const wait = async () => {
-  await page.locator('.r-loading').waitFor({ state: 'hidden', timeout: 600000 });
+  await page.locator('.r-loading, .rs-progress').waitFor({ state: 'hidden', timeout: 600000 });
 };
 const reply = () => page.evaluate(() => window.__rebootQa.replies.at(-1));
 const career = async () => {
@@ -32,13 +32,14 @@ const name = (p) => `${p.familyName} ${p.givenName}`;
 const nav = () => page.getByRole('navigation', { name: 'メインメニュー', exact: true });
 try {
   await page.addInitScript(() => {
-    window.__rebootQa = { replies: [], requests: [] };
+    window.__rebootQa = { replies: [], requests: [], progress: [] };
     const Original = window.Worker;
     window.Worker = class extends Original {
       constructor(...args) {
         super(...args);
         this.addEventListener('message', (e) => {
-          if (e.data.requestId) window.__rebootQa.replies.push(e.data);
+          if (e.data.kind === 'advance-progress') window.__rebootQa.progress.push(e.data);
+          else if (e.data.requestId) window.__rebootQa.replies.push(e.data);
         });
       }
       postMessage(message, ...args) {
@@ -116,9 +117,29 @@ try {
     [reserve, promoted].sort(),
   );
   assert.equal(c.management.players[reserve].eligibleOn, '2026-04-11');
-  stage = 'first day';
-  await page.getByRole('button', { name: /今日の試合へ/ }).click();
+  stage = 'first day and pause';
+  const storageBeforePause = (await reply()).view.storageRevision;
+  await nav().getByRole('button', { name: '日程', exact: true }).click();
+  assert.equal(await nav().getByRole('button', { name: 'オフ', exact: true }).count(), 0);
+  await page.getByRole('button', { name: '今季終了まで', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: '日程を進めますか？' })
+    .getByRole('button', { name: '進める', exact: true })
+    .click();
+  const advancing = page.getByRole('dialog', { name: '日程進行', exact: true });
+  await advancing.waitFor();
+  await advancing.getByRole('button', { name: '当日終了後に一時停止', exact: true }).click();
+  await advancing.getByRole('button', { name: '当日終了後に停止します', exact: true }).waitFor();
+  await page.screenshot({ path: resolve(dir, 'schedule-progress-pausing.png') });
   await wait();
+  assert.equal((await reply()).view.storageRevision, storageBeforePause + 1);
+  const pausePackets = await page.evaluate(() => window.__rebootQa.progress);
+  assert.ok(pausePackets.some((p) => p.progress.completedDays === 1));
+  assert.ok(pausePackets.every((p) => p.progress.completedDays <= 1));
+  assert.ok(
+    pausePackets.every((p) => p.progress.board.completedGames === p.progress.completedDays * 2),
+  );
+
   c = await career();
   assert.equal(c.season.dayIndex, 1);
   await nav().getByRole('button', { name: '日程', exact: true }).click();
@@ -138,19 +159,60 @@ try {
   await page.screenshot({ path: resolve(dir, 'usage-game.png'), fullPage: true });
   await page.getByRole('button', { name: '閉じる', exact: true }).click();
   stage = 'finish first season';
+  const storageBeforeFinish = (await reply()).view.storageRevision;
+  await page.evaluate(() => {
+    window.__rebootQa.progress = [];
+  });
   await page.locator('.r-calendar > button').last().click();
   await page
     .getByRole('dialog', { name: '日程を進めますか？' })
     .getByRole('button', { name: '進める', exact: true })
     .click();
+  await page.waitForFunction(() =>
+    window.__rebootQa.progress.some((p) => p.progress.completedDays >= 2),
+  );
+  await page.screenshot({ path: resolve(dir, 'schedule-progress-live.png') });
   await wait();
+  assert.equal((await reply()).view.storageRevision, storageBeforeFinish + 1);
+  const finishPackets = await page.evaluate(() => window.__rebootQa.progress);
+  assert.ok(
+    finishPackets.some((p) => p.progress.completedDays === 5 && p.progress.stage === 'saving'),
+  );
+  assert.ok(
+    finishPackets.every(
+      (p) => !('players' in p) && !('view' in p) && JSON.stringify(p).length < 30000,
+    ),
+  );
+  assert.ok(
+    finishPackets.every(
+      (p) => p.progress.board.completedGames === (p.progress.completedDays + 1) * 2,
+    ),
+  );
+  await page.screenshot({ path: resolve(dir, 'schedule-complete.png'), fullPage: true });
   c = await career();
   assert.equal(c.season.phase, 'offseason');
   assert.equal(c.season.games.filter((g) => g.result).length, 12);
   const past = JSON.parse(JSON.stringify(c.season)),
     pastResults = past.games.map((g) => g.result);
   const firstRecord = JSON.stringify(record.result);
-  await nav().getByRole('button', { name: 'オフ', exact: true }).click();
+  await nav().getByRole('button', { name: 'ホーム', exact: true }).click();
+  await page.getByRole('button', { name: '来季の準備へ進む', exact: false }).click();
+  const off = page.getByRole('dialog', { name: '来季の準備', exact: true });
+  await off.waitFor();
+  const salary = off.getByRole('textbox').first();
+  const oldSalary = await salary.inputValue();
+  await salary.fill('invalid');
+  assert.equal(
+    await off
+      .getByRole('button', { name: `条件を確定して${originalYear + 1}年度へ`, exact: true })
+      .isDisabled(),
+    true,
+  );
+  await salary.fill(oldSalary);
+  await off.getByRole('button', { name: '戻る', exact: true }).click();
+  await page.getByRole('button', { name: '来季の準備へ進む', exact: false }).click();
+  assert.equal(await salary.inputValue(), oldSalary);
+  await page.screenshot({ path: resolve(dir, 'offseason-progress-flow.png') });
   await page
     .getByRole('checkbox', { name: '引退・補充・更新条件を確認しました', exact: true })
     .check();

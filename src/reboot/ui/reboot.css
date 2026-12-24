@@ -974,3 +974,37 @@ footer {
     margin-top: 0;
   }
 }
+
+/* オフはホームの進行操作から開く。条件の確認と年俸編集は保持する。 */
+.r-off-flow {
+  width: min(100% - 32px, 1000px);
+  max-height: 90dvh;
+  padding: 28px;
+  overflow: auto;
+  background: var(--r-panel);
+  color: var(--r-text);
+  border: 1px solid var(--r-border);
+  border-top: 3px solid var(--r-accent);
+}
+.r-off-flow::backdrop {
+  background: #071725dd;
+}
+.r-off-flow .r-heading {
+  align-items: center;
+  margin-bottom: 24px;
+}
+.r-off-flow .r-table {
+  min-width: 0;
+}
+.r-off-flow .r-table table {
+  min-width: 420px;
+}
+@media (max-width: 540px) {
+  .r-off-flow {
+    padding: 18px;
+  }
+  .r-off-flow .r-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

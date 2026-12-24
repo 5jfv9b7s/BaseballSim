@@ -14,7 +14,7 @@ import statsIcon from '../../ui/icons/stats.svg';
 import settingsIcon from '../../ui/icons/settings.svg';
 import './home-dashboard.css';
 
-type Destination = 'schedule' | 'lineup' | 'players' | 'records' | 'offseason' | 'saves';
+type Destination = 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 const menu: { page: Destination; label: string; detail: string; icon: string }[] = [
   { page: 'schedule', label: '日程', detail: 'カレンダー・結果', icon: scheduleIcon },
   { page: 'lineup', label: '編成', detail: 'オーダー', icon: lineupIcon },
@@ -227,12 +227,8 @@ export function HomeDashboard({
                   ? '契約更新と世代交代を確認しましょう。'
                   : '編成や選手を確認して、次の日程へ。'}
               </p>
-              <button
-                className="rh-play"
-                disabled={disabled}
-                onClick={c.season.phase === 'offseason' ? () => onNavigate('offseason') : onAdvance}
-              >
-                {c.season.phase === 'offseason' ? 'オフシーズンへ' : '次の日へ'}{' '}
+              <button className="rh-play" disabled={disabled} onClick={onAdvance}>
+                {c.season.phase === 'offseason' ? '来季の準備へ進む' : '次の日へ'}{' '}
                 <span aria-hidden="true">▶</span>
               </button>
             </div>

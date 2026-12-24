@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Career } from '../types.ts';
 import { standings } from '../stats.ts';
 
-export function TeamMark({ club }: { club: Career['clubs'][number] }) {
+export function TeamMark({ club }: { club: Pick<Career['clubs'][number], 'name' | 'color'> }) {
   return (
     <span className="r-mark" style={{ '--club': club.color } as CSSProperties} aria-hidden="true">
       {club.name.slice(0, 2)}

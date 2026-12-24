@@ -10,7 +10,8 @@ const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }),
   errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-const wait = () => page.locator('.r-loading').waitFor({ state: 'hidden', timeout: 60000 });
+const wait = () =>
+  page.locator('.r-loading, .rs-progress').waitFor({ state: 'hidden', timeout: 60000 });
 try {
   await page.goto('http://127.0.0.1:5174/', { timeout: 60000 });
   assert.equal(new URL(page.url()).pathname, '/reboot.html');
@@ -117,7 +118,7 @@ try {
   assert.match(await confirm.innerText(), /最大3日/);
   await confirm.getByRole('button', { name: 'キャンセル', exact: true }).click();
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const label of ['日程', '編成', '選手', '年度記録', 'オフ', 'セーブ']) {
+  for (const label of ['日程', '編成', '選手', '年度記録', 'セーブ']) {
     await nav.getByRole('button', { name: label, exact: true }).click();
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),

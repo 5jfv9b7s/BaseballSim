@@ -1,3 +1,10 @@
+import {
+  beginAdvance,
+  dayMatches,
+  scheduleBoard,
+  type AdvanceProgress,
+  type AdvanceProgressMessage,
+} from './schedule.ts';
 import { commitFormation } from './management.ts';
 import { createCareer, playDay, rollover, changeLineup } from './career.ts';
 import { listSaved, saveCareer, loadCareer, readGame } from './storage.ts';
@@ -70,6 +77,17 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
   }
   busy = true;
   paused = false;
+  let progress: AdvanceProgress | null = null;
+  const publishProgress = () => {
+    if (!progress) return;
+    const message: AdvanceProgressMessage = {
+      kind: 'advance-progress',
+      requestId: request.requestId,
+      revision,
+      progress,
+    };
+    postMessage(message);
+  };
   try {
     ensure(
       typeof request.requestId === 'string' && !receipts.has(request.requestId),
@@ -108,9 +126,20 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         ensure(!unsaved, '保存が完了していません。保存だけを再試行してください。');
         if (request.kind === 'advance') {
           integer(request.days, 1, 366, '進行日数');
+          ensure(
+            career.season.phase === 'regular',
+            'ホームの進行ボタンから来季の準備へ進んでください。',
+          );
+          progress = beginAdvance(career, request.days);
+          publishProgress();
           try {
             for (let day = 0; day < request.days && career.season.phase === 'regular'; day++) {
               if (paused) break;
+              const date = career.season.dates[career.season.dayIndex]!;
+              if (day > 0) {
+                progress = { ...progress, date, matches: dayMatches(career, date) };
+                publishProgress();
+              }
               const next = await playDay(
                 career,
                 () => new Promise((resolve) => setTimeout(resolve, 0)),
@@ -118,11 +147,23 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
               career = next.career;
               unsaved = true;
               next.blocks.forEach((block) => pendingGames.set(block.gameId, block));
+              // 個人能力・過年度・原記録は送らず、確定した当日結果と順位だけ通知する。
+              progress = {
+                ...progress,
+                board: scheduleBoard(career),
+                completedDays: day + 1,
+                matches: dayMatches(career, date),
+              };
+              publishProgress();
               if (paused) break;
               await new Promise((resolve) => setTimeout(resolve, 0));
             }
           } catch (failure) {
-            if (unsaved) await save('auto');
+            if (unsaved) {
+              progress = { ...progress, stage: 'saving' };
+              publishProgress();
+              await save('auto');
+            }
             throw failure;
           }
         } else if (request.kind === 'rollover') {
@@ -149,7 +190,13 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
           career = next;
           unsaved = true;
         } else throw new Error('未対応の新版指示です。');
-        if (unsaved) await save('auto');
+        if (unsaved) {
+          if (progress) {
+            progress = { ...progress, stage: 'saving' };
+            publishProgress();
+          }
+          await save('auto');
+        }
       }
     }
     revision++;

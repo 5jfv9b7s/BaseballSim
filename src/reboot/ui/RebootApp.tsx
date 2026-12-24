@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LOADING_TIPS } from '../../ui/loading-tips.ts';
 import { battingAverage, era, playerStats } from '../stats.ts';
 import type { RebootCommand, RebootResponse, SaveSlot, FormationDraft } from '../types.ts';
@@ -10,18 +10,25 @@ import { GameUsagePanel } from './GameUsagePanel.tsx';
 import { PlayerDirectory } from './PlayerDirectory.tsx';
 import type { PlayerInfoTab } from './PlayerPanels.tsx';
 import { Standings } from './Standings.tsx';
-import { playerName as name, money } from './format.ts';
+import { playerName as name } from './format.ts';
 import './reboot.css';
 import { HomeDashboard } from './HomeDashboard.tsx';
+import { OffseasonDialog } from './OffseasonDialog.tsx';
+import { RankBoard, ScheduleProgress } from './ScheduleProgress.tsx';
+import {
+  beginAdvance,
+  scheduleBoard,
+  type AdvanceProgress,
+  type RebootMessage,
+} from '../schedule.ts';
 
-type Page = 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'offseason' | 'saves';
+type Page = 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 const pages: [Page, string][] = [
   ['home', 'ホーム'],
   ['schedule', '日程'],
   ['lineup', '編成'],
   ['players', '選手'],
   ['records', '年度記録'],
-  ['offseason', 'オフ'],
   ['saves', 'セーブ'],
 ];
 const clubOptions = [
@@ -53,8 +60,9 @@ export default function RebootApp() {
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
   const [year, setYear] = useState<number | null>(null),
     [game, setGame] = useState<GameRecord | null>(null);
-  const [salaries, setSalaries] = useState<Record<string, string>>({}),
-    [ack, setAck] = useState(false);
+  const [seasonFlow, setSeasonFlow] = useState(false);
+  const [progress, setProgress] = useState<AdvanceProgress | null>(null);
+  const [pauseRequested, setPauseRequested] = useState(false);
   const [target, setTarget] = useState<number | null>(null);
   const c = reply?.view?.career,
     unsaved = !!reply?.view?.unsaved,
@@ -74,6 +82,10 @@ export default function RebootApp() {
     const id = 'reboot-request-' + ++requestNumber.current;
     setBusy(true);
     setBusyKind(command.kind);
+    if (command.kind === 'advance' && c) {
+      setProgress(beginAdvance(c, command.days));
+      setPauseRequested(false);
+    }
     setError('');
     return await new Promise<boolean>((resolve) => {
       pending.current = { id, kind: command.kind, resolve };
@@ -94,9 +106,14 @@ export default function RebootApp() {
   useEffect(() => {
     const instance = new Worker(new URL('../worker.ts', import.meta.url), { type: 'module' });
     worker.current = instance;
-    instance.onmessage = (event: MessageEvent<RebootResponse>) => {
+    instance.onmessage = (event: MessageEvent<RebootMessage>) => {
       const response = event.data;
       if (response.requestId !== pending.current?.id) return;
+      if ('kind' in response) {
+        if (pending.current?.kind === 'advance' && response.revision === currentRevision.current)
+          setProgress(response.progress);
+        return;
+      }
       if (!Number.isSafeInteger(response.revision) || response.revision < currentRevision.current) {
         setStopped(true);
         setError('表示の状態が一致しません。再読込して保存から再開してください。');
@@ -129,8 +146,7 @@ export default function RebootApp() {
     };
   }, []);
   useEffect(() => {
-    setSalaries({});
-    setAck(false);
+    setSeasonFlow(false);
     setYear(null);
   }, [c?.careerId, c?.season.year]);
   useEffect(() => {
@@ -172,19 +188,18 @@ export default function RebootApp() {
   const openGame = (id: string) => {
     if (!busy) void send({ kind: 'game', gameId: id });
   };
-  const renew =
-    c?.players.filter(
-      (p) =>
-        p.clubId === c.controlledClubId &&
-        !p.retiredOn &&
-        !c.season.retiringIds.includes(p.playerId),
-    ) ?? [];
-  const contractSalaries = Object.fromEntries(
-    renew.map((p) => [p.playerId, salaries[p.playerId] ?? String(p.contracts.at(-1)!.salaryYen)]),
+  const board = useMemo(
+    () => (page === 'schedule' && c && selectedSeason ? scheduleBoard(c, selectedSeason) : null),
+    [page, c, selectedSeason],
   );
-  const salariesValid = Object.values(contractSalaries).every(
-    (value) => /^(0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value)),
-  );
+  const advance = () => {
+    if (c?.season.phase === 'offseason') setSeasonFlow(true);
+    else void send({ kind: 'advance', days: 1 });
+  };
+  const pause = () => {
+    setPauseRequested(true);
+    worker.current?.postMessage({ kind: 'pause' });
+  };
   return (
     <div className={`r-shell${c && page === 'home' ? ' r-home-shell' : ''}`}>
       <aside className="r-sidebar">
@@ -315,7 +330,7 @@ export default function RebootApp() {
             disabled={disabled}
             busy={busy}
             onNavigate={(destination) => void navigate(destination)}
-            onAdvance={() => void send({ kind: 'advance', days: 1 })}
+            onAdvance={advance}
             onAdvanceTo={setTarget}
             onOpenGame={openGame}
             onOpenPlayer={openPlayer}
@@ -355,7 +370,20 @@ export default function RebootApp() {
                   </div>
                 )}
             </div>
-            <Standings c={c} year={activeYear!} />
+            {page === 'schedule' && board ? (
+              <RankBoard board={board} ownId={c.controlledClubId} />
+            ) : (
+              <Standings c={c} year={activeYear!} />
+            )}
+            {page === 'schedule' &&
+              activeYear === c.season.year &&
+              c.season.phase === 'offseason' && (
+                <div className="r-actions">
+                  <button className="r-primary" disabled={disabled} onClick={advance}>
+                    来季の準備へ進む ▶
+                  </button>
+                </div>
+              )}
             {page === 'schedule' ? (
               <div className="r-calendar">
                 {selectedSeason.dates.map((date, i) => {
@@ -487,115 +515,6 @@ export default function RebootApp() {
             send={send}
             disabled={disabled}
           />
-        )}
-        {c && club && page === 'offseason' && (
-          <>
-            {c.season.phase !== 'offseason' ? (
-              <section className="r-empty">
-                <h2>次の世代への準備は、シーズン終了後に。</h2>
-                <p>今季の試合を終えると、契約更新・引退予定・新人補充を確認できます。</p>
-                <button onClick={() => void navigate('schedule')}>日程へ</button>
-              </section>
-            ) : (
-              <>
-                <h2>
-                  {c.season.year} → {c.season.year + 1}
-                </h2>
-                <p>
-                  試作では38歳以上が引退し、引退した人数・役割に合わせて架空の新人を補充します。自由契約・FA・ドラフト競争は工事中です。
-                </p>
-                <h3>引退と新人補充</h3>
-                <div className="r-roster">
-                  {c.season.retiringIds
-                    .filter(
-                      (id) => c.players.find((p) => p.playerId === id)!.clubId === club.clubId,
-                    )
-                    .map((id) => {
-                      const p = c.players.find((v) => v.playerId === id)!,
-                        index = c.season.retiringIds.indexOf(id),
-                        n = c.season.recruits[index]!;
-                      return (
-                        <div key={id}>
-                          <button onClick={() => openPlayer(id)}>{name(p)} / 引退予定</button>
-                          <b>→ {name(n)}</b>
-                          <small>
-                            {n.profile.primaryPosition} / 18歳 / {money(n.contracts[0]!.salaryYen)}
-                          </small>
-                        </div>
-                      );
-                    })}
-                </div>
-                <h3>自球団の契約更新</h3>
-                <p>
-                  初期表示は今季と同じ年俸です。変更した条件を確認して翌年へ進みます。選手側の受諾交渉は工事中です。
-                </p>
-                <div className="r-table">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>選手</th>
-                        <th>今季</th>
-                        <th>来季（円）</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {renew.map((p) => (
-                        <tr key={p.playerId}>
-                          <th>{name(p)}</th>
-                          <td>{money(p.contracts.at(-1)!.salaryYen)}</td>
-                          <td>
-                            <label>
-                              <span className="r-sr-only">{name(p)}の来季年俸</span>
-                              <input
-                                inputMode="numeric"
-                                disabled={disabled}
-                                value={contractSalaries[p.playerId]}
-                                onChange={(e) => {
-                                  setSalaries((old) => ({ ...old, [p.playerId]: e.target.value }));
-                                  setAck(false);
-                                }}
-                              />
-                            </label>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <p>
-                  更新給与：
-                  {salariesValid
-                    ? money(Object.values(contractSalaries).reduce((n, v) => n + Number(v), 0))
-                    : '整数を入力してください'}{' '}
-                  ＋ 新人給与 ／ 現金：{money(club.cashYen)}
-                </p>
-                <label className="r-check">
-                  <input
-                    type="checkbox"
-                    checked={ack}
-                    disabled={disabled || !salariesValid}
-                    onChange={(e) => setAck(e.target.checked)}
-                  />
-                  引退・補充・更新条件を確認しました
-                </label>
-                <button
-                  className="r-primary"
-                  disabled={disabled || !ack || !salariesValid}
-                  onClick={() =>
-                    void send({
-                      kind: 'rollover',
-                      year: c.season.year,
-                      salaries: Object.fromEntries(
-                        Object.entries(contractSalaries).map(([id, v]) => [id, Number(v)]),
-                      ),
-                    })
-                  }
-                >
-                  条件を確定して{c.season.year + 1}年度へ
-                </button>
-              </>
-            )}
-          </>
         )}
         {page === 'saves' && (
           <>
@@ -778,18 +697,39 @@ export default function RebootApp() {
           </section>
         </div>
       )}
-      {busy && (
-        <div className="r-loading" role="status" aria-live="polite">
-          <span className="r-spinner" />
-          <h2>Now Loading...</h2>
-          <p>{LOADING_TIPS[0]}</p>
-          {busyKind === 'advance' && (
-            <button onClick={() => worker.current?.postMessage({ kind: 'pause' })}>
-              当日終了後に一時停止
-            </button>
-          )}
-        </div>
+      {c && club && c.season.phase === 'offseason' && (
+        <OffseasonDialog
+          key={`${c.careerId}/${c.season.year}`}
+          c={c}
+          club={club}
+          open={seasonFlow}
+          disabled={disabled}
+          onClose={() => setSeasonFlow(false)}
+          onOpenPlayer={(id) => {
+            setSeasonFlow(false);
+            void openPlayer(id);
+          }}
+          onConfirm={(salaries) => {
+            setSeasonFlow(false);
+            void send({ kind: 'rollover', year: c.season.year, salaries });
+          }}
+        />
       )}
+      {busy &&
+        (busyKind === 'advance' && c && progress ? (
+          <ScheduleProgress
+            c={c}
+            progress={progress}
+            pauseRequested={pauseRequested}
+            onPause={pause}
+          />
+        ) : (
+          <div className="r-loading" role="status" aria-live="polite">
+            <span className="r-spinner" />
+            <h2>Now Loading...</h2>
+            <p>{LOADING_TIPS[0]}</p>
+          </div>
+        ))}
     </div>
   );
 }

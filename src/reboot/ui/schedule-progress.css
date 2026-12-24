@@ -1,0 +1,526 @@
+.rs-board {
+  border: 1px solid var(--r-border);
+  background: #0b1e30;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.rs-board-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 20px;
+  border-bottom: 2px solid #68b8d4;
+  background: var(--r-panel-head);
+}
+.rs-board-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.rs-board-heading > span {
+  color: var(--r-muted);
+  font-size: 14px;
+}
+.rs-board-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.5fr);
+}
+.rs-chart {
+  min-width: 0;
+  align-self: center;
+}
+.rs-chart > svg {
+  display: block;
+  width: 100%;
+  height: 300px;
+  min-height: 220px;
+}
+.rs-guide line {
+  stroke: #70889d;
+  stroke-dasharray: 7 5;
+  stroke-opacity: 0.55;
+}
+.rs-guide text,
+.rs-date-label {
+  fill: #c9ddeb;
+  font-size: 17px;
+}
+.rs-chart-empty {
+  fill: #b5cadb;
+  font-size: 20px;
+}
+.rs-line {
+  opacity: 0.8;
+}
+.rs-line[data-selected='true'] {
+  opacity: 1;
+}
+.rs-line path {
+  fill: none;
+  stroke: var(--line-color);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rs-line .rs-line-shadow {
+  stroke: #08131f;
+  stroke-width: 7;
+}
+.rs-line[data-selected='true'] path {
+  stroke-width: 5;
+}
+.rs-line[data-selected='true'] .rs-line-shadow {
+  stroke: #e5f7ff;
+  stroke-width: 8;
+}
+.rs-line circle {
+  fill: var(--line-color);
+  stroke: #edf5fc;
+  stroke-width: 1.5;
+}
+.rs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px 12px;
+}
+.rs-legend button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--r-muted);
+  border-color: transparent;
+}
+.rs-legend button[aria-pressed='true'] {
+  background: #24465e;
+  border-color: var(--r-accent);
+  color: #fff;
+}
+.rs-legend button:hover:not(:disabled) {
+  background: #24465e;
+  color: #fff;
+}
+.rs-standings {
+  border-left: 1px solid var(--r-border);
+  align-self: stretch;
+  min-width: 0;
+}
+.rs-standings table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.rs-standings caption {
+  padding: 13px;
+  text-align: left;
+  background: #1b394f;
+  font-weight: 700;
+}
+.rs-standings caption small {
+  display: inline-block;
+  margin-left: 8px;
+  font-weight: 400;
+}
+.rs-standings thead {
+  font-size: 12px;
+  color: var(--r-muted);
+}
+.rs-standings th,
+.rs-standings td {
+  padding: 11px 8px;
+  border-bottom: 1px solid #39536a;
+  text-align: center;
+}
+.rs-standings thead th:first-child {
+  width: 44px;
+}
+.rs-standings thead th:last-child {
+  width: 58px;
+}
+.rs-standings tbody th {
+  text-align: left;
+}
+.rs-standings tbody th > span:last-child {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+.rs-standings tbody th small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.rs-standings .r-mark {
+  float: left;
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+  margin-right: 8px;
+  border-radius: 4px;
+}
+.rs-rank {
+  font-size: 23px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rs-standings tr[data-own='true'] {
+  background: #2b4d62;
+}
+.rs-board-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--r-border);
+  font-size: 13px;
+  color: var(--r-muted);
+}
+.rs-history {
+  border-top: 1px solid var(--r-border);
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.rs-history summary {
+  cursor: pointer;
+  min-height: 28px;
+  align-content: center;
+}
+.rs-history .r-table {
+  margin: 10px 0;
+}
+.rs-progress {
+  color: var(--r-text);
+  background: radial-gradient(ellipse at 45% 0%, #284a67, #10263c 65%);
+  border: 0;
+  margin: auto;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: clamp(16px, 3vh, 32px) clamp(16px, 4vw, 64px);
+  overflow: auto;
+}
+.rs-progress::backdrop {
+  background: #06111c;
+}
+.rs-progress > * {
+  max-width: 1420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.rs-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #82bbd3;
+}
+.rs-progress-top h1 {
+  font-size: 22px;
+}
+.rs-progress-top button {
+  background: #17394f;
+  color: #edf5fc;
+  border-color: #7395ab;
+}
+.rs-progress-date {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 0;
+  font-variant-numeric: tabular-nums;
+}
+.rs-progress-date time {
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 750;
+}
+.rs-progress-date > span {
+  color: #f5cb8c;
+  font-weight: 650;
+}
+.rs-progress-bottom {
+  display: grid;
+  grid-template-columns: 0.85fr 1.5fr 0.8fr;
+  gap: 16px;
+}
+.rs-progress-bottom > section {
+  background: #152f44;
+  border: 1px solid var(--r-border);
+  padding: 18px 22px;
+  min-width: 0;
+}
+.rs-skip-count > span {
+  color: var(--r-muted);
+}
+.rs-skip-count > strong {
+  display: block;
+  font-size: 38px;
+  margin: 5px 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rs-skip-count > strong small {
+  font-size: 14px;
+  font-weight: 400;
+}
+.rs-skip-count progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #70d6f0;
+}
+.rs-skip-count dl {
+  margin: 18px 0 0;
+}
+.rs-skip-count dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+.rs-skip-count dt {
+  color: var(--r-muted);
+  font-size: 14px;
+}
+.rs-skip-count dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.rs-today h2 {
+  margin: 0 0 18px;
+  font-size: 17px;
+  color: var(--r-muted);
+}
+.rs-match-teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  gap: 22px;
+  padding-bottom: 46px;
+  text-align: center;
+}
+.rs-match-teams > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rs-match-teams .r-mark {
+  height: 48px;
+  width: 48px;
+  font-size: 18px;
+}
+.rs-match-teams b {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.rs-match-teams small {
+  font-size: 12px;
+}
+.rs-score {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.rs-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.rs-result > span {
+  color: var(--r-muted);
+  font-size: 14px;
+}
+.rs-result > strong {
+  font-size: 44px;
+  line-height: 1.4;
+  margin: 12px 0 0;
+}
+.rs-result p {
+  margin: 0 0 4px;
+}
+@media (max-width: 1100px) {
+  .rs-board-main {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .rs-progress {
+    padding: 20px;
+  }
+  .rs-progress-bottom {
+    grid-template-columns: 0.85fr 1.3fr 0.7fr;
+    gap: 10px;
+  }
+  .rs-progress-bottom > section {
+    padding: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .rs-board-main {
+    grid-template-columns: 1fr;
+  }
+  .rs-standings {
+    border-left: 0;
+    border-top: 1px solid var(--r-border);
+  }
+  .rs-standings tbody th > span:last-child {
+    display: inline-block;
+  }
+  .rs-standings .r-mark {
+    float: none;
+    display: inline-grid;
+    vertical-align: middle;
+  }
+  .rs-standings tbody th small {
+    display: inline;
+    margin-left: 12px;
+  }
+  .rs-progress-bottom {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rs-result {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .rs-result > strong {
+    margin: 0;
+  }
+}
+@media (max-width: 540px) {
+  .rs-board-heading {
+    padding: 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .rs-progress-top,
+  .rs-progress-date {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rs-progress-top {
+    position: sticky;
+    top: -16px;
+    background: #11283d;
+    z-index: 1;
+    padding-top: 8px;
+  }
+  .rs-progress {
+    padding: 16px;
+  }
+  .rs-chart > svg {
+    min-height: 210px;
+  }
+  .rs-legend {
+    gap: 0;
+  }
+  .rs-legend button {
+    padding: 7px;
+    font-size: 14px;
+  }
+  .rs-standings tbody th > span:last-child {
+    display: inline;
+  }
+  .rs-standings .r-mark {
+    float: left;
+  }
+  .rs-standings tbody th small {
+    display: block;
+    margin-left: 0;
+  }
+  .rs-progress-bottom {
+    grid-template-columns: 1fr;
+  }
+  .rs-result {
+    gap: 14px;
+  }
+  .rs-skip-count dl {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .rs-progress-date > span {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 720px) {
+  .rs-progress {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .rs-progress-top {
+    padding-bottom: 10px;
+  }
+  .rs-progress-date {
+    padding: 12px 0;
+  }
+  .rs-progress .rs-board {
+    margin-bottom: 12px;
+  }
+  .rs-progress .rs-board-heading {
+    padding: 6px 18px;
+  }
+  .rs-progress .rs-board-foot {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .rs-progress .rs-chart > svg {
+    height: clamp(200px, 28vh, 260px);
+    min-height: 0;
+  }
+  .rs-progress .rs-standings th,
+  .rs-progress .rs-standings td {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .rs-progress .rs-standings caption {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .rs-progress-bottom > section {
+    padding: 10px 18px;
+  }
+  .rs-skip-count > strong {
+    font-size: 34px;
+    margin: 4px 0 8px;
+  }
+  .rs-skip-count dl {
+    margin-top: 10px;
+  }
+  .rs-skip-count dl > div {
+    padding: 3px 0;
+  }
+  .rs-progress-bottom .r-mark {
+    height: 40px;
+    width: 40px;
+    font-size: 16px;
+  }
+  .rs-progress-bottom .rs-today h2 {
+    margin-bottom: 12px;
+  }
+  .rs-progress-bottom .rs-match-teams {
+    gap: 16px;
+    padding-bottom: 36px;
+  }
+}
+@media (max-width: 540px) {
+  .rs-chart-empty {
+    font-size: 16px;
+  }
+}

@@ -52,7 +52,12 @@ export function playerStats(career: Career, playerId: string, year?: number) {
     results.flatMap((r) => r.batting.filter((p) => p.playerId === playerId)),
   );
   const pitching = sumRows<PitchingLine>(
-    results.flatMap((r) => r.pitching.filter((p) => p.playerId === playerId)),
+    results.flatMap((r) =>
+      r.pitching.filter(
+        (p) =>
+          p.playerId === playerId && (p.pitches > 0 || p.battersFaced > 0 || p.outsRecorded > 0),
+      ),
+    ),
   );
   return { batting, pitching };
 }

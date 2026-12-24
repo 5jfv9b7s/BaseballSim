@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOADING_TIPS } from '../../ui/loading-tips.ts';
 import { battingAverage, era, playerStats } from '../stats.ts';
-import type { RebootCommand, RebootResponse, SaveSlot } from '../types.ts';
+import type { RebootCommand, RebootResponse, SaveSlot, FormationDraft } from '../types.ts';
 import type { GameRecord } from '../../game/types.ts';
 import { FormationScreen } from './FormationScreen.tsx';
+import { ManagedFormation } from './ManagedFormation.tsx';
+import { formationDraft, validateFormation } from '../management.ts';
+import { GameUsagePanel } from './GameUsagePanel.tsx';
 import { PlayerDirectory } from './PlayerDirectory.tsx';
 import type { PlayerInfoTab } from './PlayerPanels.tsx';
 import { Standings } from './Standings.tsx';
@@ -32,9 +35,11 @@ export default function RebootApp() {
   const worker = useRef<Worker | null>(null),
     requestNumber = useRef(0),
     currentRevision = useRef(0);
-  const pending = useRef<{ id: string; kind: RebootCommand['kind']; resolve: () => void } | null>(
-    null,
-  );
+  const pending = useRef<{
+    id: string;
+    kind: RebootCommand['kind'];
+    resolve: (ok: boolean) => void;
+  } | null>(null);
   const [reply, setReply] = useState<RebootResponse | null>(null),
     [busy, setBusy] = useState(false),
     [stopped, setStopped] = useState(false);
@@ -43,6 +48,7 @@ export default function RebootApp() {
     [page, setPage] = useState<Page>('home');
   const [seed, setSeed] = useState('20261223'),
     [newClub, setNewClub] = useState('club-h');
+  const [formation, setFormation] = useState<FormationDraft | null>(null);
   const [playerId, setPlayerId] = useState('');
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
   const [year, setYear] = useState<number | null>(null),
@@ -53,13 +59,23 @@ export default function RebootApp() {
   const c = reply?.view?.career,
     unsaved = !!reply?.view?.unsaved,
     disabled = busy || stopped || unsaved;
+  const formationKey = (d: FormationDraft) =>
+    JSON.stringify({ ...d, firstIds: [...d.firstIds].sort() });
+  const formationDirty = !!(
+    c?.management &&
+    formation &&
+    formationKey(formation) !== formationKey(formationDraft(c))
+  );
   async function send(command: RebootCommand) {
-    if (!worker.current || pending.current || stopped) return;
+    await execute(command);
+  }
+  async function execute(command: RebootCommand): Promise<boolean> {
+    if (!worker.current || pending.current || stopped) return false;
     const id = 'reboot-request-' + ++requestNumber.current;
     setBusy(true);
     setBusyKind(command.kind);
     setError('');
-    await new Promise<void>((resolve) => {
+    return await new Promise<boolean>((resolve) => {
       pending.current = { id, kind: command.kind, resolve };
       try {
         worker.current!.postMessage({
@@ -71,7 +87,7 @@ export default function RebootApp() {
         pending.current = null;
         setBusy(false);
         setError(failure instanceof Error ? failure.message : '通信できませんでした。');
-        resolve();
+        resolve(false);
       }
     });
   }
@@ -93,7 +109,7 @@ export default function RebootApp() {
       }
       const wait = pending.current;
       pending.current = null;
-      wait?.resolve();
+      wait?.resolve(response.ok && response.revision === currentRevision.current);
       setBusy(false);
     };
     instance.onerror = () => {
@@ -101,14 +117,14 @@ export default function RebootApp() {
       setError('接続が停止しました。再読込して保存から再開してください。');
       const wait = pending.current;
       pending.current = null;
-      wait?.resolve();
+      wait?.resolve(false);
       setBusy(false);
     };
     void send({ kind: 'query' });
     return () => {
       instance.terminate();
       worker.current = null;
-      pending.current?.resolve();
+      pending.current?.resolve(false);
       pending.current = null;
     };
   }, []);
@@ -118,22 +134,40 @@ export default function RebootApp() {
     setYear(null);
   }, [c?.careerId, c?.season.year]);
   useEffect(() => {
-    if (!unsaved && !busy) return;
+    if (!unsaved && !busy && !formationDirty) return;
     const warn = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [unsaved, busy]);
+  }, [unsaved, busy, formationDirty]);
   const club = c?.clubs.find((v) => v.clubId === c.controlledClubId);
   const activeYear =
     c && [...c.archives, c.season].find((s) => s.year === year) ? year! : c?.season.year;
   const selectedSeason = c && [...c.archives, c.season].find((s) => s.year === activeYear);
-  const openPlayer = (id: string, tab: PlayerInfoTab = 'abilities') => {
+  async function applyFormation() {
+    if (!c?.management || !formation || !formationDirty) return true;
+    try {
+      validateFormation(c, c.controlledClubId, formation);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '編成を確認してください。');
+      return false;
+    }
+    return await execute({ kind: 'formation', draft: formation });
+  }
+  async function navigate(destination: Page) {
+    if (page === destination) return true;
+    if (page === 'lineup' && formationDirty && !(await applyFormation())) return false;
+    if (destination === 'lineup' && c?.management) setFormation(formationDraft(c));
+    else setFormation(null);
+    setPage(destination);
+    return true;
+  }
+  const openPlayer = async (id: string, tab: PlayerInfoTab = 'abilities') => {
+    if (!(await navigate('players'))) return;
     setPlayerId(id);
     setPlayerTab(tab);
-    setPage('players');
   };
   const openGame = (id: string) => {
     if (!busy) void send({ kind: 'game', gameId: id });
@@ -158,13 +192,13 @@ export default function RebootApp() {
           <span className="r-diamond" />
           PENNANT
           <br />
-          <small>BASEBALL SIM / REBOOT R1</small>
+          <small>BASEBALL SIM / REBOOT {c && !c.management ? 'R1' : 'R2'}</small>
         </div>
         <nav aria-label="メインメニュー">
           {pages.map(([value, label], index) => (
             <button
               key={value}
-              onClick={() => setPage(value)}
+              onClick={() => void navigate(value)}
               aria-current={page === value ? 'page' : undefined}
             >
               <span className="r-nav-index" aria-hidden="true">
@@ -280,7 +314,7 @@ export default function RebootApp() {
             club={club}
             disabled={disabled}
             busy={busy}
-            onNavigate={setPage}
+            onNavigate={(destination) => void navigate(destination)}
             onAdvance={() => void send({ kind: 'advance', days: 1 })}
             onAdvanceTo={setTarget}
             onOpenGame={openGame}
@@ -292,7 +326,11 @@ export default function RebootApp() {
             <div className="r-heading">
               <label>
                 表示年度
-                <select value={activeYear} onChange={(e) => setYear(Number(e.target.value))}>
+                <select
+                  aria-label="表示年度"
+                  value={activeYear}
+                  onChange={(e) => setYear(Number(e.target.value))}
+                >
                   {[...c.archives, c.season].map((s) => (
                     <option key={s.year} value={s.year}>
                       {s.year}年度
@@ -404,16 +442,41 @@ export default function RebootApp() {
             )}
           </>
         )}
-        {c && club && page === 'lineup' && (
-          <FormationScreen
-            key={c.careerId}
-            c={c}
-            club={club}
-            disabled={disabled}
-            send={send}
-            onOpenPlayer={openPlayer}
-          />
-        )}
+        {c &&
+          club &&
+          page === 'lineup' &&
+          (c.management && formation ? (
+            <ManagedFormation
+              key={c.careerId}
+              c={c}
+              club={club}
+              draft={formation}
+              dirty={formationDirty}
+              disabled={disabled}
+              unsaved={unsaved}
+              onChange={setFormation}
+              onReset={() => {
+                setFormation(formationDraft(c));
+                setError('');
+              }}
+              onApply={() => void applyFormation()}
+              onOpenPlayer={openPlayer}
+            />
+          ) : (
+            <>
+              <p className="rp-model-note">
+                R1保存の従来起用です。役割・登録の新版は新しい球団史から利用できます。
+              </p>
+              <FormationScreen
+                key={c.careerId}
+                c={c}
+                club={club}
+                disabled={disabled}
+                send={send}
+                onOpenPlayer={openPlayer}
+              />
+            </>
+          ))}
         {c && page === 'players' && (
           <PlayerDirectory
             key={c.careerId}
@@ -431,7 +494,7 @@ export default function RebootApp() {
               <section className="r-empty">
                 <h2>次の世代への準備は、シーズン終了後に。</h2>
                 <p>今季の試合を終えると、契約更新・引退予定・新人補充を確認できます。</p>
-                <button onClick={() => setPage('schedule')}>日程へ</button>
+                <button onClick={() => void navigate('schedule')}>日程へ</button>
               </section>
             ) : (
               <>
@@ -605,7 +668,8 @@ export default function RebootApp() {
           </>
         )}
         <footer>
-          REBOOT R1 · 未校正の架空データ・短縮日程です。二軍・PS・正式表彰・本格的な交渉は工事中。
+          REBOOT R1 ·
+          未校正の架空データ・短縮日程です。二軍の試合・PS・正式表彰・本格的な交渉は工事中。
         </footer>
       </main>
       {target !== null && (
@@ -679,6 +743,7 @@ export default function RebootApp() {
                 </tbody>
               </table>
             </div>
+            <GameUsagePanel record={game} />
             <h3>打撃記録</h3>
             <div className="r-table">
               <table>

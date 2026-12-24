@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.1.0';
+export const REBOOT_VERSION = 'reboot-prototype-0.2.0';
 export interface CareerPlayer {
   playerId: string;
   familyName: string;
@@ -28,7 +28,7 @@ export interface CareerPlayer {
   draft: {
     year: number | null;
     round: number | null;
-    origin: 'legacy-fictional' | 'prototype-replacement';
+    origin: 'legacy-fictional' | 'prototype-replacement' | 'prototype-roster-extension';
     templateId: string | null;
   };
   memberships: { clubId: string; fromYear: number; untilYear: number | null }[];
@@ -74,6 +74,8 @@ export interface CareerSeason {
 }
 export interface Career {
   format: 'reboot-career-v1';
+  /** 無い保存はR1のまま実行し、黙って新制度へ変換しない。 */
+  management?: CareerManagement;
   careerId: string;
   seed: number;
   controlledClubId: string;
@@ -116,6 +118,7 @@ export type RebootCommand =
   | { kind: 'query' }
   | { kind: 'new'; seed: number; controlledClubId: string }
   | { kind: 'advance'; days: number }
+  | { kind: 'formation'; draft: FormationDraft }
   | { kind: 'lineup'; slot: number; playerId: string }
   | { kind: 'training'; playerId: string; training: CareerPlayer['training'] }
   | { kind: 'rollover'; year: number; salaries: Record<string, number> }
@@ -132,3 +135,43 @@ export type RebootResponse = {
   plays: SavedPlay[];
   game?: GameRecord;
 };
+
+export interface FormationDraft {
+  firstIds: string[];
+  pins: Record<string, 'auto' | 'first' | 'farm'>;
+  lineup: CareerClub['lineup'];
+  rotation: string[];
+  relief: import('../game/relief-types.ts').ReliefRoleRule[];
+  autoRest: boolean;
+}
+export interface UsagePlayer {
+  level: 'first' | 'farm';
+  pin: 'auto' | 'first' | 'farm';
+  eligibleOn: string | null;
+  condition: import('../world/condition-types.ts').ConditionState;
+  lastPitchedOn: string | null;
+  recentPitches: number;
+  consecutiveDays: number;
+  conditionSamples: { gameId: string; date: string; valueMilli: number }[];
+}
+export interface UsageClub {
+  rotation: string[];
+  rotationCursor: number;
+  relief: import('../game/relief-types.ts').ReliefRoleRule[];
+  autoRest: boolean;
+}
+export interface CareerManagement {
+  version: 'reboot-management-v1';
+  reliefConfig: import('../game/relief-types.ts').ReliefConfig;
+  config: import('../../config/reboot/management.ts').ManagementConfig;
+  conditionConfig: import('../world/condition-types.ts').ConditionConfig;
+  players: Record<string, UsagePlayer>;
+  clubs: Record<string, UsageClub>;
+  registrationLog: {
+    playerId: string;
+    date: string;
+    level: 'first' | 'farm';
+    eligibleOn: string | null;
+  }[];
+}
+export type GameSelection = import('../game/usage-types.ts').GameSelection;

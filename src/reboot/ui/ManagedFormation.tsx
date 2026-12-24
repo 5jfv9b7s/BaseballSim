@@ -1,0 +1,674 @@
+import { useMemo, useState } from 'react';
+import type { Career, CareerClub, FormationDraft } from '../types.ts';
+import type { ReliefRole } from '../../game/relief-types.ts';
+import { reliefRoleLabels } from '../../game/relief.ts';
+import { commitFormation, selectTeam, currentDate } from '../management.ts';
+import { playerName, positionLabels } from './format.ts';
+import { PlayerPlate } from './PlayerPlate.tsx';
+import {
+  AbilityGrid,
+  PlayerCondition,
+  PlayerInfoTabs,
+  type PlayerInfoTab,
+} from './PlayerPanels.tsx';
+import { battingAverage, era, innings, playerStats } from '../stats.ts';
+import './player-screens.css';
+import './managed-formation.css';
+
+const dragType = 'application/x-baseball-reboot-player';
+export function ManagedFormation({
+  c,
+  club,
+  draft,
+  dirty,
+  disabled,
+  unsaved,
+  onChange,
+  onReset,
+  onApply,
+  onOpenPlayer,
+}: {
+  c: Career;
+  club: CareerClub;
+  draft: FormationDraft;
+  dirty: boolean;
+  disabled: boolean;
+  unsaved: boolean;
+  onChange: (d: FormationDraft) => void;
+  onReset: () => void;
+  onApply: () => void;
+  onOpenPlayer: (id: string, tab?: PlayerInfoTab) => void;
+}) {
+  const [mode, setMode] = useState<'batters' | 'pitchers'>('batters');
+  const [selected, setSelected] = useState(draft.lineup[0]!.playerId);
+  const [tab, setTab] = useState<PlayerInfoTab>('abilities');
+  const [dragged, setDragged] = useState('');
+  const own = c.players.filter((p) => p.clubId === club.clubId && !p.retiredOn);
+  const p = own.find((p) => p.playerId === selected) ?? own[0]!;
+  const pitcher = club.pitcherIds.includes(p.playerId);
+  const slot = draft.lineup.findIndex((s) => s.playerId === p.playerId);
+  const fieldPosition = slot >= 0 ? draft.lineup[slot]!.position : p.profile.primaryPosition;
+  const fieldSkill = fieldPosition === 'DH' ? null : p.development.positionSkills[fieldPosition];
+  const first = new Set(draft.firstIds),
+    cfg = c.management!.config;
+  const canEdit = !disabled && c.season.phase === 'regular';
+  const candidates = own.filter(
+    (p) => club.pitcherIds.includes(p.playerId) === (mode === 'pitchers'),
+  );
+  const farm = candidates.filter((p) => !first.has(p.playerId));
+  const reserves = candidates.filter(
+    (p) => first.has(p.playerId) && !draft.lineup.some((s) => s.playerId === p.playerId),
+  );
+  const preview = useMemo(() => {
+    if (c.season.phase !== 'regular') return { selection: null, error: '' };
+    try {
+      const projected = commitFormation(c, draft);
+      return { selection: selectTeam(projected, club.clubId, currentDate(c)), error: '' };
+    } catch (e) {
+      return {
+        selection: null,
+        error: e instanceof Error ? e.message : '編成を確認してください。',
+      };
+    }
+  }, [c, club.clubId, draft]);
+  const stats = useMemo(
+    () => (tab === 'stats' ? playerStats(c, p.playerId, c.season.year) : null),
+    [c, p.playerId, tab],
+  );
+  function edit(change: (d: FormationDraft) => void) {
+    const d = structuredClone(draft);
+    change(d);
+    onChange(d);
+  }
+  function level(id: string, toFirst: boolean) {
+    edit((d) => {
+      d.firstIds = d.firstIds.filter((v) => v !== id);
+      if (toFirst) d.firstIds.push(id);
+    });
+  }
+  function put(id: string, index: number) {
+    edit((d) => {
+      const existing = d.lineup.findIndex((s) => s.playerId === id);
+      if (existing >= 0)
+        [d.lineup[index], d.lineup[existing]] = [d.lineup[existing]!, d.lineup[index]!];
+      else d.lineup[index]!.playerId = id;
+    });
+    setSelected(id);
+  }
+  function plate(id: string, position?: CareerClub['lineup'][number]['position']) {
+    const player = own.find((v) => v.playerId === id)!;
+    return (
+      <div
+        className="ru-player"
+        key={id}
+        data-player-id={id}
+        draggable={canEdit}
+        onDragStart={(e) => {
+          e.dataTransfer.setData(dragType, id);
+          e.dataTransfer.effectAllowed = 'move';
+          setDragged(id);
+          setSelected(id);
+        }}
+        onDragEnd={() => setDragged('')}
+      >
+        <PlayerPlate
+          p={player}
+          position={position}
+          selected={p.playerId === id}
+          onSelect={() => setSelected(id)}
+        />
+        <small>
+          {first.has(id) ? '一軍' : '二軍'} · 疲労 {Math.floor(player.fatigueMilli / 1000)} ·{' '}
+          {conditionLabel(
+            c.management!.players[id]!.condition.conditionMilli,
+            c.management!.conditionConfig.stageBoundariesMilli,
+          )}
+        </small>
+      </div>
+    );
+  }
+  function dropLevel(e: React.DragEvent, toFirst: boolean) {
+    e.preventDefault();
+    if (canEdit && dragged && e.dataTransfer.getData(dragType) === dragged) level(dragged, toFirst);
+    setDragged('');
+  }
+  return (
+    <section className="rf-screen ru-screen" aria-label="球団編成">
+      <div className="rf-toolbar">
+        <div className="rp-tabs" role="group" aria-label="編成する役割">
+          <button aria-pressed={mode === 'batters'} onClick={() => setMode('batters')}>
+            野手オーダー
+          </button>
+          <button aria-pressed={mode === 'pitchers'} onClick={() => setMode('pitchers')}>
+            投手オーダー
+          </button>
+        </div>
+        <p>
+          <b>{club.name}</b>
+          <span>
+            所属 {own.length}人 · 一軍 {first.size} / {cfg.firstLimit}人 · 二軍{' '}
+            {own.length - first.size}人
+          </span>
+        </p>
+      </div>
+      <div className="ru-edit-bar">
+        <span aria-live="polite">
+          {unsaved
+            ? '確定済み・保存待ち（上の保存を再試行）'
+            : dirty
+              ? '変更中 · 画面を離れると確定・保存'
+              : '保存済みの編成'}
+        </span>
+        <button disabled={!dirty || disabled} onClick={onReset}>
+          変更を戻す
+        </button>
+        <button className="r-primary" disabled={!dirty || !canEdit} onClick={onApply}>
+          編成を確定
+        </button>
+      </div>
+      {preview.error && (
+        <p className="ru-validation" role="alert">
+          {preview.error}
+        </p>
+      )}
+      <div className="rf-board">
+        <section
+          className="rf-column"
+          aria-label={mode === 'batters' ? '一軍オーダー' : '先発ローテーション'}
+        >
+          <h2>
+            {mode === 'batters' ? '理想オーダー' : '先発ローテーション'}
+            <small>{mode === 'batters' ? '9人' : `${draft.rotation.length}人`}</small>
+          </h2>
+          <div className="rf-column-body">
+            {mode === 'batters'
+              ? draft.lineup.map((s, i) => (
+                  <div
+                    className="rf-order-row"
+                    key={i}
+                    data-slot={i}
+                    data-player-id={s.playerId}
+                    onDragOver={(e) => {
+                      if (
+                        canEdit &&
+                        dragged &&
+                        !club.pitcherIds.includes(dragged) &&
+                        first.has(dragged)
+                      )
+                        e.preventDefault();
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (
+                        canEdit &&
+                        dragged === e.dataTransfer.getData(dragType) &&
+                        first.has(dragged) &&
+                        !club.pitcherIds.includes(dragged)
+                      )
+                        put(dragged, i);
+                      setDragged('');
+                    }}
+                  >
+                    <b className="rf-order-number">{i + 1}</b>
+                    {plate(s.playerId, s.position)}
+                  </div>
+                ))
+              : draft.rotation.map((id, i) => (
+                  <div className="ru-rotation" key={id}>
+                    <span className="rf-order-number">{i + 1}</span>
+                    {plate(id)}
+                    <div className="ru-order-buttons">
+                      <button
+                        aria-label={`${playerName(own.find((p) => p.playerId === id)!)}をローテーションで前へ`}
+                        disabled={!canEdit || i === 0}
+                        onClick={() =>
+                          edit((d) => {
+                            [d.rotation[i - 1], d.rotation[i]] = [
+                              d.rotation[i]!,
+                              d.rotation[i - 1]!,
+                            ];
+                          })
+                        }
+                      >
+                        ↑
+                      </button>
+                      <button
+                        aria-label={`${playerName(own.find((p) => p.playerId === id)!)}をローテーションで後へ`}
+                        disabled={!canEdit || i === draft.rotation.length - 1}
+                        onClick={() =>
+                          edit((d) => {
+                            [d.rotation[i + 1], d.rotation[i]] = [
+                              d.rotation[i]!,
+                              d.rotation[i + 1]!,
+                            ];
+                          })
+                        }
+                      >
+                        ↓
+                      </button>
+                    </div>
+                  </div>
+                ))}
+          </div>
+        </section>
+        <section
+          className="rf-column"
+          aria-label={mode === 'batters' ? '一軍控え' : '救援'}
+          onDragOver={(e) => {
+            if (canEdit && dragged) e.preventDefault();
+          }}
+          onDrop={(e) => dropLevel(e, true)}
+        >
+          <h2>
+            {mode === 'batters' ? '一軍控え' : '救援'}
+            <small>{mode === 'batters' ? reserves.length : draft.relief.length}人</small>
+          </h2>
+          <div className="rf-column-body">
+            {mode === 'batters'
+              ? reserves.map((p) => plate(p.playerId))
+              : Object.entries(reliefRoleLabels).map(([role, label]) => (
+                  <section className="ru-role" key={role}>
+                    <h3>{label}</h3>
+                    {draft.relief
+                      .filter((r) => r.role === role)
+                      .sort((a, b) => a.priority - b.priority)
+                      .map((r) => (
+                        <div key={r.playerId}>
+                          {plate(r.playerId)}
+                          <small>
+                            優先 {r.priority} · {r.conditions.startInning}〜{r.conditions.endInning}
+                            回
+                          </small>
+                        </div>
+                      ))}
+                  </section>
+                ))}
+          </div>
+        </section>
+        <section
+          className="rf-column rf-farm"
+          aria-label={mode === 'batters' ? '二軍野手' : '二軍投手'}
+          onDragOver={(e) => {
+            if (canEdit && dragged) e.preventDefault();
+          }}
+          onDrop={(e) => dropLevel(e, false)}
+        >
+          <h2>
+            {mode === 'batters' ? '二軍野手' : '二軍投手'}
+            <small>{farm.length}人</small>
+          </h2>
+          <div className="rf-column-body">{farm.map((p) => plate(p.playerId))}</div>
+        </section>
+        <section className="rf-selected" aria-label="選択選手情報">
+          <h2>{playerName(p)}</h2>
+          <PlayerCondition
+            p={p}
+            condition={c.management!.players[p.playerId]!.condition.conditionMilli}
+            boundaries={c.management!.conditionConfig.stageBoundariesMilli}
+          />
+          <PlayerInfoTabs value={tab} onChange={setTab} />
+          {tab === 'abilities' && (
+            <>
+              <div className="ru-fit">
+                {pitcher ? (
+                  <>
+                    <span>
+                      先発適性 {Math.floor(p.development.pitchingAptitudes.starterMilli / 1000)}
+                    </span>
+                    <span>
+                      救援適性 {Math.floor(p.development.pitchingAptitudes.relieverMilli / 1000)}
+                    </span>
+                  </>
+                ) : (
+                  fieldSkill && (
+                    <>
+                      <span>
+                        {positionLabels[fieldPosition]}の適性{' '}
+                        {Math.floor(fieldSkill.aptitudeMilli / 1000)}
+                      </span>
+                      <span>
+                        習熟 {Math.floor(fieldSkill.familiarity.valueMilli / 1000)} / 上限{' '}
+                        {Math.floor(fieldSkill.familiarity.ceilingMilli / 1000)}
+                      </span>
+                    </>
+                  )
+                )}
+              </div>
+              <AbilityGrid
+                p={p}
+                codes={
+                  pitcher
+                    ? [
+                        'physical.stamina',
+                        'physical.recovery',
+                        'pitching.quickDelivery',
+                        'pitching.pickoff',
+                      ]
+                    : [
+                        'batting.contactVsRight',
+                        'batting.contactVsLeft',
+                        'batting.powerVsRight',
+                        'batting.powerVsLeft',
+                        'running.speed',
+                        'fielding.range',
+                      ]
+                }
+              />
+            </>
+          )}
+          {tab === 'stats' && (
+            <dl className="rp-facts">
+              <div>
+                <dt>{c.season.year}年度・一軍 打率</dt>
+                <dd>{battingAverage(stats?.batting ?? null)}</dd>
+              </div>
+              <div>
+                <dt>防御率 / 投球回</dt>
+                <dd>
+                  {era(stats?.pitching ?? null)} / {innings(stats?.pitching ?? null)}
+                </dd>
+              </div>
+            </dl>
+          )}
+          {tab === 'development' && (
+            <p>
+              前回登板 {c.management!.players[p.playerId]!.lastPitchedOn ?? '未登板'} ·{' '}
+              {c.management!.players[p.playerId]!.recentPitches}球<br />
+              怪我モデルは工事中です。
+            </p>
+          )}
+          <button className="rp-text-button" onClick={() => onOpenPlayer(p.playerId, tab)}>
+            選手の
+            {tab === 'abilities' ? '全能力・適性' : tab === 'stats' ? '年度別・通算' : '状態・成長'}
+            を開く →
+          </button>
+          <div className="rf-change ru-controls">
+            <p>
+              {first.has(p.playerId) ? '一軍登録' : '二軍'}
+              {c.management!.players[p.playerId]!.eligibleOn &&
+                ` · 再登録可能日 ${c.management!.players[p.playerId]!.eligibleOn}`}
+            </p>
+            <button disabled={!canEdit} onClick={() => level(p.playerId, !first.has(p.playerId))}>
+              {first.has(p.playerId) ? '二軍へ移す' : '一軍へ登録'}
+            </button>
+            <label>
+              登録の固定指定
+              <select
+                aria-label="登録の固定指定"
+                disabled={!canEdit}
+                value={draft.pins[p.playerId]}
+                onChange={(e) =>
+                  edit((d) => {
+                    d.pins[p.playerId] = e.target.value as 'auto' | 'first' | 'farm';
+                  })
+                }
+              >
+                <option value="auto">固定なし</option>
+                <option value="first">一軍固定</option>
+                <option value="farm">二軍固定</option>
+              </select>
+            </label>
+            {pitcher ? (
+              <>
+                <label>
+                  投手の役割
+                  <select
+                    aria-label="投手の役割"
+                    disabled={!canEdit}
+                    value={
+                      draft.rotation.includes(p.playerId)
+                        ? 'starter'
+                        : (draft.relief.find((r) => r.playerId === p.playerId)?.role ?? 'none')
+                    }
+                    onChange={(e) =>
+                      edit((d) => {
+                        d.rotation = d.rotation.filter((id) => id !== p.playerId);
+                        d.relief = d.relief.filter((r) => r.playerId !== p.playerId);
+                        if (e.target.value === 'starter') d.rotation.push(p.playerId);
+                        else if (e.target.value !== 'none') {
+                          const role = e.target.value as ReliefRole;
+                          d.relief.push({
+                            playerId: p.playerId,
+                            role,
+                            priority: 1,
+                            conditions: structuredClone(c.management!.reliefConfig.templates[role]),
+                          });
+                        }
+                      })
+                    }
+                  >
+                    <option value="none">未設定</option>
+                    <option value="starter">先発</option>
+                    {Object.entries(reliefRoleLabels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {draft.relief
+                  .filter((r) => r.playerId === p.playerId)
+                  .map((r) => (
+                    <div className="ru-relief-conditions" key={r.playerId}>
+                      <label>
+                        優先順位
+                        <input
+                          aria-label="救援の優先順位"
+                          type="number"
+                          min="1"
+                          max="99"
+                          value={r.priority}
+                          disabled={!canEdit}
+                          onChange={(e) =>
+                            edit((d) => {
+                              d.relief.find((v) => v.playerId === p.playerId)!.priority = Number(
+                                e.target.value,
+                              );
+                            })
+                          }
+                        />
+                      </label>
+                      <div className="ru-two-inputs">
+                        {(['startInning', 'endInning'] as const).map((key) => (
+                          <label key={key}>
+                            {key === 'startInning' ? '開始回' : '終了回'}
+                            <input
+                              aria-label={key === 'startInning' ? '救援の開始回' : '救援の終了回'}
+                              type="number"
+                              min="1"
+                              max="12"
+                              disabled={!canEdit}
+                              value={r.conditions[key]}
+                              onChange={(e) =>
+                                edit((d) => {
+                                  d.relief.find((v) => v.playerId === p.playerId)!.conditions[key] =
+                                    Number(e.target.value);
+                                })
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
+                      <div className="ru-score-states">
+                        {(
+                          [
+                            ['lead', 'リード'],
+                            ['tied', '同点'],
+                            ['trailing', 'ビハインド'],
+                          ] as const
+                        ).map(([state, label]) => (
+                          <label className="r-check" key={state}>
+                            <input
+                              type="checkbox"
+                              checked={r.conditions.scoreStates.includes(state)}
+                              disabled={!canEdit}
+                              onChange={(e) =>
+                                edit((d) => {
+                                  const rule = d.relief.find((v) => v.playerId === p.playerId)!;
+                                  rule.conditions.scoreStates = rule.conditions.scoreStates.filter(
+                                    (s) => s !== state,
+                                  );
+                                  if (e.target.checked) rule.conditions.scoreStates.push(state);
+                                })
+                              }
+                            />
+                            {label}
+                          </label>
+                        ))}
+                      </div>
+                      <div className="ru-two-inputs">
+                        {(['minScoreDifference', 'maxScoreDifference'] as const).map((key) => (
+                          <label key={key}>
+                            {key === 'minScoreDifference' ? '点差の下限' : '点差の上限'}
+                            <input
+                              aria-label={
+                                key === 'minScoreDifference' ? '救援の点差下限' : '救援の点差上限'
+                              }
+                              type="number"
+                              min="-999"
+                              max="999"
+                              placeholder="制限なし"
+                              disabled={!canEdit}
+                              value={r.conditions[key] ?? ''}
+                              onChange={(e) =>
+                                edit((d) => {
+                                  d.relief.find((v) => v.playerId === p.playerId)!.conditions[key] =
+                                    e.target.value === '' ? null : Number(e.target.value);
+                                })
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+              </>
+            ) : (
+              first.has(p.playerId) && (
+                <>
+                  {slot >= 0 ? (
+                    <label>
+                      {slot + 1}番の選手
+                      <select
+                        aria-label={`${slot + 1}番の選手`}
+                        disabled={!canEdit}
+                        value={p.playerId}
+                        onChange={(e) => put(e.target.value, slot)}
+                      >
+                        {own
+                          .filter(
+                            (v) => first.has(v.playerId) && !club.pitcherIds.includes(v.playerId),
+                          )
+                          .map((v) => (
+                            <option key={v.playerId} value={v.playerId}>
+                              {playerName(v)}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <label>
+                      入れる打順
+                      <select
+                        aria-label="控え選手を入れる打順"
+                        disabled={!canEdit}
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value !== '') put(p.playerId, Number(e.target.value));
+                        }}
+                      >
+                        <option value="">打順を選ぶ</option>
+                        {draft.lineup.map((_, i) => (
+                          <option key={i} value={i}>
+                            {i + 1}番
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {slot >= 0 && (
+                    <label>
+                      守備位置
+                      <select
+                        aria-label="守備位置"
+                        value={draft.lineup[slot]!.position}
+                        disabled={!canEdit}
+                        onChange={(e) =>
+                          edit((d) => {
+                            const other = d.lineup.findIndex((s) => s.position === e.target.value);
+                            [d.lineup[slot]!.position, d.lineup[other]!.position] = [
+                              d.lineup[other]!.position,
+                              d.lineup[slot]!.position,
+                            ];
+                          })
+                        }
+                      >
+                        {draft.lineup.map((s) => (
+                          <option key={s.position} value={s.position}>
+                            {positionLabels[s.position]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </>
+              )
+            )}
+          </div>
+        </section>
+      </div>
+      <label className="r-check">
+        <input
+          type="checkbox"
+          checked={draft.autoRest}
+          disabled={!canEdit}
+          onChange={(e) =>
+            edit((d) => {
+              d.autoRest = e.target.checked;
+            })
+          }
+        />
+        理想オーダーを基本に、疲労・体力・調子による休養を自動調整
+      </label>
+      {preview.selection && (
+        <section className="ru-preview" aria-label="次戦の起用見込み">
+          <h2>次戦の起用見込み</h2>
+          <p>
+            先発 {playerName(own.find((p) => p.playerId === preview.selection!.starterId)!)} ·{' '}
+            {preview.selection.starterReason}
+          </p>
+          <p>
+            ベンチ {preview.selection.benchIds.length} / {cfg.benchLimit}人
+          </p>
+          {preview.selection.changes.map((v) => (
+            <p key={v.slot}>
+              {v.slot + 1}番：{playerName(own.find((p) => p.playerId === v.idealId)!)} →{' '}
+              {playerName(own.find((p) => p.playerId === v.actualId)!)} · {v.reason}
+            </p>
+          ))}
+          {preview.selection.notices?.map((v) => (
+            <p key={v.playerId}>
+              {playerName(own.find((p) => p.playerId === v.playerId)!)}：{v.reason}
+            </p>
+          ))}
+        </section>
+      )}
+      {c.season.phase !== 'regular' && (
+        <p className="rp-model-note">
+          オフ期間は閲覧のみです。翌年度へ進めると編成を変更できます。
+        </p>
+      )}
+      <div className="rf-help">
+        <span>
+          ドラッグと選択欄で編集できます。野手同士の打順交換は守備位置ごと移動し、控えは枠の位置を引き継ぎます。
+        </span>
+        <small>
+          移動は暫定です。確定後の抹消は10日間の再登録制限。ローテーションの並びを変えると先頭から再開します。二軍の試合日程は工事中です。
+        </small>
+      </div>
+    </section>
+  );
+}
+export function conditionLabel(value: number, boundaries: number[]) {
+  return ['絶不調', '不調', '普通', '好調', '絶好調'][boundaries.filter((v) => value >= v).length]!;
+}

@@ -13,7 +13,7 @@ import type { GameResult } from '../src/game/types.ts';
 
 /** 最大1試合だけ計算。以下の5年度更新はゼロ成績fixtureであり、5年の実シミュレーションではない。 */
 const start = performance.now();
-const initial = createCareer('reboot-smoke-only', 20261223, 'club-h');
+const initial = createCareer('reboot-smoke-only', 20261223, 'club-h', 'legacy');
 assert.equal(initial.players.length, 60);
 assert.equal(initial.season.games.length, 12);
 assert.equal(initial.season.dates.length, 6);

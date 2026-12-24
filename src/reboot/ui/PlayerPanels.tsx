@@ -56,9 +56,30 @@ export function AbilityGrid({
   );
 }
 
-export function PlayerCondition({ p }: { p: CareerPlayer }) {
+export function PlayerCondition({
+  p,
+  condition,
+  boundaries = [20000, 40000, 60000, 80000],
+}: {
+  p: CareerPlayer;
+  condition?: number;
+  boundaries?: number[];
+}) {
   return (
     <div className="r-state">
+      {condition !== undefined && (
+        <span>
+          調子{' '}
+          <b>
+            {
+              ['絶不調', '不調', '普通', '好調', '絶好調'][
+                boundaries.filter((v) => condition >= v).length
+              ]
+            }
+          </b>
+          <meter min="0" max="100000" value={condition} aria-label="調子" />
+        </span>
+      )}
       <span>
         体力{' '}
         <b>

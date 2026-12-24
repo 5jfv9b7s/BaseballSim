@@ -1,3 +1,4 @@
+import { currentDate, selectTeam } from '../management.ts';
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Career, CareerClub } from '../types.ts';
@@ -59,7 +60,9 @@ export function HomeDashboard({
   const games = c.season.games.filter(
     (g) => g.homeClubId === club.clubId || g.awayClubId === club.clubId,
   );
-  const date = c.season.dates[c.season.dayIndex] ?? c.season.dates.at(-1)!;
+  const date = c.management
+    ? currentDate(c)
+    : (c.season.dates[c.season.dayIndex] ?? c.season.dates.at(-1)!);
   const today =
     c.season.phase === 'regular' ? games.find((g) => g.date === date && !g.result) : undefined;
   const teams = today
@@ -106,7 +109,7 @@ export function HomeDashboard({
     <div className="rh-home">
       <div className="rh-mode">
         <span>PENNANT RACE</span>
-        <span>REBOOT R1 / 架空4球団</span>
+        <span>REBOOT {c.management ? 'R2' : 'R1'} / 架空4球団</span>
       </div>
       <header className="rh-header">
         <div className="rh-date">
@@ -155,8 +158,11 @@ export function HomeDashboard({
             <>
               <div className="rh-versus">
                 {teams.map((team, i) => {
-                  // fixtureForと同じ日替わり順。予告先発制度や抽選は追加しない。
-                  const starterId = team.pitcherIds[c.season.dayIndex % team.pitcherIds.length];
+                  // 実際の試合と同じ選考。R1保存のみ従来の日替わり順。
+                  const starterId =
+                    c.management && c.season.phase === 'regular'
+                      ? selectTeam(c, team.clubId, date).starterId
+                      : team.pitcherIds[c.season.dayIndex % team.pitcherIds.length];
                   const starter = c.players.find((p) => p.playerId === starterId);
                   const record = rows.find((r) => r.clubId === team.clubId)!;
                   return (

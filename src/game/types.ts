@@ -37,6 +37,7 @@ export interface Team {
 }
 
 export interface GameFixture extends Omit<Fixture, 'players' | 'matchup'> {
+  pitcherUsage?: import('./usage-types.ts').PitcherUsageSnapshot;
   bullpenPolicy?: import('./bullpen-types.ts').BullpenPolicySnapshot;
   reliefPolicy?: import('./relief-types.ts').ReliefPolicySnapshot;
   players: GamePlayer[];
@@ -62,6 +63,8 @@ export interface Situation {
 }
 
 export interface GameState extends Situation {
+  /** pitcher-usage-v1のみの回頭判定。旧試合には追加しない。 */
+  usageHalf?: Record<TeamSide, string>;
   bullpen?: import('./bullpen-types.ts').BullpenState;
   /** v1保存では省略。存在する場合は対応する版を厳密に使用する。 */
   simulationVersion?: GameModelVersion;
@@ -274,6 +277,10 @@ export interface GameResult {
 }
 
 export interface GameRecord {
+  selection?: {
+    version: 'pregame-selection-v1';
+    teams: Record<TeamSide, import('./usage-types.ts').GameSelection>;
+  };
   performance?: import('./performance-types.ts').PerformanceSnapshot;
   kind:
     | 'completed-game-prototype-v1'

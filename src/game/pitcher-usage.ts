@@ -1,0 +1,44 @@
+import { ensure, integer } from '../engine/validation.ts';
+import { reliefMatches, selectReliever } from './relief.ts';
+import type { GameFixture, GameState, TeamSide } from './types.ts';
+
+/** このスナップショットを持たない既存試合は、従来の球数と交代処理のまま。 */
+export function validatePitcherUsage(fixture: GameFixture) {
+  const policy = fixture.pitcherUsage;
+  if (!policy) return;
+  ensure(
+    policy.version === 'pitcher-usage-v1' && fixture.reliefPolicy,
+    '投手運用の版・救援方針が不正です。',
+  );
+  ensure(typeof policy.roleHandover === 'boolean', '回頭継投の指定が不正です。');
+  const ids = [...fixture.teams.away.pitcherIds, ...fixture.teams.home.pitcherIds];
+  ensure(Object.keys(policy.limits).length === ids.length, '全登板候補の球数目安が必要です。');
+  for (const id of ids) integer(policy.limits[id]!, 5, 200, '球数目安');
+}
+export function usageReliefDecision(
+  state: GameState,
+  fixture: GameFixture,
+  side: TeamSide,
+  pitches: number,
+  limit: number,
+) {
+  if (!fixture.reliefPolicy || state.paPitches !== 0) return undefined;
+  if (pitches >= limit) return selectReliever(state, fixture, side);
+  if (
+    !fixture.pitcherUsage?.roleHandover ||
+    pitches === 0 ||
+    state.outs !== 0 ||
+    state.usageHalf?.[side] === `${state.inning}:${state.half}`
+  )
+    return undefined;
+  const decision = selectReliever(state, fixture, side);
+  const selected = decision.candidates.find((c) => c.playerId === decision.selectedId);
+  if (!selected || !['closer', 'setup'].includes(selected.role!)) return undefined;
+  const id = fixture.teams[side].pitcherIds[state.pitcherIndex[side]]!;
+  const current = fixture.reliefPolicy.teams[side].reliefRoles.filter(
+    (r) => r.playerId === id && reliefMatches(r.conditions, state.inning, decision.scoreDifference),
+  );
+  const rank = (role: string) => (role === 'closer' ? 0 : role === 'setup' ? 1 : 2);
+  if (current.some((r) => rank(r.role) <= rank(selected.role!))) return undefined;
+  return { ...decision, reason: '回頭で条件に合うセットアッパー・抑えへ継投' };
+}

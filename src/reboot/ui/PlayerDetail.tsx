@@ -33,7 +33,8 @@ export function PlayerDetail({
   initialTab: PlayerInfoTab;
 }) {
   const [tab, setTab] = useState<PlayerInfoTab>(initialTab);
-  const date = c.season.dates[c.season.dayIndex] ?? c.season.dates.at(-1)!;
+  const date =
+    c.season.phase === 'offseason' ? `${c.season.year}-11-30` : c.season.dates[c.season.dayIndex]!;
   const career = useMemo(
       () => (tab === 'stats' ? playerStats(c, p.playerId) : { batting: null, pitching: null }),
       [c, p.playerId, tab],
@@ -57,7 +58,11 @@ export function PlayerDetail({
             {battingHandLabel(p.battingHand)}打 · {p.profile.birthDate}生
           </p>
         </div>
-        <PlayerCondition p={p} />
+        <PlayerCondition
+          p={p}
+          condition={c.management?.players[p.playerId]?.condition.conditionMilli}
+          boundaries={c.management?.conditionConfig.stageBoundariesMilli}
+        />
       </div>
       <p className="rp-affiliation">
         {p.clubId ? c.clubs.find((v) => v.clubId === p.clubId)?.name : `${p.retiredOn} 引退`} ／
@@ -243,12 +248,17 @@ export function PlayerDetail({
             入団：
             {p.draft.year
               ? `${p.draft.year}年度・新人補充（試作）`
-              : '初期在籍（旧ドラフト情報は未記録）'}{' '}
+              : p.draft.origin === 'prototype-roster-extension'
+                ? 'R2試作ロスター追加（架空テンプレート由来）'
+                : '初期在籍（旧ドラフト情報は未記録）'}{' '}
             ／ 才能 {Math.floor(p.development.growthProfile.talentMilli / 1000)} ／ 向上心{' '}
             {Math.floor(p.development.growthProfile.ambitionMilli / 1000)}
           </p>
           <p className="rp-model-note">
-            調子・怪我のモデルは工事中です。体力・疲労と能力履歴は保存された現在値です。
+            {c.management
+              ? '調子は滑らかな波の試作モデルです。怪我は工事中です。'
+              : '調子・怪我のモデルは工事中です。'}
+            体力・疲労と能力履歴は保存された現在値です。
           </p>
         </div>
       )}

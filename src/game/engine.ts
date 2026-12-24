@@ -7,7 +7,8 @@ import {
   finishBullpenEvent,
 } from './bullpen.ts';
 import type { BullpenAction } from './bullpen-types.ts';
-import { selectReliever, validateReliefFixture } from './relief.ts';
+import { validatePitcherUsage, usageReliefDecision } from './pitcher-usage.ts';
+import { validateReliefFixture } from './relief.ts';
 import { performanceFixture } from './performance.ts';
 import { createErrorConfig, validateErrorConfig, type ErrorConfig } from './error-config.ts';
 import { createErrorFixture } from './fixture-v2.ts';
@@ -63,6 +64,7 @@ export function situation(state: GameState): Situation {
 
 export function validateGameFixture(fixture: GameFixture): void {
   validateReliefFixture(fixture);
+  validatePitcherUsage(fixture);
   validateBullpenFixture(fixture);
   ensure(
     [m.datasetVersion, 'game-fixture-v2'].includes(fixture.initialDatasetVersion),
@@ -192,6 +194,7 @@ export function createGame(
       : {}),
     ...(fixture.bullpenPolicy ? { bullpen: initialBullpen(fixture) } : {}),
     pitcherIndex: { home: 0, away: 0 },
+    ...(fixture.pitcherUsage ? { usageHalf: { home: '', away: '' } } : {}),
     pitcherPitchCounts: Object.fromEntries(
       [...fixture.teams.home.pitcherIds, ...fixture.teams.away.pitcherIds].map((id) => [id, 0]),
     ),
@@ -530,12 +533,10 @@ export function advanceGameEvent(
     const pitcherId = team.pitcherIds[state.pitcherIndex[defense]]!;
     const pitchCount = state.pitcherPitchCounts[pitcherId]!;
     const threshold =
-      state.pitcherIndex[defense] === 0 ? m.starterPitchLimit : m.relieverPitchLimit;
+      fixture.pitcherUsage?.limits[pitcherId] ??
+      (state.pitcherIndex[defense] === 0 ? m.starterPitchLimit : m.relieverPitchLimit);
     bullpenActions = prepareBullpen(state, fixture, defense, threshold);
-    const reliefDecision =
-      fixture.reliefPolicy && state.paPitches === 0 && pitchCount >= threshold
-        ? selectReliever(state, fixture, defense)
-        : undefined;
+    const reliefDecision = usageReliefDecision(state, fixture, defense, pitchCount, threshold);
     const nextIndex = fixture.reliefPolicy
       ? reliefDecision?.selectedId
         ? team.pitcherIds.indexOf(reliefDecision.selectedId)
@@ -543,7 +544,8 @@ export function advanceGameEvent(
       : state.pitcherIndex[defense] + 1;
     if (
       state.paPitches === 0 &&
-      pitchCount >= threshold &&
+      (pitchCount >= threshold ||
+        (!!fixture.pitcherUsage?.roleHandover && !!reliefDecision?.selectedId)) &&
       nextIndex >= 0 &&
       nextIndex < team.pitcherIds.length
     ) {
@@ -665,6 +667,8 @@ export function advanceGameEvent(
     if (reliefDecision) event.reliefDecision = reliefDecision;
   }
 
+  if (state.usageHalf && (event.kind === 'pitch' || event.kind === 'substitution'))
+    state.usageHalf[defense] = `${state.inning}:${state.half}`;
   finishBullpenEvent(state, fixture, event, defense, bullpenActions);
 
   if (usesFielding(state.simulationVersion) && event.pitch) recordFielding(event, fixture);

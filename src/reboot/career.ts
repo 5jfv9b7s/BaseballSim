@@ -1,3 +1,13 @@
+import {
+  initializeManagement,
+  selectTeam,
+  attachUsageFixture,
+  recordUsage,
+  advanceUsageConditions,
+  validateManagement,
+  dateAfter,
+  usagePlayer,
+} from './management.ts';
 import { createGame, stepRecord } from '../game/engine.ts';
 import { finalizeGame } from '../game/results.ts';
 import { createMatchConfig } from '../game/config.ts';
@@ -93,9 +103,14 @@ function season(c: Career, year: number): CareerSeason {
     recruits: [],
   };
 }
-export function createCareer(careerId: string, seed: number, controlledClubId: string): Career {
+export function createCareer(
+  careerId: string,
+  seed: number,
+  controlledClubId: string,
+  mode: 'managed' | 'legacy' = 'managed',
+): Career {
   integer(seed, 1, 0xffffffff, 'seed');
-  const data = initialData();
+  const data = initialData(mode === 'managed');
   ensure(
     data.clubs.some((club) => club.clubId === controlledClubId),
     '操作球団がありません。',
@@ -128,6 +143,7 @@ export function createCareer(careerId: string, seed: number, controlledClubId: s
     transactions: [],
   };
   c.season = season(c, c.rules.startYear);
+  if (mode === 'managed') initializeManagement(c);
   for (const p of c.players) history(p, c.season.year, careerDate(c), 'initial');
   for (const club of c.clubs) {
     c.transactions.push({
@@ -182,9 +198,15 @@ export function fixtureFor(c: Career, scheduled: CareerGame): GameFixture {
       const club = c.clubs.find(
         (v) => v.clubId === (side === 'home' ? scheduled.homeClubId : scheduled.awayClubId),
       )!;
-      const pitcherIds = [...club.pitcherIds];
-      // 先発を日ごとに交替。救援も同じv11の投手交代処理を使用する。
-      const n = c.season.dayIndex % pitcherIds.length;
+      const selection = c.management ? selectTeam(c, club.clubId, scheduled.date) : null;
+      const pitcherIds = selection
+        ? [
+            selection.starterId,
+            ...Object.keys(selection.pitchLimits).filter((id) => id !== selection.starterId),
+          ]
+        : [...club.pitcherIds];
+      // R1保存だけ従来の日替わり順。R2は登録・役割から選んだ名簿を渡す。
+      const n = selection ? 0 : c.season.dayIndex % pitcherIds.length;
       pitcherIds.push(...pitcherIds.splice(0, n));
       return [
         side,
@@ -192,7 +214,7 @@ export function fixtureFor(c: Career, scheduled: CareerGame): GameFixture {
           side,
           clubId: club.clubId,
           name: club.name,
-          lineup: structuredClone(club.lineup),
+          lineup: structuredClone(selection?.lineup ?? club.lineup),
           pitcherIds,
         },
       ];
@@ -207,7 +229,7 @@ export function fixtureFor(c: Career, scheduled: CareerGame): GameFixture {
     ensure(p && !p.retiredOn, '出場選手が不在です。');
     return p;
   });
-  return {
+  const fixture: GameFixture = {
     initialDatasetVersion: 'game-fixture-v2',
     teams,
     players: players.map(asGamePlayer),
@@ -219,6 +241,12 @@ export function fixtureFor(c: Career, scheduled: CareerGame): GameFixture {
       playerIds: [...t.lineup.map((v) => v.playerId), ...t.pitcherIds],
     })),
   };
+  if (c.management)
+    attachUsageFixture(c, fixture, {
+      away: selectTeam(c, scheduled.awayClubId, scheduled.date),
+      home: selectTeam(c, scheduled.homeClubId, scheduled.date),
+    });
+  return fixture;
 }
 export async function playGame(
   c: Career,
@@ -233,6 +261,14 @@ export async function playGame(
     c.matchConfig,
     c.errorConfig,
   );
+  if (c.management)
+    record.selection = {
+      version: 'pregame-selection-v1',
+      teams: {
+        away: selectTeam(c, scheduled.awayClubId, scheduled.date),
+        home: selectTeam(c, scheduled.homeClubId, scheduled.date),
+      },
+    };
   record.state.gameId = scheduled.gameId;
   record.state.rng.streamId = `${scheduled.gameId}:attempt:1`;
   record.performance = {
@@ -246,7 +282,7 @@ export async function playGame(
         return [
           p.playerId,
           {
-            conditionMilli: 50000,
+            conditionMilli: c.management?.players[p.playerId]?.condition.conditionMilli ?? 50000,
             energyMilli: current.energyMilli,
             fatigueMilli: current.fatigueMilli,
           },
@@ -270,7 +306,18 @@ export async function playGame(
   return { gameId: scheduled.gameId, record };
 }
 function growDaily(c: Career, date: string, blocks: GameBlock[]) {
-  const appeared = new Set(blocks.flatMap((b) => b.record.fixture.players.map((p) => p.playerId)));
+  const appeared = new Set(
+    blocks.flatMap((b) =>
+      c.management
+        ? [
+            ...Object.values(b.record.fixture.teams).flatMap((t) =>
+              t.lineup.map((p) => p.playerId),
+            ),
+            ...Object.values(b.record.state.usedPitcherIds ?? {}).flat(),
+          ]
+        : b.record.fixture.players.map((p) => p.playerId),
+    ),
+  );
   const pitches = new Map(
     blocks.flatMap((b) => b.record.result!.pitching.map((p) => [p.playerId, p.pitches] as const)),
   );
@@ -412,7 +459,9 @@ export async function playDay(
     game.result = structuredClone(block.record.result!);
     blocks.push(block);
   }
+  if (c.management) for (const b of blocks) recordUsage(c, b.record);
   growDaily(c, date, blocks);
+  if (c.management) advanceUsageConditions(c, dateAfter(date, 1));
   c.season.dayIndex++;
   if (c.season.dayIndex === c.season.dates.length) closeSeason(c);
   validateCareer(c);
@@ -428,6 +477,8 @@ export function closeSeason(c: Career): void {
   );
   const date = c.season.dates.at(-1)!;
   c.season.phase = 'offseason';
+  // 明示的なオフ移行日（11/30）まで、個人の調子だけ暦日で進める。
+  if (c.management) advanceUsageConditions(c, careerDate(c));
   for (const p of c.players.filter((p) => !p.retiredOn && p.clubId))
     history(p, c.season.year, date, 'seasonEnd');
   c.season.retiringIds = c.players
@@ -494,6 +545,23 @@ export function rollover(current: Career, year: number, salaries: Record<string,
     );
     club.pitcherIds = club.pitcherIds.map((v) => (v === id ? next.playerId : v));
     c.players.push(structuredClone(next));
+    if (c.management) {
+      const m = c.management,
+        u = m.players[id]!,
+        plan = m.clubs[club.clubId]!;
+      m.players[next.playerId] = usagePlayer(
+        c,
+        next,
+        `${year + 1}-${c.rules.startMonthDay}`,
+        u.level === 'first',
+      );
+      m.players[next.playerId]!.pin = u.pin;
+      u.level = 'farm';
+      plan.rotation = plan.rotation.map((v) => (v === id ? next.playerId : v));
+      plan.relief = plan.relief.map((v) =>
+        v.playerId === id ? { ...v, playerId: next.playerId } : v,
+      );
+    }
   }
   for (const p of c.players.filter((p) => p.clubId && !p.retiredOn)) {
     if (!p.contracts.some((v) => v.year === year + 1))
@@ -525,6 +593,7 @@ export function rollover(current: Career, year: number, salaries: Record<string,
     history(p, year + 1, `${year + 1}-${c.rules.startMonthDay}`, 'aging');
   }
   c.season = season(c, year + 1);
+  if (c.management) advanceUsageConditions(c, c.season.dates[0]!);
   for (const club of c.clubs) paySalaries(c, club.clubId);
   validateCareer(c);
   return c;
@@ -595,4 +664,5 @@ export function validateCareer(c: Career): void {
       [...c.archives, c.season].reduce((n, s) => n + s.games.length, 0),
     '試合IDが重複しています。',
   );
+  validateManagement(c);
 }

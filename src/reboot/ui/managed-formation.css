@@ -1,0 +1,132 @@
+.ru-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0 16px;
+}
+.ru-edit-bar > span {
+  margin-right: auto;
+  font-size: 14px;
+  color: var(--r-accent);
+}
+.ru-validation {
+  padding: 12px;
+  border-left: 3px solid #e9bf79;
+  background: #5c482a;
+}
+.ru-screen .rf-column {
+  min-height: 0;
+  max-height: 75vh;
+  overflow: auto;
+}
+.ru-player {
+  min-width: 0;
+  padding-bottom: 5px;
+}
+.ru-player > small {
+  display: block;
+  padding: 4px 2px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.ru-rotation {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px;
+}
+.ru-order-buttons {
+  display: flex;
+  gap: 4px;
+  grid-column: 2;
+  padding-bottom: 8px;
+}
+.ru-order-buttons button {
+  min-width: 44px;
+  padding: 4px 12px;
+}
+.ru-role h3 {
+  margin: 6px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--r-border);
+  font-size: 14px;
+}
+.ru-role > div > small {
+  font-size: 12px;
+}
+.ru-controls {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.ru-controls p {
+  margin: 0;
+  font-size: 13px;
+}
+.ru-two-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.ru-relief-conditions {
+  display: grid;
+  gap: 10px;
+}
+.ru-score-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ru-score-states .r-check {
+  margin: 0;
+  font-size: 12px;
+  gap: 5px;
+}
+.ru-fit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  font-size: 13px;
+  color: var(--r-muted);
+}
+.ru-preview {
+  border: 1px solid var(--r-border);
+  padding: 16px;
+  background: var(--r-panel);
+}
+.ru-preview h2 {
+  font-size: 16px;
+}
+.ru-preview p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.ru-screen .rf-selected h2 {
+  font-size: 21px;
+}
+.ru-screen .rf-selected > .r-state {
+  flex-wrap: wrap;
+}
+.ru-screen .rf-selected > .r-state span {
+  min-width: 95px;
+}
+@media (max-width: 1000px) {
+  .ru-screen .rf-column {
+    max-height: none;
+  }
+}
+
+.r-state {
+  flex-wrap: wrap;
+}
+.r-state span {
+  min-width: 95px;
+}
+
+.ru-screen .rf-column > h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

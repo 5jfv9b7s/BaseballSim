@@ -38,7 +38,9 @@
     "build:reboot": "vite build --config vite.reboot.config.ts",
     "typecheck:reboot": "tsc --noEmit -p tsconfig.reboot.json",
     "smoke:reboot": "node scripts/reboot-smoke.ts",
-    "smoke:reboot:ui": "node scripts/reboot-ui-smoke.mjs"
+    "smoke:reboot:ui": "node scripts/reboot-ui-smoke.mjs",
+    "test:reboot:usage": "node --test tests/reboot-usage.test.ts",
+    "test:reboot:season": "node scripts/reboot-season-ui.mjs"
   },
   "dependencies": {
     "dexie": "4.4.6",

@@ -1,3 +1,4 @@
+import { commitFormation } from './management.ts';
 import { createCareer, playDay, rollover, changeLineup } from './career.ts';
 import { listSaved, saveCareer, loadCareer, readGame } from './storage.ts';
 import { ensure, integer } from '../engine/validation.ts';
@@ -126,6 +127,9 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
           }
         } else if (request.kind === 'rollover') {
           career = rollover(career, request.year, request.salaries);
+          unsaved = true;
+        } else if (request.kind === 'formation') {
+          career = commitFormation(career, request.draft);
           unsaved = true;
         } else if (request.kind === 'lineup') {
           career = changeLineup(career, request.slot, request.playerId);

@@ -43,7 +43,7 @@ try {
                 revision: 1,
                 ok: true,
                 view: {
-                  version: 'reboot-prototype-0.3.1',
+                  version: 'reboot-prototype-0.3.2',
                   career: this.career,
                   unsaved: false,
                   storageRevision: 20,

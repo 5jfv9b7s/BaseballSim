@@ -80,6 +80,56 @@ try {
   assert.equal(c.players.length, 840);
   assert.equal(c.season.games.length, 858);
   console.log('normal play created');
+  assert.equal(c.pennant.config.version, 'reboot-pennant-v4');
+  await nav().getByRole('button', { name: '編成', exact: true }).click();
+  const panel = page.getByRole('region', { name: '選択選手情報' });
+  const field = panel.getByRole('region', { name: '野手の守備情報' });
+  await field.waitFor();
+  const firstBatter = c.clubs.find((t) => t.clubId === c.controlledClubId).lineup[0].playerId;
+  const skills = c.players.find((p) => p.playerId === firstBatter).development.positionSkills;
+  assert.equal(await field.locator('[data-position]').count(), 9);
+  for (const [position, skill] of Object.entries(skills)) {
+    const row = field.locator(`[data-position="${position}"]`);
+    assert.equal(
+      Number(await row.locator('meter').getAttribute('value')),
+      skill.familiarity.valueMilli,
+    );
+    assert.equal(
+      await row.locator('td').first().innerText(),
+      String(Math.floor(skill.aptitudeMilli / 1000)),
+    );
+  }
+  await field.screenshot({ path: resolve(dir, 'formation-field.png') });
+  await page.getByRole('button', { name: '投手オーダー', exact: true }).click();
+  const repertoire = panel.getByRole('region', { name: '投手の持ち球' });
+  const pitcherId = c.management.clubs[c.controlledClubId].rotation[0];
+  const pitches = c.players.find((p) => p.playerId === pitcherId).pitches;
+  assert.equal(await repertoire.locator('[data-pitch]').count(), pitches.length);
+  for (const pitch of pitches) {
+    const row = repertoire.locator(`[data-pitch="${pitch.pitchId}"]`);
+    assert.ok((await row.innerText()).includes((pitch.velocity.typicalCentiKph / 100).toFixed(1)));
+    assert.equal(
+      Number(await row.locator('b').first().innerText()),
+      Math.floor(pitch.control.valueMilli / 1000),
+    );
+  }
+  await repertoire.screenshot({ path: resolve(dir, 'formation-pitches.png') });
+  for (const width of [1280, 900, 390, 320]) {
+    await page.setViewportSize({ width, height: 840 });
+    for (const name of ['野手オーダー', '投手オーダー']) {
+      await page.getByRole('button', { name, exact: true }).click();
+      const fits = await panel
+        .locator('.rf-skills')
+        .evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth + 1 &&
+            document.documentElement.scrollWidth <= innerWidth + 1,
+        );
+      assert.ok(fits, `${name} ${width}px`);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await nav().getByRole('button', { name: 'ホーム', exact: true }).click();
   const cards = page.getByRole('region', { name: '球団情報カード', exact: true });
   for (const [width, height] of [
     [1440, 900],
@@ -145,13 +195,20 @@ try {
   console.log('normal day completed');
   const final = await page.evaluate(() => window.__qa.replies.at(-1));
   assert.equal(final.view.storageRevision, before + 1);
+  await nav().getByRole('button', { name: '編成', exact: true }).click();
+  await page.locator('.rf-logs summary').click();
+  const firstLog = final.view.career.management.registrationLog[0];
+  assert.ok(firstLog.reason);
+  await page.getByLabel('履歴の球団').selectOption(firstLog.clubId);
+  await page.locator('.rf-logs li').first().waitFor();
+  assert.ok(!(await page.locator('.rf-logs').innerText()).includes('未記録'));
   assert.equal(final.view.career.season.games.filter((g) => g.result).length, 6);
   assert.ok(
     (await page.evaluate(() => window.__qa.progress)).some(
       (p) => p.progress.board.completedGames === 6,
     ),
   );
-  await nav().getByRole('button', { name: '成績', exact: true }).click();
+  await nav().getByRole('button', { name: '年度記録', exact: true }).click();
   await page.getByRole('button', { name: '順位', exact: true }).click();
   assert.equal(
     await page

@@ -1,3 +1,5 @@
+import { assignRoles, fielderValue, pitcherValue, dailyAdjustment } from './selection.ts';
+import type { RegistrationReason } from './types.ts';
 import { ensure, integer } from '../engine/validation.ts';
 import { fnv1a32 } from '../world/identity.ts';
 import { advanceConditionState } from '../world/condition.ts';
@@ -216,7 +218,12 @@ export function commitFormation(career: Career, draft: FormationDraft) {
   return c;
 }
 /** 所有者が管理する日次候補だけを変更。人間とCPUで同じ登録検査・履歴を使う。 */
-export function applyFormation(c: Career, clubId: string, draft: FormationDraft) {
+export function applyFormation(
+  c: Career,
+  clubId: string,
+  draft: FormationDraft,
+  reasons?: ReadonlyMap<string, RegistrationReason>,
+) {
   validateFormation(c, clubId, draft);
   const m = c.management!,
     date = currentDate(c);
@@ -229,7 +236,15 @@ export function applyFormation(c: Career, clubId: string, draft: FormationDraft)
     if (u.level !== level) {
       u.level = level;
       u.eligibleOn = level === 'farm' ? dateAfter(date, m.config.reentryDays) : null;
-      m.registrationLog.push({ playerId: p.playerId, date, level, eligibleOn: u.eligibleOn });
+      m.registrationLog.push({
+        playerId: p.playerId,
+        date,
+        level,
+        eligibleOn: u.eligibleOn,
+        ...(c.pennant?.config.version === 'reboot-pennant-v4'
+          ? { clubId, reason: reasons?.get(p.playerId) ?? ('manual' as const) }
+          : {}),
+      });
     }
     u.pin = draft.pins[p.playerId]!;
   }
@@ -248,6 +263,7 @@ export function fieldingFit(
   position: CareerClub['lineup'][number]['position'],
   c: Career,
 ) {
+  if (c.pennant?.config.version === 'reboot-pennant-v4') return fielderValue(p, position, null);
   const cfg = c.management!.config;
   const skill = position === 'DH' ? null : p.development.positionSkills[position];
   const batting =
@@ -276,7 +292,8 @@ function needsRest(c: Career, p: CareerPlayer) {
     reasons.push('調子低下');
   return reasons.join('・');
 }
-export function selectTeam(c: Career, clubId: string, date: string): GameSelection {
+function starterPlan(c: Career, clubId: string, date: string) {
+  const policy = c.pennant?.config;
   const club = c.clubs.find((v) => v.clubId === clubId)!,
     m = c.management!,
     cfg = m.config,
@@ -303,8 +320,10 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
     .filter((p) => club.pitcherIds.includes(p.playerId) && !injured(c, p.playerId, date))
     .sort(
       (a, b) =>
-        b.development.pitchingAptitudes.starterMilli -
-          a.development.pitchingAptitudes.starterMilli || a.playerId.localeCompare(b.playerId),
+        (policy?.version === 'reboot-pennant-v4'
+          ? pitcherValue(b, true, policy) - pitcherValue(a, true, policy)
+          : b.development.pitchingAptitudes.starterMilli -
+            a.development.pitchingAptitudes.starterMilli) || a.playerId.localeCompare(b.playerId),
     )[0]?.playerId;
   const starterId = order.find(rested) ?? order[0] ?? emergency;
   ensure(starterId, '一軍に先発候補がいません。');
@@ -315,49 +334,92 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
         ? 'ローテーション順'
         : '先発候補全員が休養基準未達のため、登録内の予定先発を起用'
       : '予定先発を登板間隔・体力・疲労・調子で休養し、次の候補を起用';
+  return { starterId, starterReason, club, m, cfg, plan, roster, first, firstIds, get };
+}
+export function selectTeam(c: Career, clubId: string, date: string): GameSelection {
+  const { starterId, starterReason, club, m, cfg, plan, roster, first, firstIds, get } =
+    starterPlan(c, clubId, date);
+  const policy = c.pennant?.config;
+  const current = policy?.version === 'reboot-pennant-v4' ? policy : null;
+  const game = current
+    ? c.season.games.find(
+        (g) => g.date === date && (g.awayClubId === clubId || g.homeClubId === clubId),
+      )
+    : undefined;
+  const opponent = game ? (game.homeClubId === clubId ? game.awayClubId : game.homeClubId) : null;
+  const other = opponent ? starterPlan(c, opponent, date) : null;
+  const hand = other ? other.get(other.starterId).throwingHand : null;
+  const score = (p: CareerPlayer, pos: CareerClub['lineup'][number]['position']) =>
+    current
+      ? fielderValue(p, pos, hand) + dailyAdjustment(p, m.players[p.playerId]!, current)
+      : fieldingFit(p, pos, c);
   const changes: GameSelection['changes'] = [];
   const notices: NonNullable<GameSelection['notices']> = [];
   const lineup = structuredClone(club.lineup);
-  const used = new Set(lineup.map((s) => s.playerId));
-  for (const [index, slot] of lineup.entries()) {
-    const ideal = get(slot.playerId);
-    const reason = injured(c, slot.playerId, date)
-      ? '怪我'
-      : !firstIds.has(slot.playerId)
-        ? '一軍登録外'
-        : plan.autoRest
-          ? needsRest(c, ideal)
-          : '';
-    if (!reason) continue;
-    const candidates = first.filter(
-      (p) =>
-        !club.pitcherIds.includes(p.playerId) &&
-        !used.has(p.playerId) &&
-        !injured(c, p.playerId, date),
+  if (current && clubId !== c.controlledClubId) {
+    const pool = first.filter((p) => !p.pitches.length && !injured(c, p.playerId, date));
+    ensure(pool.length >= 9, '健康な一軍野手が不足しています。編成で登録を変更してください。');
+    const daily = assignRoles(
+      lineup,
+      pool,
+      (p, slot) => score(p, slot.position) - (plan.autoRest && needsRest(c, p) ? 1_000_000 : 0),
     );
-    candidates.sort(
-      (a, b) =>
-        Number(!!needsRest(c, a)) - Number(!!needsRest(c, b)) ||
-        fieldingFit(b, slot.position, c) - fieldingFit(a, slot.position, c) ||
-        a.playerId.localeCompare(b.playerId),
-    );
-    const next =
-      candidates.find((p) => !needsRest(c, p)) ??
-      (injured(c, ideal.playerId, date) ? candidates[0] : undefined);
-    if (next) {
-      used.delete(slot.playerId);
-      used.add(next.playerId);
-      changes.push({ slot: index, idealId: slot.playerId, actualId: next.playerId, reason });
-      slot.playerId = next.playerId;
-    } else {
-      ensure(
-        firstIds.has(slot.playerId) && !injured(c, slot.playerId, date),
-        '健康な一軍野手が不足しています。編成で登録を変更してください。',
-      );
-      notices.push({
-        playerId: slot.playerId,
-        reason: `${reason}ですが、休養可能な控えがいないため理想オーダーを維持`,
+    lineup.forEach((slot, i) => {
+      const ideal = get(slot.playerId),
+        next = daily[i]!;
+      if (ideal === next) return;
+      changes.push({
+        slot: i,
+        idealId: ideal.playerId,
+        actualId: next.playerId,
+        reason:
+          needsRest(c, ideal) ||
+          `${hand === 'L' ? '対左' : hand === 'R' ? '対右' : '両打席'}・守備配置・状態を考慮`,
       });
+      slot.playerId = next.playerId;
+    });
+  } else {
+    const used = new Set(lineup.map((s) => s.playerId));
+    for (const [index, slot] of lineup.entries()) {
+      const ideal = get(slot.playerId);
+      const reason = injured(c, slot.playerId, date)
+        ? '怪我'
+        : !firstIds.has(slot.playerId)
+          ? '一軍登録外'
+          : plan.autoRest
+            ? needsRest(c, ideal)
+            : '';
+      if (!reason) continue;
+      const candidates = first.filter(
+        (p) =>
+          !club.pitcherIds.includes(p.playerId) &&
+          !used.has(p.playerId) &&
+          !injured(c, p.playerId, date),
+      );
+      candidates.sort(
+        (a, b) =>
+          Number(!!needsRest(c, a)) - Number(!!needsRest(c, b)) ||
+          score(b, slot.position) - score(a, slot.position) ||
+          a.playerId.localeCompare(b.playerId),
+      );
+      const next =
+        candidates.find((p) => !needsRest(c, p)) ??
+        (injured(c, ideal.playerId, date) ? candidates[0] : undefined);
+      if (next) {
+        used.delete(slot.playerId);
+        used.add(next.playerId);
+        changes.push({ slot: index, idealId: slot.playerId, actualId: next.playerId, reason });
+        slot.playerId = next.playerId;
+      } else {
+        ensure(
+          firstIds.has(slot.playerId) && !injured(c, slot.playerId, date),
+          '健康な一軍野手が不足しています。編成で登録を変更してください。',
+        );
+        notices.push({
+          playerId: slot.playerId,
+          reason: `${reason}ですが、休養可能な控えがいないため理想オーダーを維持`,
+        });
+      }
     }
   }
   const excluded: GameSelection['excluded'] = [];
@@ -579,6 +641,15 @@ export function validateManagement(c: Career) {
     ensure(u, '選手の登録・状態がありません。');
     ensure(['first', 'farm'].includes(u.level), '登録が不正です。');
     integer(u.condition.conditionMilli, 0, 100000, '調子');
+    if (u.formWindow !== undefined) {
+      ensure(
+        c.pennant?.config.version === 'reboot-pennant-v4' &&
+          Array.isArray(u.formWindow) &&
+          u.formWindow.length <= c.pennant.config.slumpWindowDays,
+        '調子の履歴が不正です。',
+      );
+      for (const value of u.formWindow) integer(value, 0, 100000, '調子の履歴');
+    }
     ensure(['auto', 'first', 'farm'].includes(u.pin), '登録固定が不正です。');
     ensure(
       u.eligibleOn === null || /^\d{4}-\d{2}-\d{2}$/.test(u.eligibleOn),

@@ -1,3 +1,4 @@
+import { chartLabels } from './chart-labels.ts';
 import { useEffect, useRef, useState } from 'react';
 export interface ChartPoint {
   key: string;
@@ -55,12 +56,7 @@ export function StatsChart({
       return point;
     })
     .join(' ');
-  // 始点と終点を含めて等間隔に間引く。最終年だけ追加すると、直前の年と重なる。
-  const last = points.length - 1;
-  const intervals = Math.max(1, Math.min(last, Math.floor((width - left - right) / 105)));
-  const labels = new Set(
-    Array.from({ length: intervals + 1 }, (_, i) => Math.round((last * i) / intervals)),
-  );
+  const labels = chartLabels(points.length, width - left - right);
   const ticks = unit === '%' ? 4 : 3;
   return (
     <figure className="ra-chart">

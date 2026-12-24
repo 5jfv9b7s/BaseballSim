@@ -76,11 +76,12 @@ test('怪我は自動休養OFFでも除外。CPUは登録待ち・二軍固定�
   assert.equal(c.management!.players[farm[1]!.playerId]!.level, 'farm');
 });
 test('習熟は実効守備へ、適性は習熟速度へ分離。習熟0でも基礎守備70%を残す', () => {
-  const c = create(),
-    g = c.season.games[0]!,
-    id = c.clubs.find((v) => v.clubId === g.homeClubId)!.lineup[0]!.playerId;
-  const p = c.players.find((v) => v.playerId === id)!,
-    pos = c.clubs.find((v) => v.clubId === g.homeClubId)!.lineup[0]!.position;
+  // CPUは習熟0の選手を外せる。手動の理想オーダーを使って同じ守備位置の補正を比較する。
+  const c = create();
+  const own = c.clubs.find((v) => v.clubId === c.controlledClubId)!;
+  const g = c.season.games.find((v) => [v.awayClubId, v.homeClubId].includes(own.clubId))!;
+  const { playerId: id, position: pos } = own.lineup[0]!;
+  const p = c.players.find((v) => v.playerId === id)!;
   assert.notEqual(pos, 'DH');
   if (pos === 'DH') return;
   p.development.positionSkills[pos].familiarity.valueMilli = 0;

@@ -1,3 +1,4 @@
+import { previewRegistration } from '../registration.ts';
 import { currentDate, selectTeam } from '../management.ts';
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -68,6 +69,7 @@ export function HomeDashboard({
     : (c.season.dates[c.season.dayIndex] ?? c.season.dates.at(-1)!);
   const today =
     c.season.phase === 'regular' ? games.find((g) => g.date === date && !g.result) : undefined;
+  const projected = useMemo(() => previewRegistration(c), [c]);
   const teams = today
     ? (['away', 'home'] as const).map((side) =>
         c.clubs.find((v) => v.clubId === (side === 'home' ? today.homeClubId : today.awayClubId))!,
@@ -170,7 +172,7 @@ export function HomeDashboard({
                   // 実際の試合と同じ選考。R1保存のみ従来の日替わり順。
                   const starterId =
                     c.management && c.season.phase === 'regular'
-                      ? selectTeam(c, team.clubId, date).starterId
+                      ? selectTeam(projected, team.clubId, date).starterId
                       : team.pitcherIds[c.season.dayIndex % team.pitcherIds.length];
                   const starter = c.players.find((p) => p.playerId === starterId);
                   const record = rows.find((r) => r.clubId === team.clubId)!;

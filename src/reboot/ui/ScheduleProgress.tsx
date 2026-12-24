@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import type { Career } from '../types.ts';
 import type { AdvanceProgress, ScheduleBoard } from '../schedule.ts';
 import { leagueLabels } from '../../data/reboot/clubs.ts';
+import { chartLabels } from './chart-labels.ts';
 import { TeamMark } from './Standings.tsx';
 import './schedule-progress.css';
 
@@ -54,7 +55,7 @@ export function RankBoard({
       : left + (index * (width - left - right)) / (history.length - 1);
   const y = (rank: number) =>
     top + ((rank - 1) * (height - top - bottom)) / Math.max(1, rows.length - 1);
-  const labelEvery = Math.max(1, Math.ceil(history.length / Math.max(2, Math.floor(width / 100))));
+  const labels = chartLabels(history.length, width - left - right);
   return (
     <section className="rs-board" aria-label="順位推移と現在順位">
       <div className="rs-board-heading">
@@ -98,7 +99,7 @@ export function RankBoard({
               </g>
             ))}
             {history.map((point, index) =>
-              index % labelEvery === 0 || index === history.length - 1 ? (
+              labels.has(index) ? (
                 <text
                   key={point.date}
                   className="rs-date-label"

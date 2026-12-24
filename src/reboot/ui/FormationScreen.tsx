@@ -1,3 +1,4 @@
+import { FormationSkills } from './FormationSkills.tsx';
 import { useMemo, useState } from 'react';
 import type { CommonAbilityCode } from '../../players/abilities.ts';
 import type { Career, CareerClub, RebootCommand } from '../types.ts';
@@ -246,6 +247,7 @@ export function FormationScreen({
           <div className="rf-selected-content">
             {tab === 'abilities' && (
               <>
+                <FormationSkills p={p} position={club.lineup[slot]?.position} />
                 <AbilityGrid p={p} codes={isPitcher ? pitchingCodes : battingCodes} />
                 <button className="rp-text-button" onClick={() => onOpenPlayer(p.playerId)}>
                   全22能力・適性・持ち球を見る →

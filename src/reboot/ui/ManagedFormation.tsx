@@ -1,3 +1,6 @@
+import { FormationSkills } from './FormationSkills.tsx';
+import { RegistrationHistory } from './RegistrationHistory.tsx';
+import { previewRegistration } from '../registration.ts';
 import { useMemo, useState } from 'react';
 import type { Career, CareerClub, FormationDraft } from '../types.ts';
 import type { ReliefRole } from '../../game/relief-types.ts';
@@ -71,7 +74,7 @@ export function ManagedFormation({
   const preview = useMemo(() => {
     if (c.season.phase !== 'regular') return { selection: null, error: '' };
     try {
-      const projected = commitFormation(c, draft);
+      const projected = previewRegistration(commitFormation(c, draft));
       return { selection: selectTeam(projected, club.clubId, currentDate(c)), error: '' };
     } catch (e) {
       return {
@@ -371,6 +374,7 @@ export function ManagedFormation({
                   )
                 )}
               </div>
+              <FormationSkills p={p} position={draft.lineup[slot]?.position} />
               <AbilityGrid
                 p={p}
                 codes={
@@ -707,6 +711,7 @@ export function ManagedFormation({
           ))}
         </section>
       )}
+      {c.pennant?.config.version === 'reboot-pennant-v4' && <RegistrationHistory c={c} />}
       {c.season.phase !== 'regular' && (
         <p className="rp-model-note">
           オフ期間は閲覧のみです。翌年度へ進めると編成を変更できます。

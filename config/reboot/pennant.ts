@@ -35,7 +35,7 @@ export const pennantV2Config = {
   positionExperienceFloorPermille: 700,
 };
 /** v3の試作。旧保存は旧式・旧設定のまま使う。 */
-export const pennantConfig = {
+export const pennantV3Config = {
   ...pennantV2Config,
   version: 'reboot-pennant-v3' as const,
   // 野手は1試合で疲労+4500、日次回復-3000。投手は従来の出場＋球数負荷。
@@ -46,14 +46,42 @@ export const pennantConfig = {
   reservePracticeMilli: 50,
 };
 
+/** 通常v4。登録は中期の戦力比較、当日選考は相手と健康状態を含めた比較。 */
+export const pennantConfig = {
+  ...pennantV3Config,
+  version: 'reboot-pennant-v4' as const,
+  reviewDays: 14,
+  registrationMarginMilli: 4_000,
+  slumpThresholdMilli: 30_000,
+  slumpWindowDays: 28,
+  slumpDays: 21,
+  slumpPenaltyMilli: 9_000,
+  // 一軍内の日替わり選考だけに使う。満点差をRatingMilliに換算。
+  dailyEnergyMilli: 12_000,
+  dailyFatigueMilli: 15_000,
+  dailyConditionMilli: 16_000,
+  // 二番手以下の守備枠も評価する。重みは選考用で試合能力値には足さない。
+  minimumPositionMilli: 50_000,
+  pitchQualityWeight: 5,
+  pitchDepthWeight: 2,
+};
+
+export type SelectionConfig = typeof pennantConfig;
+export function usesFielderWorkload(
+  config?: PennantConfig,
+): config is typeof pennantV3Config | SelectionConfig {
+  return config?.version === 'reboot-pennant-v3' || config?.version === 'reboot-pennant-v4';
+}
+
 export type PennantConfig =
   | (Omit<typeof pennantV2Config, 'version'> & {
       version: 'reboot-pennant-v1' | 'reboot-pennant-v2';
     })
+  | typeof pennantV3Config
   | typeof pennantConfig;
 
 export function usesAnnualGrowth(config?: PennantConfig) {
-  return config?.version === 'reboot-pennant-v2' || config?.version === 'reboot-pennant-v3';
+  return config?.version === 'reboot-pennant-v2' || usesFielderWorkload(config);
 }
 
 export const pennantRules = {

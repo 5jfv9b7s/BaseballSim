@@ -1,7 +1,12 @@
 import { ageOn } from './age.ts';
 import { preparePennantDay, finishPennantDay } from './pennant-management.ts';
 import { initialPennantData } from '../data/reboot/roster.ts';
-import { pennantConfig, pennantRules, usesAnnualGrowth } from '../../config/reboot/pennant.ts';
+import {
+  pennantConfig,
+  pennantRules,
+  usesAnnualGrowth,
+  usesFielderWorkload,
+} from '../../config/reboot/pennant.ts';
 import { pennantSchedule } from './pennant-schedule.ts';
 import {
   initializeManagement,
@@ -207,13 +212,24 @@ export function asGamePlayer(p: CareerPlayer): GamePlayer {
     fielding: { catching: a['fielding.catching'] },
   };
 }
-export function fixtureFor(c: Career, scheduled: CareerGame): GameFixture {
+function matchSelection(c: Career, scheduled: CareerGame) {
+  if (!c.management) return undefined;
+  return {
+    away: selectTeam(c, scheduled.awayClubId, scheduled.date),
+    home: selectTeam(c, scheduled.homeClubId, scheduled.date),
+  };
+}
+export function fixtureFor(
+  c: Career,
+  scheduled: CareerGame,
+  selections = matchSelection(c, scheduled),
+): GameFixture {
   const teams = Object.fromEntries(
     (['home', 'away'] as const).map((side) => {
       const club = c.clubs.find(
         (v) => v.clubId === (side === 'home' ? scheduled.homeClubId : scheduled.awayClubId),
       )!;
-      const selection = c.management ? selectTeam(c, club.clubId, scheduled.date) : null;
+      const selection = selections?.[side];
       const pitcherIds = selection
         ? [
             selection.starterId,
@@ -285,11 +301,7 @@ export function fixtureFor(c: Career, scheduled: CareerGame): GameFixture {
       );
     }
   }
-  if (c.management)
-    attachUsageFixture(c, fixture, {
-      away: selectTeam(c, scheduled.awayClubId, scheduled.date),
-      home: selectTeam(c, scheduled.homeClubId, scheduled.date),
-    });
+  if (selections) attachUsageFixture(c, fixture, selections);
   return fixture;
 }
 export async function playGame(
@@ -298,21 +310,15 @@ export async function playGame(
   yieldNow = async () => {},
 ): Promise<GameBlock> {
   ensure(!scheduled.result, '終了した試合を再実行できません。');
+  const selections = matchSelection(c, scheduled);
   const record = createGame(
     scheduledSeed(c.seed, scheduled.gameId),
-    fixtureFor(c, scheduled),
+    fixtureFor(c, scheduled, selections),
     'game-prototype-v11',
     c.matchConfig,
     c.errorConfig,
   );
-  if (c.management)
-    record.selection = {
-      version: 'pregame-selection-v1',
-      teams: {
-        away: selectTeam(c, scheduled.awayClubId, scheduled.date),
-        home: selectTeam(c, scheduled.homeClubId, scheduled.date),
-      },
-    };
+  if (selections) record.selection = { version: 'pregame-selection-v1', teams: selections };
   record.state.gameId = scheduled.gameId;
   record.state.rng.streamId = `${scheduled.gameId}:attempt:1`;
   record.performance = {
@@ -371,7 +377,7 @@ function growDaily(c: Career, date: string, blocks: GameBlock[]) {
   );
   for (const p of c.players.filter((p) => !p.retiredOn && p.clubId)) {
     const baseUse =
-      c.pennant?.config.version === 'reboot-pennant-v3' && !p.pitches.length
+      usesFielderWorkload(c.pennant?.config) && !p.pitches.length
         ? c.pennant.config.batterEnergyUseMilli
         : c.rules.energyUseMilli;
     const used = appeared.has(p.playerId)
@@ -465,7 +471,7 @@ function replacement(c: Career, old: CareerPlayer, serial: number): CareerPlayer
   };
   const cfg = c.pennant?.config;
   const batter =
-    cfg?.version === 'reboot-pennant-v3' && !p.pitches.length
+    usesFielderWorkload(cfg) && !p.pitches.length
       ? { initial: initialBatterAbilities(c, old), gap: cfg.rookieBatterGapMilli }
       : null;
   // 旧保存・投手と同じ順序と回数で生成用乱数だけを消費する。
@@ -714,6 +720,8 @@ export function rollover(current: Career, year: number, salaries: Record<string,
     history(p, year + 1, `${year + 1}-${c.rules.startMonthDay}`, 'aging');
   }
   c.season = season(c, year + 1);
+  if (c.management && c.pennant?.config.version === 'reboot-pennant-v4')
+    for (const u of Object.values(c.management.players)) delete u.formWindow;
   if (c.management) advanceUsageConditions(c, c.season.dates[0]!);
   for (const club of c.clubs) paySalaries(c, club.clubId);
   validateCareer(c);
@@ -751,9 +759,12 @@ export function validateCareer(c: Career): void {
   if (c.pennant) {
     ensure(
       c.rules.version === 'reboot-rules-v2' &&
-        ['reboot-pennant-v1', 'reboot-pennant-v2', 'reboot-pennant-v3'].includes(
-          c.pennant.config.version,
-        ) &&
+        [
+          'reboot-pennant-v1',
+          'reboot-pennant-v2',
+          'reboot-pennant-v3',
+          'reboot-pennant-v4',
+        ].includes(c.pennant.config.version) &&
         c.management,
       '通常日程の設定が不足しています。',
     );
@@ -767,7 +778,24 @@ export function validateCareer(c: Career): void {
       else integer(value as number, 0, 120000, key);
     }
     const cfg = c.pennant.config;
-    if (cfg.version === 'reboot-pennant-v3') {
+    if (cfg.version === 'reboot-pennant-v4') {
+      integer(cfg.reviewDays, 1, 365, '登録見直し間隔');
+      integer(cfg.slumpWindowDays, 7, 166, '調子の観測期間');
+      integer(cfg.slumpDays, 1, cfg.slumpWindowDays, '不調日数');
+      for (const key of [
+        'registrationMarginMilli',
+        'slumpThresholdMilli',
+        'slumpPenaltyMilli',
+        'dailyEnergyMilli',
+        'dailyFatigueMilli',
+        'dailyConditionMilli',
+        'minimumPositionMilli',
+        'pitchQualityWeight',
+        'pitchDepthWeight',
+      ] as const)
+        integer(cfg[key], 0, 120000, key);
+    }
+    if (usesFielderWorkload(cfg)) {
       integer(cfg.batterEnergyUseMilli, 0, 100000, '野手出場負荷');
       integer(cfg.rookieBatterGapMilli, 0, 120000, '新人野手の能力差');
       integer(cfg.reservePracticeMilli, 0, 120000, '控え野手の基礎練習');

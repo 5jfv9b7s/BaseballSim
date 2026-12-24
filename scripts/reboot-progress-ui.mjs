@@ -88,7 +88,10 @@ try {
       terminate() {}
     };
   });
-  await page.goto('http://127.0.0.1:5174/reboot.html');
+  await page.goto('http://127.0.0.1:5174/reboot.html', {
+    waitUntil: 'domcontentloaded',
+    timeout: 90000,
+  });
   await page.getByRole('button', { name: /今日の試合へ/ }).click();
   const dialog = page.getByRole('dialog', { name: '日程進行', exact: true });
   await dialog.waitFor();
@@ -116,6 +119,17 @@ try {
         ),
       );
     if (width >= 900) assert.equal(layout.tall, false, `${width}x${height} progress height`);
+    const labels = await dialog.locator('.rs-date-label').evaluateAll((nodes) =>
+      nodes.map((n) => ({
+        name: n.textContent,
+        left: n.getBoundingClientRect().left,
+        right: n.getBoundingClientRect().right,
+      })),
+    );
+    assert.equal(labels[0].name, '4/11');
+    assert.equal(labels.at(-1).name, '5/10');
+    for (let i = 1; i < labels.length; i++)
+      assert.ok(labels[i].left > labels[i - 1].right + 2, `日付重複 ${width}px`);
     const viewBox = await dialog.locator('.rs-chart > svg').getAttribute('viewBox');
     assert.ok(Number(viewBox.split(' ')[2]) < width);
     await page.screenshot({ path: resolve(dir, `progress-display-${width}.png`) });

@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.3.1';
+export const REBOOT_VERSION = 'reboot-prototype-0.3.2';
 export interface CareerPlayer {
   playerId: string;
   familyName: string;
@@ -167,6 +167,8 @@ export interface UsagePlayer {
   recentPitches: number;
   consecutiveDays: number;
   injury?: { occurredOn: string; recoverOn: string };
+  /** 通常v4のみ、在籍中の全選手の暦日ベースの調子。一軍出場記録とは独立。 */
+  formWindow?: number[];
   conditionSamples: { gameId: string; date: string; valueMilli: number }[];
 }
 export interface UsageClub {
@@ -176,6 +178,8 @@ export interface UsageClub {
   autoRest: boolean;
   autoRegister?: boolean;
 }
+export type RegistrationReason =
+  'manual' | 'injury' | 'slump' | 'ability' | 'role' | 'position' | 'vacancy';
 export interface CareerManagement {
   version: 'reboot-management-v1';
   reliefConfig: import('../game/relief-types.ts').ReliefConfig;
@@ -184,6 +188,8 @@ export interface CareerManagement {
   players: Record<string, UsagePlayer>;
   clubs: Record<string, UsageClub>;
   registrationLog: {
+    reason?: RegistrationReason;
+    clubId?: string;
     playerId: string;
     date: string;
     level: 'first' | 'farm';

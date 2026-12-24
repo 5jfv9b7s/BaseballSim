@@ -1,0 +1,119 @@
+.rf-skills {
+  margin: 10px 0 14px;
+  min-width: 0;
+  background: #10273b;
+  border-block: 1px solid var(--r-border);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.rf-skills header,
+.rf-glove,
+.rf-repertoire > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 9px;
+}
+.rf-skills header {
+  padding: 6px 8px;
+  background: #24455e;
+}
+.rf-glove,
+.rf-repertoire > div {
+  padding: 7px 8px;
+}
+.rf-glove,
+.rf-repertoire > div > div + div {
+  font-size: 13px;
+  color: var(--r-muted);
+}
+.rf-glove b,
+.rf-repertoire b {
+  color: var(--r-text);
+}
+.rf-repertoire > div + div {
+  border-top: 1px solid #355067;
+}
+.rf-repertoire strong,
+.rf-skills th small {
+  color: var(--r-accent);
+}
+.rf-repertoire > div > div + div {
+  margin-top: 3px;
+}
+.rf-skills table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+  font-size: 13px;
+}
+.rf-skills th,
+.rf-skills td {
+  padding: 3px 7px;
+  text-align: right;
+  border-bottom: 1px solid #2b445b;
+}
+.rf-skills th:first-child {
+  width: 22%;
+  text-align: left;
+}
+.rf-skills th:nth-child(3) {
+  width: 38%;
+}
+.rf-skills tr[data-assigned='true'] {
+  background: #235367;
+  box-shadow: inset 3px 0 var(--r-accent);
+}
+.rf-familiarity {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.rf-familiarity meter {
+  min-width: 0;
+  flex: 1;
+  height: 10px;
+}
+.rf-skills th small {
+  font-size: 12px;
+}
+.rf-selected .rf-skills + .r-abilities {
+  margin-bottom: 10px;
+}
+.rf-logs {
+  margin-top: 12px;
+  border-top: 1px solid var(--r-border);
+}
+.rf-logs summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.rf-logs label {
+  max-width: 260px;
+  margin-bottom: 8px;
+}
+.rf-logs ol {
+  padding: 0;
+  list-style: none;
+  max-height: 270px;
+  overflow: auto;
+}
+.rf-logs li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--r-border);
+  font-size: 14px;
+}
+.rf-logs li b {
+  min-width: 72px;
+  color: var(--r-accent);
+}
+.rf-logs li time,
+.rf-logs li span {
+  color: var(--r-muted);
+}

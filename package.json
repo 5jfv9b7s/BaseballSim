@@ -42,7 +42,9 @@
     "test:reboot:usage": "node --test tests/reboot-usage.test.ts",
     "test:reboot:season": "node scripts/reboot-season-ui.mjs",
     "test:reboot:schedule": "node --test tests/reboot-schedule.test.ts",
-    "smoke:reboot:progress": "node scripts/reboot-progress-ui.mjs"
+    "smoke:reboot:progress": "node scripts/reboot-progress-ui.mjs",
+    "test:reboot:records": "node --test tests/reboot-records.test.ts",
+    "smoke:reboot:records": "node scripts/reboot-records-ui.mjs"
   },
   "dependencies": {
     "dexie": "4.4.6",

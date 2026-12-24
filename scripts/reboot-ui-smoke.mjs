@@ -69,7 +69,9 @@ try {
   await nav.getByRole('button', { name: '選手', exact: true }).click();
   await wait();
   const detail = page.getByRole('region', { name: '選手詳細', exact: true });
-  assert.equal(await detail.getByRole('meter').count(), 25);
+  assert.equal(await detail.locator('.r-abilities').getByRole('meter').count(), 22);
+  await detail.getByRole('meter', { name: '調子', exact: true }).waitFor();
+  await detail.getByRole('group', { name: '守備位置を選択', exact: true }).waitFor();
   await page.getByLabel('所属球団', { exact: true }).selectOption('club-h');
   await page.getByLabel('選手の区分', { exact: true }).selectOption('pitchers');
   const directory = page.getByLabel('選手を選択', { exact: true });
@@ -136,7 +138,7 @@ try {
         'home viewport/cards',
         'draft lineup select and bench drag',
         'commit on leave',
-        '25 meters with condition',
+        '22 abilities/condition/position skills',
         'club/role/search',
         'training and tab retention',
         'manual save/reload',

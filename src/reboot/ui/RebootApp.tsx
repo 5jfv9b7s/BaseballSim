@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LOADING_TIPS } from '../../ui/loading-tips.ts';
-import { battingAverage, era, playerStats } from '../stats.ts';
+import { RecordsScreen } from './RecordsScreen.tsx';
 import type { RebootCommand, RebootResponse, SaveSlot, FormationDraft } from '../types.ts';
 import type { GameRecord } from '../../game/types.ts';
 import { FormationScreen } from './FormationScreen.tsx';
@@ -9,7 +9,6 @@ import { formationDraft, validateFormation } from '../management.ts';
 import { GameUsagePanel } from './GameUsagePanel.tsx';
 import { PlayerDirectory } from './PlayerDirectory.tsx';
 import type { PlayerInfoTab } from './PlayerPanels.tsx';
-import { Standings } from './Standings.tsx';
 import { playerName as name } from './format.ts';
 import './reboot.css';
 import { HomeDashboard } from './HomeDashboard.tsx';
@@ -58,6 +57,7 @@ export default function RebootApp() {
   const [formation, setFormation] = useState<FormationDraft | null>(null);
   const [playerId, setPlayerId] = useState('');
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
+  const [recordCareer, setRecordCareer] = useState(false);
   const [year, setYear] = useState<number | null>(null),
     [game, setGame] = useState<GameRecord | null>(null);
   const [seasonFlow, setSeasonFlow] = useState(false);
@@ -336,7 +336,7 @@ export default function RebootApp() {
             onOpenPlayer={openPlayer}
           />
         )}
-        {c && (page === 'schedule' || page === 'records') && selectedSeason && (
+        {c && page === 'schedule' && selectedSeason && (
           <>
             <div className="r-heading">
               <label>
@@ -370,11 +370,7 @@ export default function RebootApp() {
                   </div>
                 )}
             </div>
-            {page === 'schedule' && board ? (
-              <RankBoard board={board} ownId={c.controlledClubId} />
-            ) : (
-              <Standings c={c} year={activeYear!} />
-            )}
+            {board && <RankBoard board={board} ownId={c.controlledClubId} />}
             {page === 'schedule' &&
               activeYear === c.season.year &&
               c.season.phase === 'offseason' && (
@@ -384,91 +380,61 @@ export default function RebootApp() {
                   </button>
                 </div>
               )}
-            {page === 'schedule' ? (
-              <div className="r-calendar">
-                {selectedSeason.dates.map((date, i) => {
-                  const g = selectedSeason.games.find(
-                      (g) =>
-                        g.date === date &&
-                        (g.homeClubId === c.controlledClubId ||
-                          g.awayClubId === c.controlledClubId),
-                    )!,
-                    side = g.homeClubId === c.controlledClubId ? 'home' : 'away';
-                  return (
-                    <button
-                      key={date}
-                      data-done={!!g.result}
-                      disabled={
-                        busy ||
-                        (!g.result &&
-                          (disabled || activeYear !== c.season.year || i < c.season.dayIndex))
+            <div className="r-calendar">
+              {selectedSeason.dates.map((date, i) => {
+                const g = selectedSeason.games.find(
+                    (g) =>
+                      g.date === date &&
+                      (g.homeClubId === c.controlledClubId || g.awayClubId === c.controlledClubId),
+                  )!,
+                  side = g.homeClubId === c.controlledClubId ? 'home' : 'away';
+                return (
+                  <button
+                    key={date}
+                    data-done={!!g.result}
+                    disabled={
+                      busy ||
+                      (!g.result &&
+                        (disabled || activeYear !== c.season.year || i < c.season.dayIndex))
+                    }
+                    onClick={() =>
+                      g.result ? openGame(g.gameId) : setTarget(i - c.season.dayIndex + 1)
+                    }
+                  >
+                    <time>{date.slice(5)}</time>
+                    <span>
+                      {
+                        c.clubs.find(
+                          (v) => v.clubId === (side === 'home' ? g.awayClubId : g.homeClubId),
+                        )!.name
                       }
-                      onClick={() =>
-                        g.result ? openGame(g.gameId) : setTarget(i - c.season.dayIndex + 1)
-                      }
-                    >
-                      <time>{date.slice(5)}</time>
-                      <span>
-                        {
-                          c.clubs.find(
-                            (v) => v.clubId === (side === 'home' ? g.awayClubId : g.homeClubId),
-                          )!.name
-                        }
-                      </span>
-                      <strong>
-                        {g.result
-                          ? g.result.winner === 'draw'
-                            ? '△'
-                            : g.result.winner === side
-                              ? '〇'
-                              : '✕'
-                          : '試合前'}
-                      </strong>
-                      <small>{side === 'home' ? 'HOME' : 'AWAY'}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <>
-                <h3>年度のメンバー</h3>
-                <div className="r-table">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>選手</th>
-                        <th>所属</th>
-                        <th>打率</th>
-                        <th>本塁打</th>
-                        <th>防御率</th>
-                        <th>現在</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {selectedSeason.rosterAtStart.map((entry) => {
-                        const stats = playerStats(c, entry.playerId, activeYear!),
-                          p = c.players.find((v) => v.playerId === entry.playerId)!;
-                        return (
-                          <tr key={entry.playerId}>
-                            <th>
-                              <button onClick={() => openPlayer(entry.playerId)}>
-                                {entry.name}
-                              </button>
-                            </th>
-                            <td>{c.clubs.find((v) => v.clubId === entry.clubId)?.name}</td>
-                            <td>{battingAverage(stats.batting)}</td>
-                            <td>{stats.batting?.homeRuns ?? '—'}</td>
-                            <td>{era(stats.pitching)}</td>
-                            <td>{p.retiredOn ? '引退' : '現役'}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )}
+                    </span>
+                    <strong>
+                      {g.result
+                        ? g.result.winner === 'draw'
+                          ? '△'
+                          : g.result.winner === side
+                            ? '〇'
+                            : '✕'
+                        : '試合前'}
+                    </strong>
+                    <small>{side === 'home' ? 'HOME' : 'AWAY'}</small>
+                  </button>
+                );
+              })}
+            </div>
           </>
+        )}
+        {c && page === 'records' && (
+          <RecordsScreen
+            key={c.careerId}
+            c={c}
+            period={recordCareer ? 'career' : activeYear!}
+            onPeriod={(period) => {
+              setRecordCareer(period === 'career');
+              if (period !== 'career') setYear(period);
+            }}
+          />
         )}
         {c &&
           club &&

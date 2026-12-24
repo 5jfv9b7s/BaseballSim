@@ -65,10 +65,28 @@ export function PlayerCondition({
   condition?: number;
   boundaries?: number[];
 }) {
+  const stage = condition === undefined ? null : boundaries.filter((v) => condition >= v).length;
   return (
     <div className="r-state">
       {condition !== undefined && (
         <span>
+          <svg className="rp-state-icon" data-stage={stage} viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <circle cx="8" cy="9" r="1" fill="currentColor" />
+            <circle cx="16" cy="9" r="1" fill="currentColor" />
+            <path
+              d={
+                stage! < 2
+                  ? `M7 17 Q12 ${stage === 0 ? 10 : 12} 17 17`
+                  : stage === 2
+                    ? 'M7 16 H17'
+                    : `M7 14 Q12 ${stage === 4 ? 23 : 20} 17 14`
+              }
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+          </svg>
           調子{' '}
           <b>
             {

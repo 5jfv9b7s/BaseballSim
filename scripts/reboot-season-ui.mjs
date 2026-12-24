@@ -158,6 +158,33 @@ try {
   await page.getByRole('region', { name: '登板と自動采配の結果', exact: true }).waitFor();
   await page.screenshot({ path: resolve(dir, 'usage-game.png'), fullPage: true });
   await page.getByRole('button', { name: '閉じる', exact: true }).click();
+  stage = 'actual first-day statistics';
+  await nav().getByRole('button', { name: '年度記録', exact: true }).click();
+  const recordScreen = page.getByRole('region', { name: '全球団の成績閲覧', exact: true });
+  await recordScreen.getByLabel('成績の球団', { exact: true }).selectOption(club.clubId);
+  const statsTable = recordScreen.getByRole('region', { name: '全球団の個人成績表', exact: true });
+  const promotedLine = record.result.batting.find((v) => v.playerId === promoted);
+  assert.equal(
+    Number(
+      await statsTable
+        .locator(`tr[data-player-id="${promoted}"] td[data-metric="pa"]`)
+        .textContent(),
+    ),
+    promotedLine.plateAppearances,
+  );
+  await recordScreen
+    .getByRole('group', { name: '成績画面の表示', exact: true })
+    .getByRole('button', { name: '投手', exact: true })
+    .click();
+  assert.equal(
+    Number(
+      await statsTable
+        .locator(`tr[data-player-id="${closer}"] td[data-metric="pitches"]`)
+        .textContent(),
+    ),
+    record.result.pitching.find((v) => v.playerId === closer).pitches,
+  );
+  await nav().getByRole('button', { name: '日程', exact: true }).click();
   stage = 'finish first season';
   const storageBeforeFinish = (await reply()).view.storageRevision;
   await page.evaluate(() => {
@@ -195,6 +222,11 @@ try {
   const past = JSON.parse(JSON.stringify(c.season)),
     pastResults = past.games.map((g) => g.result);
   const firstRecord = JSON.stringify(record.result);
+  const pastProjection = await page.evaluate(async () => {
+    const { recordRows } = await import('/src/reboot/records.ts');
+    const c = window.__rebootQa.replies.at(-1).view.career;
+    return recordRows(c, c.season.year);
+  });
   await nav().getByRole('button', { name: 'ホーム', exact: true }).click();
   await page.getByRole('button', { name: '来季の準備へ進む', exact: false }).click();
   const off = page.getByRole('dialog', { name: '来季の準備', exact: true });
@@ -259,6 +291,47 @@ try {
   stage = 'past records';
   await nav().getByRole('button', { name: '成績', exact: true }).click();
   await page.getByLabel('表示年度', { exact: true }).selectOption(String(originalYear));
+  const restoredProjection = await page.evaluate(async (year) => {
+    const { recordRows } = await import('/src/reboot/records.ts');
+    return recordRows(window.__rebootQa.replies.at(-1).view.career, year);
+  }, originalYear);
+  assert.deepEqual(restoredProjection, pastProjection);
+  const records = page.getByRole('region', { name: '全球団の成績閲覧', exact: true });
+  await records.getByLabel('成績の球団', { exact: true }).selectOption(club.clubId);
+  await records
+    .getByRole('region', { name: '全球団の個人成績表', exact: true })
+    .locator(`tr[data-player-id="${promoted}"]`)
+    .getByRole('button')
+    .click();
+  const playerDialog = page.getByRole('dialog', { name: '成績からの選手詳細', exact: true });
+  const playerDetail = playerDialog.getByRole('region', { name: '選手詳細', exact: true });
+  await playerDetail.getByLabel('成績の期間', { exact: true }).selectOption('career');
+  const allBatting = [...c.archives, c.season].flatMap((s) =>
+    s.games.flatMap((g) => g.result?.batting.filter((p) => p.playerId === promoted) ?? []),
+  );
+  const totalHits = allBatting.reduce((n, v) => n + v.hits, 0),
+    totalAB = allBatting.reduce((n, v) => n + v.atBats, 0);
+  assert.equal(
+    await playerDetail.locator('.ra-stat-strip dd').first().textContent(),
+    totalAB ? (totalHits / totalAB).toFixed(3) : '—',
+  );
+  await playerDetail.getByRole('button', { name: '能力', exact: true }).click();
+  assert.equal(
+    Number(
+      await playerDetail
+        .getByRole('meter', { name: '対右ミート', exact: true })
+        .getAttribute('value'),
+    ),
+    c.players.find((p) => p.playerId === promoted).abilities['batting.contactVsRight'].valueMilli,
+  );
+  await playerDetail
+    .getByText(new RegExp(`現在能力・状態：${c.season.dates[c.season.dayIndex]}`))
+    .waitFor();
+  await playerDialog.getByRole('button', { name: '一覧へ戻る', exact: true }).click();
+  await records
+    .getByRole('group', { name: '成績画面の表示', exact: true })
+    .getByRole('button', { name: '年度のメンバー', exact: true })
+    .click();
   await page.getByRole('heading', { name: '年度のメンバー', exact: true }).waitFor();
   await page.screenshot({ path: resolve(dir, 'usage-archives.png'), fullPage: true });
   await nav().getByRole('button', { name: '日程', exact: true }).click();

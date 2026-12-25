@@ -207,7 +207,8 @@ test('通常日程v2は成長の年間予算を暦日へ配分し、旧v1の保�
     Math.round((c.pennant!.config.annualGrowthBudgetMilli / c.season.dates.length) * 0.5 * 1.5),
   );
   const old = structuredClone(c);
-  old.pennant!.config.version = 'reboot-pennant-v1';
+  old.pennant!.config = { ...pennantV2Config, version: 'reboot-pennant-v1' };
+  for (const plan of Object.values(old.management!.clubs)) delete plan.tactics;
   const legacy = await playDay(old);
   assert.equal(
     legacy.career.players.find((v) => v.playerId === p.playerId)!.abilities[code].valueMilli - base,

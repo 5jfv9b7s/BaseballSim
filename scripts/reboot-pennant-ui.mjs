@@ -80,7 +80,7 @@ try {
   assert.equal(c.players.length, 840);
   assert.equal(c.season.games.length, 858);
   console.log('normal play created');
-  assert.equal(c.pennant.config.version, 'reboot-pennant-v4');
+  assert.equal(c.pennant.config.version, 'reboot-pennant-v5');
   await nav().getByRole('button', { name: '編成', exact: true }).click();
   const panel = page.getByRole('region', { name: '選択選手情報' });
   const field = panel.getByRole('region', { name: '野手の守備情報' });

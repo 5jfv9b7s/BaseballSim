@@ -1,3 +1,4 @@
+import { substitutionConfig } from './substitutions.ts';
 import { prototypeRules } from './prototype.ts';
 
 /** R3通常日程の試作条件。実在球団の名簿・NPBの制度の完全再現ではない。 */
@@ -47,7 +48,7 @@ export const pennantV3Config = {
 };
 
 /** 通常v4。登録は中期の戦力比較、当日選考は相手と健康状態を含めた比較。 */
-export const pennantConfig = {
+export const pennantV4Config = {
   ...pennantV3Config,
   version: 'reboot-pennant-v4' as const,
   reviewDays: 14,
@@ -66,11 +67,19 @@ export const pennantConfig = {
   pitchDepthWeight: 2,
 };
 
-export type SelectionConfig = typeof pennantConfig;
+export const pennantConfig = {
+  ...pennantV4Config,
+  version: 'reboot-pennant-v5' as const,
+  substitutions: substitutionConfig,
+};
+export type SelectionConfig = typeof pennantV4Config | typeof pennantConfig;
+export function usesSelection(config?: PennantConfig): config is SelectionConfig {
+  return config?.version === 'reboot-pennant-v4' || config?.version === 'reboot-pennant-v5';
+}
 export function usesFielderWorkload(
   config?: PennantConfig,
 ): config is typeof pennantV3Config | SelectionConfig {
-  return config?.version === 'reboot-pennant-v3' || config?.version === 'reboot-pennant-v4';
+  return config?.version === 'reboot-pennant-v3' || usesSelection(config);
 }
 
 export type PennantConfig =
@@ -78,7 +87,7 @@ export type PennantConfig =
       version: 'reboot-pennant-v1' | 'reboot-pennant-v2';
     })
   | typeof pennantV3Config
-  | typeof pennantConfig;
+  | SelectionConfig;
 
 export function usesAnnualGrowth(config?: PennantConfig) {
   return config?.version === 'reboot-pennant-v2' || usesFielderWorkload(config);

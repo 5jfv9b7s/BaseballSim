@@ -111,6 +111,19 @@ export function PlayerStatistics({
           </div>
         ))}
       </dl>
+      {kind === 'batting' && selected.batting?.starts !== undefined && (
+        <dl className="rt-usage" aria-label="野手の起用内訳">
+          {['starts', 'substitutions', 'ph', 'phAvg', 'pr', 'prR', 'defense'].map((key) => {
+            const m = metrics.find((item) => item.key === key)!;
+            return (
+              <div key={key}>
+                <dt>{m.label}</dt>
+                <dd>{metricText(m, selected)}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
       <label className="ra-chart-choice">
         推移する指標
         <select

@@ -1,3 +1,5 @@
+import { FielderPolicy } from './FielderPanel.tsx';
+import { usesSelection } from '../../../config/reboot/pennant.ts';
 import { FormationSkills } from './FormationSkills.tsx';
 import { RegistrationHistory } from './RegistrationHistory.tsx';
 import { previewRegistration } from '../registration.ts';
@@ -197,6 +199,17 @@ export function ManagedFormation({
         <p className="ru-validation" role="alert">
           {preview.error}
         </p>
+      )}
+      {draft.tactics && mode === 'batters' && (
+        <FielderPolicy
+          value={draft.tactics}
+          disabled={!canEdit}
+          change={(key, value) =>
+            edit((d) => {
+              d.tactics![key] = value;
+            })
+          }
+        />
       )}
       <div className="rf-board">
         <section
@@ -711,7 +724,7 @@ export function ManagedFormation({
           ))}
         </section>
       )}
-      {c.pennant?.config.version === 'reboot-pennant-v4' && <RegistrationHistory c={c} />}
+      {usesSelection(c.pennant?.config) && <RegistrationHistory c={c} />}
       {c.season.phase !== 'regular' && (
         <p className="rp-model-note">
           オフ期間は閲覧のみです。翌年度へ進めると編成を変更できます。

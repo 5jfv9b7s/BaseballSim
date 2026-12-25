@@ -1,3 +1,10 @@
+import {
+  initializeFielders,
+  positionFactor,
+  validateSubstitutionConfig,
+  workload,
+} from './substitutions.ts';
+import { usesSelection } from '../../config/reboot/pennant.ts';
 import { ageOn } from './age.ts';
 import { preparePennantDay, finishPennantDay } from './pennant-management.ts';
 import { initialPennantData } from '../data/reboot/roster.ts';
@@ -243,6 +250,15 @@ export function fixtureFor(
         side,
         {
           side,
+          ...(c.pennant?.config.version === 'reboot-pennant-v5' && selection
+            ? {
+                reserveIds: selection.benchIds.filter(
+                  (id) =>
+                    !club.pitcherIds.includes(id) &&
+                    !selection.lineup.some((s) => s.playerId === id),
+                ),
+              }
+            : {}),
           clubId: club.clubId,
           name: club.name,
           lineup: structuredClone(selection?.lineup ?? club.lineup),
@@ -254,6 +270,7 @@ export function fixtureFor(
   const roster = Object.values(teams).flatMap((t) => [
     ...t.lineup.map((v) => v.playerId),
     ...t.pitcherIds,
+    ...(t.reserveIds ?? []),
   ]);
   const players = roster.map((id) => {
     const p = c.players.find((v) => v.playerId === id);
@@ -269,7 +286,7 @@ export function fixtureFor(
     clubs: Object.values(teams).map((t) => ({
       clubId: t.clubId,
       name: t.name,
-      playerIds: [...t.lineup.map((v) => v.playerId), ...t.pitcherIds],
+      playerIds: [...t.lineup.map((v) => v.playerId), ...t.pitcherIds, ...(t.reserveIds ?? [])],
     })),
   };
   if (c.pennant) {
@@ -277,6 +294,7 @@ export function fixtureFor(
     fixture.players = structuredClone(fixture.players);
     for (const player of fixture.players) {
       const source = players.find((p) => p.playerId === player.playerId)!;
+      if (Object.values(teams).some((t) => t.reserveIds?.includes(player.playerId))) continue;
       const position =
         Object.values(teams)
           .flatMap((t) => t.lineup)
@@ -284,7 +302,14 @@ export function fixtureFor(
       if (position === 'DH') continue;
       const skill = source.development.positionSkills[position];
       const floor = c.pennant.config.positionExperienceFloorPermille;
-      const factor = floor + Math.round(((1000 - floor) * skill.familiarity.valueMilli) / 120000);
+      const factor = positionFactor(
+        floor,
+        skill.familiarity.valueMilli,
+        skill.aptitudeMilli,
+        c.pennant.config.version === 'reboot-pennant-v5'
+          ? c.pennant.config.substitutions
+          : undefined,
+      );
       fixture.positionExperience.players[player.playerId] = {
         position,
         baseRangeMilli: player.fieldingRange.valueMilli,
@@ -340,6 +365,7 @@ export async function playGame(
       }),
     ),
   };
+  initializeFielders(c, record);
   while (record.state.phase !== 'gameComplete' && record.state.phase !== 'aborted') {
     ensure(
       record.events.length < c.rules.maxGameEvents,
@@ -355,23 +381,16 @@ export async function playGame(
   finalizeGame(record);
   return { gameId: scheduled.gameId, record };
 }
-function growDaily(c: Career, date: string, blocks: GameBlock[]) {
+function growDaily(
+  c: Career,
+  date: string,
+  blocks: GameBlock[],
+  loads: ReadonlyMap<string, number>,
+) {
   const annual = usesAnnualGrowth(c.pennant?.config);
   const growth = annual
     ? c.pennant!.config.annualGrowthBudgetMilli / c.season.dates.length
     : c.rules.dailyGrowthMilli;
-  const appeared = new Set(
-    blocks.flatMap((b) =>
-      c.management
-        ? [
-            ...Object.values(b.record.fixture.teams).flatMap((t) =>
-              t.lineup.map((p) => p.playerId),
-            ),
-            ...Object.values(b.record.state.usedPitcherIds ?? {}).flat(),
-          ]
-        : b.record.fixture.players.map((p) => p.playerId),
-    ),
-  );
   const pitches = new Map(
     blocks.flatMap((b) => b.record.result!.pitching.map((p) => [p.playerId, p.pitches] as const)),
   );
@@ -380,8 +399,9 @@ function growDaily(c: Career, date: string, blocks: GameBlock[]) {
       usesFielderWorkload(c.pennant?.config) && !p.pitches.length
         ? c.pennant.config.batterEnergyUseMilli
         : c.rules.energyUseMilli;
-    const used = appeared.has(p.playerId)
-      ? baseUse + (pitches.get(p.playerId) ?? 0) * c.rules.pitchEnergyUseMilli
+    const used = loads.has(p.playerId)
+      ? Math.round((baseUse * (loads.get(p.playerId) ?? 1000)) / 1000) +
+        (pitches.get(p.playerId) ?? 0) * c.rules.pitchEnergyUseMilli
       : 0;
     p.energyMilli = Math.max(
       0,
@@ -577,8 +597,9 @@ export async function playDay(
     blocks.push(block);
   }
   if (c.management) for (const b of blocks) recordUsage(c, b.record);
-  growDaily(c, date, blocks);
-  finishPennantDay(c, date, blocks);
+  const loads = workload(blocks);
+  growDaily(c, date, blocks, loads);
+  finishPennantDay(c, date, blocks, loads);
   if (c.management) advanceUsageConditions(c, dateAfter(date, 1));
   c.season.dayIndex++;
   if (c.season.dayIndex === c.season.dates.length) closeSeason(c);
@@ -720,7 +741,7 @@ export function rollover(current: Career, year: number, salaries: Record<string,
     history(p, year + 1, `${year + 1}-${c.rules.startMonthDay}`, 'aging');
   }
   c.season = season(c, year + 1);
-  if (c.management && c.pennant?.config.version === 'reboot-pennant-v4')
+  if (c.management && usesSelection(c.pennant?.config))
     for (const u of Object.values(c.management.players)) delete u.formWindow;
   if (c.management) advanceUsageConditions(c, c.season.dates[0]!);
   for (const club of c.clubs) paySalaries(c, club.clubId);
@@ -764,12 +785,17 @@ export function validateCareer(c: Career): void {
           'reboot-pennant-v2',
           'reboot-pennant-v3',
           'reboot-pennant-v4',
+          'reboot-pennant-v5',
         ].includes(c.pennant.config.version) &&
         c.management,
       '通常日程の設定が不足しています。',
     );
     for (const [key, value] of Object.entries(c.pennant.config)) {
-      if (key === 'version') continue;
+      if (
+        key === 'version' ||
+        (key === 'substitutions' && c.pennant.config.version === 'reboot-pennant-v5')
+      )
+        continue;
       if (key === 'injuryBaseChance' || key === 'injuryFatigueChance')
         ensure(
           typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1,
@@ -778,7 +804,8 @@ export function validateCareer(c: Career): void {
       else integer(value as number, 0, 120000, key);
     }
     const cfg = c.pennant.config;
-    if (cfg.version === 'reboot-pennant-v4') {
+    if (cfg.version === 'reboot-pennant-v5') validateSubstitutionConfig(cfg.substitutions);
+    if (usesSelection(cfg)) {
       integer(cfg.reviewDays, 1, 365, '登録見直し間隔');
       integer(cfg.slumpWindowDays, 7, 166, '調子の観測期間');
       integer(cfg.slumpDays, 1, cfg.slumpWindowDays, '不調日数');

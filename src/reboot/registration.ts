@@ -1,3 +1,4 @@
+import { usesSelection } from '../../config/reboot/pennant.ts';
 import { applyFormation, currentDate, daysBetween, formationDraft, injured } from './management.ts';
 import {
   assignRoles,
@@ -241,8 +242,7 @@ export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
 /** 当日の登録だけを作業用コピーに反映。起用見込みの閲覧で本体や履歴を更新しない。 */
 export function previewRegistration(c: Career): Career {
   const cfg = c.pennant?.config;
-  if (cfg?.version !== 'reboot-pennant-v4' || !c.management || c.season.phase !== 'regular')
-    return c;
+  if (!usesSelection(cfg) || !c.management || c.season.phase !== 'regular') return c;
   const date = currentDate(c);
   const game = c.season.games.find(
     (g) => g.date === date && [g.awayClubId, g.homeClubId].includes(c.controlledClubId),

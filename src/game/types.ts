@@ -29,6 +29,7 @@ export interface GamePlayer extends Player {
 }
 
 export interface Team {
+  reserveIds?: string[];
   side: TeamSide;
   clubId: string;
   name: string;
@@ -243,6 +244,16 @@ export interface GameEvent {
 }
 
 export interface BattingLine {
+  /** 野手交代対応の通常v5だけで記録する。代打は登場時の1打席、代走は引き継いだ走者に限定。 */
+  starts?: number;
+  substitutions?: number;
+  pinchAppearances?: number;
+  pinchAtBats?: number;
+  pinchHits?: number;
+  pinchRbi?: number;
+  pinchRuns?: number;
+  pinchRunnerRuns?: number;
+  defensiveEntries?: number;
   /** v8以降。安打に含めない野手選択の打席数。 */
   fieldersChoices?: number;
   /** v7以降。旧モデルでは未対応のため項目自体を省略する。 */
@@ -291,6 +302,7 @@ export interface GameResult {
 }
 
 export interface GameRecord {
+  fielders?: import('./fielder-types.ts').FielderState;
   selection?: {
     version: 'pregame-selection-v1';
     teams: Record<TeamSide, import('./usage-types.ts').GameSelection>;

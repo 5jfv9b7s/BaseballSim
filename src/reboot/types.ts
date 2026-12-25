@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.3.2';
+export const REBOOT_VERSION = 'reboot-prototype-0.4.0';
 export interface CareerPlayer {
   playerId: string;
   familyName: string;
@@ -156,6 +156,7 @@ export interface FormationDraft {
   rotation: string[];
   relief: import('../game/relief-types.ts').ReliefRoleRule[];
   autoRest: boolean;
+  tactics?: import('../game/fielder-types.ts').Tactics;
   autoRegister?: boolean;
 }
 export interface UsagePlayer {
@@ -167,7 +168,7 @@ export interface UsagePlayer {
   recentPitches: number;
   consecutiveDays: number;
   injury?: { occurredOn: string; recoverOn: string };
-  /** 通常v4のみ、在籍中の全選手の暦日ベースの調子。一軍出場記録とは独立。 */
+  /** 通常v4以降、在籍中の全選手の暦日ベースの調子。一軍出場記録とは独立。 */
   formWindow?: number[];
   conditionSamples: { gameId: string; date: string; valueMilli: number }[];
 }
@@ -176,6 +177,7 @@ export interface UsageClub {
   rotationCursor: number;
   relief: import('../game/relief-types.ts').ReliefRoleRule[];
   autoRest: boolean;
+  tactics?: import('../game/fielder-types.ts').Tactics;
   autoRegister?: boolean;
 }
 export type RegistrationReason =

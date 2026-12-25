@@ -1,3 +1,5 @@
+import { defaultTactics } from '../game/fielder-types.ts';
+import { usesSelection } from '../../config/reboot/pennant.ts';
 import { assignRoles, fielderValue, pitcherValue, dailyAdjustment } from './selection.ts';
 import type { RegistrationReason } from './types.ts';
 import { ensure, integer } from '../engine/validation.ts';
@@ -93,6 +95,9 @@ export function initializeManagement(c: Career) {
       rotationCursor: 0,
       relief,
       autoRest: true,
+      ...(c.pennant?.config.version === 'reboot-pennant-v5'
+        ? { tactics: { ...defaultTactics } }
+        : {}),
       ...(c.pennant ? { autoRegister: club.clubId !== c.controlledClubId } : {}),
     };
     const firstPitchers = [...rotation, ...relief.map((r) => r.playerId)];
@@ -119,6 +124,9 @@ export function formationDraft(c: Career, clubId = c.controlledClubId): Formatio
     rotation: m.clubs[clubId]!.rotation,
     relief: m.clubs[clubId]!.relief,
     autoRest: m.clubs[clubId]!.autoRest,
+    ...(c.pennant?.config.version === 'reboot-pennant-v5' && m.clubs[clubId]!.tactics
+      ? { tactics: m.clubs[clubId]!.tactics }
+      : {}),
     ...(m.clubs[clubId]!.autoRegister !== undefined
       ? { autoRegister: m.clubs[clubId]!.autoRegister }
       : {}),
@@ -198,6 +206,16 @@ export function validateFormation(c: Career, clubId: string, d: FormationDraft) 
     d.autoRegister === undefined || typeof d.autoRegister === 'boolean',
     '登録自動化の指定が不正です。',
   );
+  if (c.pennant?.config.version === 'reboot-pennant-v5') {
+    const tactics = d.tactics;
+    ensure(
+      tactics &&
+        (['hit', 'run', 'defense'] as const).every((k) =>
+          ['active', 'normal', 'cautious'].includes(tactics[k]),
+        ),
+      '野手の自動采配方針が不正です。',
+    );
+  } else ensure(!d.tactics, '旧プレイの選考方式は変更できません。');
   ensure(typeof d.autoRest === 'boolean', '自動休養の指定が不正です。');
 }
 export function currentDate(c: Career) {
@@ -241,7 +259,7 @@ export function applyFormation(
         date,
         level,
         eligibleOn: u.eligibleOn,
-        ...(c.pennant?.config.version === 'reboot-pennant-v4'
+        ...(usesSelection(c.pennant?.config)
           ? { clubId, reason: reasons?.get(p.playerId) ?? ('manual' as const) }
           : {}),
       });
@@ -256,6 +274,7 @@ export function applyFormation(
   plan.rotation = [...draft.rotation];
   plan.relief = structuredClone(draft.relief);
   plan.autoRest = draft.autoRest;
+  if (draft.tactics) plan.tactics = { ...draft.tactics };
   if (draft.autoRegister !== undefined) plan.autoRegister = draft.autoRegister;
 }
 export function fieldingFit(
@@ -263,7 +282,7 @@ export function fieldingFit(
   position: CareerClub['lineup'][number]['position'],
   c: Career,
 ) {
-  if (c.pennant?.config.version === 'reboot-pennant-v4') return fielderValue(p, position, null);
+  if (usesSelection(c.pennant?.config)) return fielderValue(p, position, null);
   const cfg = c.management!.config;
   const skill = position === 'DH' ? null : p.development.positionSkills[position];
   const batting =
@@ -320,7 +339,7 @@ function starterPlan(c: Career, clubId: string, date: string) {
     .filter((p) => club.pitcherIds.includes(p.playerId) && !injured(c, p.playerId, date))
     .sort(
       (a, b) =>
-        (policy?.version === 'reboot-pennant-v4'
+        (usesSelection(policy)
           ? pitcherValue(b, true, policy) - pitcherValue(a, true, policy)
           : b.development.pitchingAptitudes.starterMilli -
             a.development.pitchingAptitudes.starterMilli) || a.playerId.localeCompare(b.playerId),
@@ -340,7 +359,7 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
   const { starterId, starterReason, club, m, cfg, plan, roster, first, firstIds, get } =
     starterPlan(c, clubId, date);
   const policy = c.pennant?.config;
-  const current = policy?.version === 'reboot-pennant-v4' ? policy : null;
+  const current = usesSelection(policy) ? policy : null;
   const game = current
     ? c.season.games.find(
         (g) => g.date === date && (g.awayClubId === clubId || g.homeClubId === clubId),
@@ -550,15 +569,29 @@ export function recordUsage(c: Career, record: GameRecord) {
           { gameId: record.state.gameId, date, valueMilli: u.condition.conditionMilli },
         ].slice(-10);
     }
-    for (const slot of record.fixture.teams[side].lineup) {
+    const defenders = record.fielders
+      ? record.result!.fielding!.filter(
+          (f) =>
+            f.position !== 'P' &&
+            record.fixture.clubs.find((t) => t.clubId === clubId)!.playerIds.includes(f.playerId),
+        )
+      : record.fixture.teams[side].lineup;
+    for (const slot of defenders) {
       if (slot.position === 'DH') continue;
       const p = c.players.find((p) => p.playerId === slot.playerId)!,
         skill = p.development.positionSkills[slot.position];
       skill.familiarity.valueMilli = Math.min(
         skill.familiarity.ceilingMilli,
         skill.familiarity.valueMilli +
-          m.config.familiarityGainMilli +
-          Math.round((m.config.familiarityAptitudeWeightMilli * skill.aptitudeMilli) / 120000),
+          Math.round(
+            (m.config.familiarityGainMilli +
+              Math.round(
+                (m.config.familiarityAptitudeWeightMilli * skill.aptitudeMilli) / 120000,
+              )) *
+              ('fieldingOuts' in slot
+                ? slot.fieldingOuts / record.fielders!.settings.regulationOuts
+                : 1),
+          ),
       );
     }
     for (const id of record.state.usedPitcherIds![side]) {
@@ -643,7 +676,7 @@ export function validateManagement(c: Career) {
     integer(u.condition.conditionMilli, 0, 100000, '調子');
     if (u.formWindow !== undefined) {
       ensure(
-        c.pennant?.config.version === 'reboot-pennant-v4' &&
+        usesSelection(c.pennant?.config) &&
           Array.isArray(u.formWindow) &&
           u.formWindow.length <= c.pennant.config.slumpWindowDays,
         '調子の履歴が不正です。',

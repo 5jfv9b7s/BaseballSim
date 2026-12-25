@@ -53,6 +53,15 @@ const optionalBattingKeys = [
   'sacrificeFlies',
   'groundedIntoDoublePlays',
   'fieldersChoices',
+  'starts',
+  'substitutions',
+  'pinchAppearances',
+  'pinchAtBats',
+  'pinchHits',
+  'pinchRbi',
+  'pinchRuns',
+  'pinchRunnerRuns',
+  'defensiveEntries',
 ] as const;
 const pitchingKeys = [
   'pitches',
@@ -106,7 +115,8 @@ export function isPitchingAppearance(line: PitchingLine) {
 }
 function addGame(totals: PlayerTotals, playerId: string, result: GameResult) {
   const b = result.batting.find((v) => v.playerId === playerId);
-  if (b && b.plateAppearances > 0) totals.batting = addBatting(totals.batting, b);
+  if (b && (b.starts !== undefined || b.plateAppearances > 0))
+    totals.batting = addBatting(totals.batting, b);
   const p = result.pitching.find((v) => v.playerId === playerId);
   if (p && isPitchingAppearance(p)) {
     totals.pitching = addPitching(totals.pitching, p);
@@ -224,7 +234,9 @@ export function performanceSeries(
   for (const game of confirmedGames(season)) {
     const result = game.result!;
     const played =
-      result.batting.some((v) => v.playerId === playerId && v.plateAppearances > 0) ||
+      result.batting.some(
+        (v) => v.playerId === playerId && (v.starts !== undefined || v.plateAppearances > 0),
+      ) ||
       result.pitching.some((v) => v.playerId === playerId && isPitchingAppearance(v)) ||
       result.fielding?.some((v) => v.playerId === playerId);
     if (!played) continue;

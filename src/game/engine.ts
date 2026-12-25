@@ -27,6 +27,8 @@ import { simulatePitch } from '../engine/pitch.ts';
 import { MODEL as PITCH_MODEL } from '../engine/model.ts';
 import { ensure, integer, validateFixture, validateRng } from '../engine/validation.ts';
 import { generateBattedBall } from './batted-ball.ts';
+import { activeFixture } from './fielders.ts';
+import { automaticChanges } from './fielder-ai.ts';
 import { createGameFixture } from './fixture.ts';
 import { GAME_MODEL as m } from './model.ts';
 import {
@@ -88,7 +90,11 @@ export function validateGameFixture(fixture: GameFixture): void {
         ),
       '守備位置が不正です',
     );
-    const roster = [...team.lineup.map((p) => p.playerId), ...team.pitcherIds];
+    const roster = [
+      ...team.lineup.map((p) => p.playerId),
+      ...team.pitcherIds,
+      ...(team.reserveIds ?? []),
+    ];
     ensure(new Set(roster).size === roster.length, '名簿が重複しています');
     const club = fixture.clubs.find((c) => c.clubId === team.clubId);
     ensure(
@@ -485,6 +491,7 @@ export function resolveAppearance(
 export function advanceGameEvent(
   input: GameState,
   fixture: GameFixture,
+  beforePitch?: (state: GameState, pitcherId: string) => GameFixture,
 ): { state: GameState; event: GameEvent } {
   ensure(
     input.phase !== 'gameComplete' && input.phase !== 'aborted',
@@ -559,6 +566,8 @@ export function advanceGameEvent(
       };
       state.appearanceStartSeq = state.nextEventSeq + 1;
     } else {
+      // 実際に登板する投手が決まってから、打席の最初の一球だけ交代を判断。
+      if (beforePitch && state.paPitches === 0) fixture = beforePitch(state, pitcherId);
       event = emptyEvent(state, 'pitch');
       const batterId = fixture.teams[offense].lineup[state.lineupIndex[offense]]!.playerId;
       const pitchFixture: Fixture = {
@@ -566,7 +575,7 @@ export function advanceGameEvent(
         matchup: {
           pitcherId,
           batterId,
-          catcherId: team.lineup.find((p) => p.position === 'C')!.playerId,
+          catcherId: fixture.teams[defense].lineup.find((p) => p.position === 'C')!.playerId,
         },
       };
       const pitchState: PrototypeState = {
@@ -681,7 +690,20 @@ export function advanceGameEvent(
 
 export function stepRecord(record: GameRecord): void {
   // 正本所有者内のみで使用。1イベントの計算・検査が成功してからまとめて反映する。
-  const next = advanceGameEvent(record.state, performanceFixture(record));
+  let fielders = record.fielders;
+  const fixture = fielders ? activeFixture(record, fielders) : performanceFixture(record);
+  const next = advanceGameEvent(
+    record.state,
+    fixture,
+    fielders
+      ? (state, id) => {
+          const hand = fixture.players.find((p) => p.playerId === id)!.throwingHand;
+          fielders = automaticChanges(record, state, hand);
+          return activeFixture(record, fielders);
+        }
+      : undefined,
+  );
+  if (fielders) record.fielders = fielders;
   record.state = next.state;
   record.events.push(next.event);
 }

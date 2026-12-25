@@ -1,3 +1,4 @@
+import { REBOOT_VERSION } from '../types.ts';
 import { PennantCalendar } from './PennantCalendar.tsx';
 import { pennantClubs } from '../../data/reboot/clubs.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -8,6 +9,7 @@ import type { GameRecord } from '../../game/types.ts';
 import { FormationScreen } from './FormationScreen.tsx';
 import { ManagedFormation } from './ManagedFormation.tsx';
 import { formationDraft, validateFormation } from '../management.ts';
+import { FielderLog, FielderBox } from './FielderPanel.tsx';
 import { GameUsagePanel } from './GameUsagePanel.tsx';
 import { PlayerDirectory } from './PlayerDirectory.tsx';
 import type { PlayerInfoTab } from './PlayerPanels.tsx';
@@ -592,8 +594,8 @@ export default function RebootApp() {
           </>
         )}
         <footer>
-          REBOOT ·
-          未校正の架空データです。二軍の実試合・野手の試合中交代・PS・正式表彰・本格的な交渉は工事中。
+          REBOOT {REBOOT_VERSION.replace('reboot-prototype-', '')} ·
+          未校正の架空データです。二軍の実試合・試合中の手動采配・PS・正式表彰・本格的な交渉は工事中。
         </footer>
       </main>
       {target !== null && (
@@ -667,34 +669,41 @@ export default function RebootApp() {
                 </tbody>
               </table>
             </div>
+            <FielderLog key={game.state.gameId} game={game} />
             <GameUsagePanel record={game} />
-            <h3>打撃記録</h3>
-            <div className="r-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th>選手</th>
-                    <th>打数</th>
-                    <th>安打</th>
-                    <th>本塁打</th>
-                    <th>打点</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {game.result?.batting.map((line) => (
-                    <tr key={line.playerId}>
-                      <th>
-                        {name(game.fixture.players.find((p) => p.playerId === line.playerId)!)}
-                      </th>
-                      <td>{line.atBats}</td>
-                      <td>{line.hits}</td>
-                      <td>{line.homeRuns}</td>
-                      <td>{line.runsBattedIn}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {game.fielders ? (
+              <FielderBox game={game} />
+            ) : (
+              <>
+                <h3>打撃記録</h3>
+                <div className="r-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>選手</th>
+                        <th>打数</th>
+                        <th>安打</th>
+                        <th>本塁打</th>
+                        <th>打点</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {game.result?.batting.map((line) => (
+                        <tr key={line.playerId}>
+                          <th>
+                            {name(game.fixture.players.find((p) => p.playerId === line.playerId)!)}
+                          </th>
+                          <td>{line.atBats}</td>
+                          <td>{line.hits}</td>
+                          <td>{line.homeRuns}</td>
+                          <td>{line.runsBattedIn}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
             <p>
               投球数 {game.result?.totalPitches} ／
               過去の名前・能力・一球記録はこの試合の保存値です。

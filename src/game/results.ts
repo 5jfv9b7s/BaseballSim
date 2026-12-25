@@ -58,6 +58,54 @@ export function aggregateResult(record: GameRecord): GameResult {
       battingLine(p.playerId, record.state.simulationVersion),
     ),
   );
+  if (record.fielders) {
+    for (const change of record.fielders.changes) {
+      if (change.kind === 'switch') continue;
+      ensure(
+        !batting.some((line) => line.playerId === change.inId),
+        '交代済みの選手が再出場しています。',
+      );
+      batting.push(battingLine(change.inId, record.state.simulationVersion));
+    }
+    for (const line of batting) {
+      const change = record.fielders.changes.find(
+        (m) => m.kind !== 'switch' && m.inId === line.playerId,
+      );
+      line.starts = change ? 0 : 1;
+      line.substitutions = change ? 1 : 0;
+      line.pinchAppearances = change?.kind === 'hit' ? 1 : 0;
+      line.pinchRuns = change?.kind === 'run' ? 1 : 0;
+      line.defensiveEntries = change?.kind === 'defense' ? 1 : 0;
+      line.pinchAtBats = 0;
+      line.pinchHits = 0;
+      line.pinchRbi = 0;
+      line.pinchRunnerRuns = 0;
+      if (!change) continue;
+      const first = record.events[change.eventSeq - 1];
+      ensure(first?.pitch, '交代に対応する投球がありません。');
+      if (change.kind === 'hit') {
+        const terminal = record.events.find(
+          (e) => e.appearanceId === first.appearanceId && e.outcome,
+        );
+        ensure(terminal?.pitch?.batterId === line.playerId, '代打の打席が一致しません。');
+        for (const credit of terminal.credits) {
+          if (credit.playerId !== line.playerId || credit.category !== 'batting') continue;
+          if (credit.metricCode === 'atBats') line.pinchAtBats += credit.amount;
+          if (credit.metricCode === 'hits') line.pinchHits += credit.amount;
+          if (credit.metricCode === 'runsBattedIn') line.pinchRbi += credit.amount;
+        }
+      }
+      if (change.kind === 'run') {
+        line.pinchRunnerRuns = Number(
+          record.events.some((e) =>
+            e.runDecisions.some(
+              (r) => r.runInstanceId === change.runInstanceId && r.playerId === line.playerId,
+            ),
+          ),
+        );
+      }
+    }
+  }
   const pitching = ['away', 'home'].flatMap((side) =>
     fixture.teams[side as 'away' | 'home'].pitcherIds.map((p) => pitchingLine(p)),
   );
@@ -124,7 +172,11 @@ export function aggregateResult(record: GameRecord): GameResult {
     metric: keyof Omit<BattingLine, 'playerId'>,
   ) =>
     batting
-      .filter((p) => fixture.teams[side].lineup.some((s) => s.playerId === p.playerId))
+      .filter(
+        (p) =>
+          fixture.teams[side].lineup.some((s) => s.playerId === p.playerId) ||
+          fixture.teams[side].reserveIds?.includes(p.playerId),
+      )
       .reduce((sum, p) => sum + (p[metric] ?? 0), 0);
   for (const side of ['away', 'home'] as const) {
     ensure(

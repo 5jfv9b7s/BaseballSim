@@ -1,0 +1,25 @@
+/** 通常v5。選考差と負荷は未校正の試作値。1点 = 1,000 milli。 */
+export const substitutionConfig = {
+  firstInning: 7,
+  maxMargin: 3,
+  keepBeforeNinth: 2,
+  keepAfterNinth: 1,
+  hitGain: 5300,
+  runGain: 14500,
+  defenseGain: 6500,
+  switchGain: 4500,
+  policyStep: 2700,
+  lateBonus: 1700,
+  scoringBonus: 1600,
+  twoOutBonus: 800,
+  runnerOnThirdCost: 5000,
+  scarceBenchCost: 2400,
+  defenseCostPermille: 300,
+  maxCatcherDrop: 12000,
+  aptitudeSharePermille: 300,
+  offenseSharePermille: 400,
+  minimumLoadPermille: 120,
+  regulationOuts: 27,
+  fullBattingTurns: 4,
+};
+export type SubstitutionConfig = typeof substitutionConfig;

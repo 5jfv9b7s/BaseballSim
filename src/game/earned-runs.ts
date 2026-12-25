@@ -1,3 +1,4 @@
+import { defensiveFixture } from './fielders.ts';
 import { performanceFixture } from './performance.ts';
 import { ensure } from '../engine/validation.ts';
 import { hitDestinations } from './running.ts';
@@ -42,6 +43,15 @@ function startContext(event: GameEvent, pitcherId: string | null): Reconstructio
 function reconstruct(context: Reconstruction, event: GameEvent, record: GameRecord): void {
   if (!event.outcome) return;
   if (context.outs < 3) {
+    // 失策を除いた仮想塁では塁が異なる場合も、同じ出塁の代走だけを引き継ぐ。
+    if (record.fielders)
+      for (const runner of context.bases) {
+        if (!runner) continue;
+        const actual = event.before.baseOccupants.find(
+          (r) => r?.runInstanceId === runner.runInstanceId,
+        );
+        if (actual) runner.currentRunnerId = actual.currentRunnerId;
+      }
     const outcome = event.outcome;
     const state = {
       ...record.state,
@@ -109,8 +119,20 @@ function reconstruct(context: Reconstruction, event: GameEvent, record: GameReco
       }
       const sacrifice =
         outcome === 'sacrificeFly' &&
-        evaluateInPlayV2(state, performanceFixture(record), event.battedBall, event.pitch)
-          ?.resolution === 'sacrificeFly';
+        evaluateInPlayV2(
+          state,
+          record.fielders
+            ? defensiveFixture(
+                record,
+                event.before.half === 'top' ? 'home' : 'away',
+                event.defensiveAlignment!.flatMap(({ playerId, position }) =>
+                  position === 'P' ? [] : [{ playerId, position }],
+                ),
+              )
+            : performanceFixture(record),
+          event.battedBall,
+          event.pitch,
+        )?.resolution === 'sacrificeFly';
       context.outs++;
       if (sacrifice && context.outs < 3 && context.bases[2]) {
         context.scored.add(context.bases[2].runInstanceId);

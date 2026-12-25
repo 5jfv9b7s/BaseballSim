@@ -66,7 +66,7 @@ try {
   assert.equal(before.season.games.filter((g) => g.result).length, 858);
   assert.equal(finished.view.storageRevision, beforeRevision + 1);
   const node = JSON.parse(
-    gunzipSync(await readFile(resolve(dir, 'long-pennant-v4/career-2026.json.gz'))).toString(
+    gunzipSync(await readFile(resolve(dir, 'long-pennant-v5/career-2026.json.gz'))).toString(
       'utf8',
     ),
   );
@@ -151,7 +151,7 @@ try {
     pageErrors: errors,
   };
   await writeFile(
-    resolve(dir, 'normal-season-v4-ui-summary.json'),
+    resolve(dir, 'normal-season-v5-ui-summary.json'),
     JSON.stringify(summary, null, 2),
   );
   console.log(JSON.stringify(summary));

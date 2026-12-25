@@ -1,3 +1,5 @@
+import { workload } from './substitutions.ts';
+import { usesSelection } from '../../config/reboot/pennant.ts';
 import {
   applyFormation,
   formationDraft,
@@ -22,7 +24,7 @@ export function autoManageClub(c: Career, clubId: string) {
     m = c.management;
   const club = c.clubs.find((v) => v.clubId === clubId)!;
   const roster = c.players.filter((p) => p.clubId === clubId && !p.retiredOn);
-  if (cfg.version === 'reboot-pennant-v4') {
+  if (usesSelection(cfg)) {
     reviewRoster(c, clubId, cfg);
   } else {
     const eligible = roster.filter((p) => {
@@ -155,27 +157,30 @@ export function preparePennantDay(c: Career) {
   if (!c.pennant) return;
   for (const club of c.clubs) autoManageClub(c, club.clubId);
 }
-export function finishPennantDay(c: Career, date: string, blocks: GameBlock[]) {
+export function finishPennantDay(
+  c: Career,
+  date: string,
+  blocks: GameBlock[],
+  loads = workload(blocks),
+) {
   if (!c.pennant || !c.management) return;
   const cfg = c.pennant.config;
-  const used = new Set(
-    blocks.flatMap((b) => [
-      ...Object.values(b.record.fixture.teams).flatMap((t) => t.lineup.map((s) => s.playerId)),
-      ...Object.values(b.record.state.usedPitcherIds ?? {}).flat(),
-    ]),
-  );
   for (const p of c.players.filter((p) => !p.retiredOn && p.clubId)) {
     const u = c.management.players[p.playerId]!;
-    if (cfg.version === 'reboot-pennant-v4') {
+    if (usesSelection(cfg)) {
       u.formWindow = [...(u.formWindow ?? []), u.condition.conditionMilli].slice(
         -cfg.slumpWindowDays,
       );
     }
     if (u.injury && u.injury.recoverOn <= date) delete u.injury;
-    if (used.has(p.playerId) && !injured(c, p.playerId, date)) {
+    if (loads.has(p.playerId) && !injured(c, p.playerId, date)) {
       const draw = nextRandom(c.pennant.healthRng);
       c.pennant.healthRng = draw.state;
-      if (draw.value < cfg.injuryBaseChance + (cfg.injuryFatigueChance * p.fatigueMilli) / 100000) {
+      if (
+        draw.value <
+        (cfg.injuryBaseChance + (cfg.injuryFatigueChance * p.fatigueMilli) / 100000) *
+          ((loads.get(p.playerId) ?? 1000) / 1000)
+      ) {
         const duration = nextRandom(c.pennant.healthRng);
         c.pennant.healthRng = duration.state;
         const days =
@@ -190,7 +195,7 @@ export function finishPennantDay(c: Career, date: string, blocks: GameBlock[]) {
     if (pos === 'DH' || injured(c, p.playerId, date) || p.training === 'rest') continue;
     let practice =
       u.level === 'farm' && p.training === 'fielding' ? cfg.farmFamiliarityGainMilli : 0;
-    if (usesFielderWorkload(cfg) && !p.pitches.length && !used.has(p.playerId)) {
+    if (usesFielderWorkload(cfg) && !p.pitches.length && !loads.has(p.playerId)) {
       practice =
         cfg.reservePracticeMilli + (p.training === 'fielding' ? cfg.farmFamiliarityGainMilli : 0);
     }

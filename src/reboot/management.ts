@@ -659,7 +659,7 @@ export function recordUsage(c: Career, record: GameRecord) {
   }
 }
 export function advanceUsageConditions(c: Career, date: string) {
-  for (const p of c.players.filter((p) => !p.retiredOn)) {
+  for (const p of c.players.filter((p) => !p.retiredOn && !p.releasedOn)) {
     const u = c.management!.players[p.playerId]!;
     while (u.condition.lastUpdatedOn < date)
       u.condition = advanceConditionState(

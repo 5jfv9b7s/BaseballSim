@@ -1,3 +1,4 @@
+import { DraftResults } from './DraftResults.tsx';
 import type { Competition } from '../types.ts';
 import { competitionView } from '../competition.ts';
 import { competitionNames, CompetitionSwitch } from './CompetitionSwitch.tsx';
@@ -11,13 +12,14 @@ import { Standings } from './Standings.tsx';
 import { PlayerDetail } from './PlayerDetail.tsx';
 import './records.css';
 
-type Tab = RecordKind | 'team' | 'standings' | 'members' | 'generations';
+type Tab = RecordKind | 'draft' | 'team' | 'standings' | 'members' | 'generations';
 const labels: [Tab, string][] = [
   ['batting', '打撃'],
   ['pitching', '投手'],
   ['fielding', '守備'],
   ['standings', '順位'],
   ['team', 'チーム成績'],
+  ['draft', 'ドラフト'],
   ['generations', '世代別起用'],
   ['members', '年度のメンバー'],
 ];
@@ -86,12 +88,17 @@ export function RecordsScreen({
   const currentPlayers = useMemo(() => new Map(c.players.map((p) => [p.playerId, p])), [c]);
   const data = useMemo(() => recordRows(c, period), [c, period]);
   const metrics =
-    tab === 'team' || tab === 'standings' || tab === 'members' || tab === 'generations'
+    tab === 'draft' ||
+    tab === 'team' ||
+    tab === 'standings' ||
+    tab === 'members' ||
+    tab === 'generations'
       ? []
       : RECORD_METRICS[tab];
   const metric = metrics.find((v) => v.key === sort.key) ?? metrics[0];
   const rows = useMemo(() => {
-    if (tab === 'team' || tab === 'generations' || tab === 'standings') return [];
+    if (tab === 'draft' || tab === 'team' || tab === 'generations' || tab === 'standings')
+      return [];
     const q = search.normalize('NFKC').trim().toLowerCase();
     return data
       .filter((row) => {
@@ -113,7 +120,13 @@ export function RecordsScreen({
         return (
           (row.name + row.playerId).normalize('NFKC').toLowerCase().includes(q) &&
           (clubId === 'all' || row.clubIds.includes(clubId)) &&
-          (status === 'all' || (!!p && (status === 'retired') === !!p.retiredOn)) &&
+          (status === 'all' ||
+            (!!p &&
+              (status === 'released'
+                ? !!p.releasedOn
+                : status === 'retired'
+                  ? !!p.retiredOn
+                  : !!p.clubId))) &&
           (tab === 'members' || ((!recordedOnly || hasRecord) && size >= minimum))
         );
       })
@@ -143,6 +156,9 @@ export function RecordsScreen({
     if (detail && !dialog.current?.open) dialog.current?.showModal();
     else if (!detail) dialog.current?.close();
   }, [detail]);
+  const drafts = [...source.archives, source.season]
+    .flatMap((s) => (s.draft && (period === 'career' || period === s.year) ? [s.draft] : []))
+    .reverse();
   const index = recordIndex(c);
   const seasonInfo = period === 'career' ? null : index.seasons.get(period);
   const changeTab = (value: Tab) => {
@@ -150,6 +166,7 @@ export function RecordsScreen({
     setPage(0);
     setMinimum(0);
     if (
+      value !== 'draft' &&
       value !== 'team' &&
       value !== 'standings' &&
       value !== 'members' &&
@@ -166,23 +183,27 @@ export function RecordsScreen({
       <div className="r-heading">
         <div>
           <h2>
-            {tab === 'team'
-              ? 'チーム成績'
-              : tab === 'standings'
-                ? 'リーグ順位'
-                : '全球団の個人成績'}
+            {tab === 'draft'
+              ? '年度別ドラフト結果'
+              : tab === 'team'
+                ? 'チーム成績'
+                : tab === 'standings'
+                  ? 'リーグ順位'
+                  : '全球団の個人成績'}
           </h2>
-          <p className="ra-asof">
-            {competitionNames[level]}公式戦 ·{' '}
-            {period === 'career'
-              ? '世界内の全年度合算'
-              : seasonInfo?.confirmedDate
-                ? `${seasonInfo.confirmedDate} 全試合終了時点`
-                : `${period}年度・記録なし`}{' '}
-            {(tab === 'batting' || tab === 'pitching') && '· 規定未判定'}
-          </p>
+          {tab !== 'draft' && (
+            <p className="ra-asof">
+              {competitionNames[level]}公式戦 ·{' '}
+              {period === 'career'
+                ? '世界内の全年度合算'
+                : seasonInfo?.confirmedDate
+                  ? `${seasonInfo.confirmedDate} 全試合終了時点`
+                  : `${period}年度・記録なし`}{' '}
+              {(tab === 'batting' || tab === 'pitching') && '· 規定未判定'}
+            </p>
+          )}
         </div>
-        {source.season.farmGames && (
+        {tab !== 'draft' && source.season.farmGames && (
           <CompetitionSwitch
             label="成績の切替"
             value={level}
@@ -212,13 +233,21 @@ export function RecordsScreen({
         </label>
       </div>
       <div className="rp-tabs" role="group" aria-label="成績画面の表示">
-        {labels.map(([value, label]) => (
-          <button key={value} aria-pressed={tab === value} onClick={() => changeTab(value)}>
-            {label}
-          </button>
-        ))}
+        {labels
+          .filter(([k]) => k !== 'draft' || source.draftConfig)
+          .map(([value, label]) => (
+            <button key={value} aria-pressed={tab === value} onClick={() => changeTab(value)}>
+              {label}
+            </button>
+          ))}
       </div>
-      {tab === 'team' ? (
+      {tab === 'draft' ? (
+        drafts.length ? (
+          drafts.map((d) => <DraftResults key={d.year} c={source} d={d} onPlayer={setDetailId} />)
+        ) : (
+          <p>この年度のドラフトはまだ行われていません。</p>
+        )
+      ) : tab === 'team' ? (
         <TeamRecords c={c} period={period} />
       ) : tab === 'generations' ? (
         <GenerationReport
@@ -281,6 +310,7 @@ export function RecordsScreen({
                 <option value="all">現役・引退</option>
                 <option value="active">現役のみ</option>
                 <option value="retired">引退選手</option>
+                {source.draftConfig && <option value="released">自由契約</option>}
               </select>
             </label>
             {tab !== 'members' && (
@@ -403,13 +433,22 @@ export function RecordsScreen({
                           <small>
                             {clubNames(row.clubIds)}
                             {p?.retiredOn && ' · 引退'}
+                            {p?.releasedOn && ' · 自由契約'}
                           </small>
                         </button>
                       </th>
                       {tab === 'members' ? (
                         <>
                           <td>{p?.profile.primaryPosition ?? '—'}</td>
-                          <td>{p ? (p.retiredOn ? '引退' : '現役') : '未記録'}</td>
+                          <td>
+                            {p
+                              ? p.releasedOn
+                                ? '自由契約'
+                                : p.retiredOn
+                                  ? '引退'
+                                  : '現役'
+                              : '未記録'}
+                          </td>
                         </>
                       ) : (
                         metrics.map((m) => (
@@ -471,7 +510,7 @@ export function RecordsScreen({
             disabled={true}
             send={async () => {}}
             initialTab="stats"
-            initialPeriod={period}
+            initialPeriod={tab === 'draft' ? 'career' : period}
             initialKind={
               tab === 'batting' || tab === 'pitching' || tab === 'fielding' ? tab : undefined
             }

@@ -26,13 +26,13 @@ export function PlayerDirectory({
   const [clubId, setClubId] = useState('all');
   const [role, setRole] = useState('all');
   const [includeRetired, setIncludeRetired] = useState(
-    !!c.players.find((p) => p.playerId === playerId)?.retiredOn,
+    c.players.some((p) => p.playerId === playerId && !p.clubId),
   );
   const players = useMemo(() => {
     const query = search.normalize('NFKC').trim().toLowerCase();
     return c.players.filter(
       (p) =>
-        (includeRetired || !p.retiredOn) &&
+        (includeRetired || !!p.clubId) &&
         (clubId === 'all' || p.clubId === clubId) &&
         (role === 'all' || (role === 'pitchers') === (p.profile.primaryPosition === 'P')) &&
         (playerName(p) + p.playerId).normalize('NFKC').toLowerCase().includes(query),
@@ -54,7 +54,10 @@ export function PlayerDirectory({
     own: club.clubId === c.controlledClubId,
     players: visible.filter((p) => p.clubId === club.clubId),
   }));
-  const retired = visible.filter((p) => !p.clubId);
+  const retired = visible.filter((p) => p.retiredOn);
+  const released = visible.filter((p) => p.releasedOn);
+  if (released.length)
+    groups.push({ id: 'released', label: '自由契約', own: false, players: released });
   if (retired.length)
     groups.push({ id: 'retired', label: '引退選手', own: false, players: retired });
   const selected =
@@ -95,7 +98,7 @@ export function PlayerDirectory({
             checked={includeRetired}
             onChange={(e) => setIncludeRetired(e.target.checked)}
           />
-          引退選手も表示
+          {c.draftConfig ? '引退・自由契約選手も表示' : '引退選手も表示'}
         </label>
       </div>
       <div className="r-directory">

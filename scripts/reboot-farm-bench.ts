@@ -37,6 +37,7 @@ for (const spec of specs) {
     'club-h',
     'pennant',
     version === 'v5' ? pennantV5Config : undefined,
+    false,
   );
   assert.equal(c.pennant!.config.version, 'reboot-pennant-' + version);
   c.management!.clubs[c.controlledClubId]!.autoRegister = true;

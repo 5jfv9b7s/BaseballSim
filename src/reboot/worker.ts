@@ -1,3 +1,4 @@
+import { draftStep } from './draft.ts';
 import { competitionView } from './competition.ts';
 import {
   beginAdvance,
@@ -180,6 +181,9 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
             }
             throw failure;
           }
+        } else if (request.kind === 'draft') {
+          career = draftStep(career, request.year, request.action);
+          unsaved = true;
         } else if (request.kind === 'rollover') {
           career = rollover(career, request.year, request.salaries);
           unsaved = true;

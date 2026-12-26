@@ -19,6 +19,7 @@ import type { PlayerInfoTab } from './PlayerPanels.tsx';
 import { playerName as name } from './format.ts';
 import './reboot.css';
 import { HomeDashboard } from './HomeDashboard.tsx';
+import { DraftRoom } from './DraftRoom.tsx';
 import { OffseasonDialog } from './OffseasonDialog.tsx';
 import { RankBoard, ScheduleProgress } from './ScheduleProgress.tsx';
 import {
@@ -295,7 +296,7 @@ export default function RebootApp() {
             <p>
               編成を変え、若手を育て、年度を越えて記録を振り返る。
               <br />
-              架空12球団、登録・起用と世代交代をつなぐペナント。
+              通常日程は12球団のドラフト、入団・契約更新まで。
             </p>
             <div className="r-start-fields">
               <label>
@@ -308,7 +309,9 @@ export default function RebootApp() {
                     setNewClub('club-h');
                   }}
                 >
-                  <option value="pennant">通常 · 12球団 / 各70人 / 一軍143試合・二軍120試合</option>
+                  <option value="pennant">
+                    通常 · 12球団 / 初期70人 / 一軍143試合・二軍120試合
+                  </option>
                   <option value="managed">短縮 · 4球団 / 各32人 / 年6試合</option>
                 </select>
               </label>
@@ -726,7 +729,17 @@ export default function RebootApp() {
           </section>
         </div>
       )}
-      {c && club && c.season.phase === 'offseason' && (
+      {c && c.season.draft && seasonFlow && (
+        <DraftRoom
+          c={c}
+          disabled={disabled}
+          error={error}
+          close={() => setSeasonFlow(false)}
+          act={(action) => void send({ kind: 'draft', year: c.season.year, action })}
+          roll={(salaries) => void send({ kind: 'rollover', year: c.season.year, salaries })}
+        />
+      )}
+      {c && club && !c.season.draft && c.season.phase === 'offseason' && (
         <OffseasonDialog
           key={`${c.careerId}/${c.season.year}`}
           c={c}

@@ -1,0 +1,831 @@
+[
+  {
+    "seed": 20261227,
+    "all": {
+      "count": 180,
+      "signed": 50,
+      "mean22": 53.16622929292927,
+      "p10": 40.3545,
+      "median": 52.912636363636366,
+      "p90": 66.89031818181819,
+      "meanHeadroom": 20.4916340909091
+    },
+    "contracts": {
+      "count": 50,
+      "signed": 50,
+      "mean22": 61.825799090909086,
+      "p10": 51.31277272727273,
+      "median": 61.477954545454544,
+      "p90": 73.427,
+      "meanHeadroom": 20.337994545454542
+    },
+    "positions": {
+      "P": {
+        "count": 89,
+        "signed": 20,
+        "mean22": 51.924575587334026,
+        "p10": 37.80504545454546,
+        "median": 50.852636363636364,
+        "p90": 66.89031818181819,
+        "meanHeadroom": 20.521164453524
+      },
+      "C": {
+        "count": 16,
+        "signed": 1,
+        "mean22": 50.8593465909091,
+        "p10": 36.29409090909091,
+        "median": 47.97236363636364,
+        "p90": 64.5289090909091,
+        "meanHeadroom": 19.980428977272727
+      },
+      "1B": {
+        "count": 12,
+        "signed": 3,
+        "mean22": 54.609140151515156,
+        "p10": 38.67368181818182,
+        "median": 55.340227272727276,
+        "p90": 71.12068181818182,
+        "meanHeadroom": 19.625689393939393
+      },
+      "2B": {
+        "count": 13,
+        "signed": 1,
+        "mean22": 56.973328671328666,
+        "p10": 47.153772727272724,
+        "median": 55.916045454545454,
+        "p90": 67.56936363636363,
+        "meanHeadroom": 18.653073426573425
+      },
+      "3B": {
+        "count": 14,
+        "signed": 6,
+        "mean22": 54.991142857142854,
+        "p10": 40.36968181818182,
+        "median": 58.704,
+        "p90": 62.519681818181816,
+        "meanHeadroom": 22.146724025974027
+      },
+      "SS": {
+        "count": 10,
+        "signed": 5,
+        "mean22": 56.02161818181818,
+        "p10": 43.32172727272727,
+        "median": 58.52454545454545,
+        "p90": 73.427,
+        "meanHeadroom": 20.946445454545454
+      },
+      "LF": {
+        "count": 9,
+        "signed": 6,
+        "mean22": 54.62738888888888,
+        "p10": 44.07545454545455,
+        "median": 54.691545454545455,
+        "p90": 66.1635,
+        "meanHeadroom": 19.77751515151515
+      },
+      "CF": {
+        "count": 9,
+        "signed": 5,
+        "mean22": 53.54223737373737,
+        "p10": 44.78813636363636,
+        "median": 52.348636363636366,
+        "p90": 69.61945454545454,
+        "meanHeadroom": 22.358136363636365
+      },
+      "RF": {
+        "count": 8,
+        "signed": 3,
+        "mean22": 54.41284090909091,
+        "p10": 45.24695454545454,
+        "median": 55.35613636363637,
+        "p90": 61.821318181818185,
+        "meanHeadroom": 20.710744318181817
+      }
+    },
+    "backgrounds": {
+      "highSchool": {
+        "count": 80,
+        "signed": 21,
+        "mean22": 49.26974772727275,
+        "p10": 37.80504545454546,
+        "median": 49.142,
+        "p90": 62.51131818181818,
+        "meanHeadroom": 24.324913636363632
+      },
+      "university": {
+        "count": 49,
+        "signed": 15,
+        "mean22": 55.76268181818181,
+        "p10": 43.45977272727273,
+        "median": 54.616,
+        "p90": 68.32563636363636,
+        "meanHeadroom": 19.035052875695733
+      },
+      "corporate": {
+        "count": 31,
+        "signed": 9,
+        "mean22": 59.170045454545466,
+        "p10": 45.78272727272727,
+        "median": 58.578545454545456,
+        "p90": 71.12068181818182,
+        "meanHeadroom": 15.16748973607038
+      },
+      "independent": {
+        "count": 20,
+        "signed": 5,
+        "mean22": 53.084931818181815,
+        "p10": 40.83104545454545,
+        "median": 55.465045454545454,
+        "p90": 68.0995909090909,
+        "meanHeadroom": 16.979563636363636
+      }
+    },
+    "firstRound": [
+      {
+        "club": "club-h",
+        "name": "石橋 陸",
+        "position": "P",
+        "background": "corporate",
+        "attempt": 1,
+        "bidders": [
+          "club-h",
+          "nishino",
+          "kohaku",
+          "nanpu",
+          "club-a",
+          "takamine",
+          "hokuto",
+          "seiran"
+        ]
+      },
+      {
+        "club": "yamato",
+        "name": "本田 太一",
+        "position": "P",
+        "background": "corporate",
+        "attempt": 1,
+        "bidders": [
+          "yamato"
+        ]
+      },
+      {
+        "club": "sakura",
+        "name": "金子 陽平",
+        "position": "3B",
+        "background": "corporate",
+        "attempt": 1,
+        "bidders": [
+          "sakura"
+        ]
+      },
+      {
+        "club": "minato",
+        "name": "小川 直輝",
+        "position": "P",
+        "background": "university",
+        "attempt": 1,
+        "bidders": [
+          "minato",
+          "asagiri"
+        ]
+      },
+      {
+        "club": "nishino",
+        "name": "松岡 隼人",
+        "position": "P",
+        "background": "independent",
+        "attempt": 2,
+        "bidders": [
+          "nishino",
+          "kohaku",
+          "club-a",
+          "asagiri",
+          "seiran"
+        ]
+      },
+      {
+        "club": "nanpu",
+        "name": "金子 大樹",
+        "position": "P",
+        "background": "university",
+        "attempt": 2,
+        "bidders": [
+          "nanpu"
+        ]
+      },
+      {
+        "club": "takamine",
+        "name": "竹内 亮太",
+        "position": "SS",
+        "background": "highSchool",
+        "attempt": 2,
+        "bidders": [
+          "takamine",
+          "hokuto"
+        ]
+      },
+      {
+        "club": "kohaku",
+        "name": "原田 航平",
+        "position": "P",
+        "background": "highSchool",
+        "attempt": 3,
+        "bidders": [
+          "kohaku",
+          "club-a"
+        ]
+      },
+      {
+        "club": "seiran",
+        "name": "本田 亮太",
+        "position": "P",
+        "background": "highSchool",
+        "attempt": 3,
+        "bidders": [
+          "hokuto",
+          "asagiri",
+          "seiran"
+        ]
+      },
+      {
+        "club": "club-a",
+        "name": "斉藤 海斗",
+        "position": "P",
+        "background": "university",
+        "attempt": 4,
+        "bidders": [
+          "club-a"
+        ]
+      },
+      {
+        "club": "hokuto",
+        "name": "坂本 陽介",
+        "position": "P",
+        "background": "highSchool",
+        "attempt": 4,
+        "bidders": [
+          "hokuto"
+        ]
+      },
+      {
+        "club": "asagiri",
+        "name": "藤井 亮太",
+        "position": "P",
+        "background": "independent",
+        "attempt": 4,
+        "bidders": [
+          "asagiri"
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 20261228,
+    "all": {
+      "count": 180,
+      "signed": 49,
+      "mean22": 51.97543813131311,
+      "p10": 36.74509090909091,
+      "median": 52.47890909090909,
+      "p90": 67.86772727272728,
+      "meanHeadroom": 20.165530050505037
+    },
+    "contracts": {
+      "count": 49,
+      "signed": 49,
+      "mean22": 61.70550742115026,
+      "p10": 50.323772727272726,
+      "median": 61.715863636363636,
+      "p90": 73.55263636363637,
+      "meanHeadroom": 19.80105102040816
+    },
+    "positions": {
+      "P": {
+        "count": 86,
+        "signed": 14,
+        "mean22": 49.62392283298096,
+        "p10": 34.99013636363637,
+        "median": 49.263045454545455,
+        "p90": 65.9285,
+        "meanHeadroom": 20.410505285412263
+      },
+      "C": {
+        "count": 18,
+        "signed": 3,
+        "mean22": 54.3420101010101,
+        "p10": 38.25877272727273,
+        "median": 54.44109090909091,
+        "p90": 71.82022727272727,
+        "meanHeadroom": 18.297454545454542
+      },
+      "1B": {
+        "count": 15,
+        "signed": 6,
+        "mean22": 54.680003030303034,
+        "p10": 41.75690909090909,
+        "median": 56.68922727272727,
+        "p90": 63.70545454545454,
+        "meanHeadroom": 19.56191212121212
+      },
+      "2B": {
+        "count": 12,
+        "signed": 3,
+        "mean22": 51.49498484848485,
+        "p10": 36.23927272727273,
+        "median": 56.489318181818184,
+        "p90": 63.88945454545455,
+        "meanHeadroom": 20.702344696969696
+      },
+      "3B": {
+        "count": 9,
+        "signed": 4,
+        "mean22": 53.80152020202021,
+        "p10": 33.57386363636363,
+        "median": 54.22759090909091,
+        "p90": 76.72718181818182,
+        "meanHeadroom": 22.175712121212122
+      },
+      "SS": {
+        "count": 13,
+        "signed": 5,
+        "mean22": 53.29770279720279,
+        "p10": 39.799,
+        "median": 58.215545454545456,
+        "p90": 64.36345454545454,
+        "meanHeadroom": 20.816681818181813
+      },
+      "LF": {
+        "count": 10,
+        "signed": 4,
+        "mean22": 50.18165454545455,
+        "p10": 36.74509090909091,
+        "median": 50.83777272727273,
+        "p90": 75.8035,
+        "meanHeadroom": 20.658068181818184
+      },
+      "CF": {
+        "count": 9,
+        "signed": 7,
+        "mean22": 58.53937373737373,
+        "p10": 53.36118181818182,
+        "median": 55.25268181818182,
+        "p90": 68.92622727272727,
+        "meanHeadroom": 17.821601010101013
+      },
+      "RF": {
+        "count": 8,
+        "signed": 3,
+        "mean22": 58.23384090909091,
+        "p10": 45.09404545454545,
+        "median": 60.63404545454546,
+        "p90": 78.92204545454545,
+        "meanHeadroom": 20.763448863636366
+      }
+    },
+    "backgrounds": {
+      "highSchool": {
+        "count": 65,
+        "signed": 15,
+        "mean22": 46.84046643356642,
+        "p10": 33.57386363636363,
+        "median": 46.73731818181818,
+        "p90": 59.02977272727273,
+        "meanHeadroom": 24.564943356643354
+      },
+      "university": {
+        "count": 66,
+        "signed": 20,
+        "mean22": 52.837718319559215,
+        "p10": 36.85613636363637,
+        "median": 54.339090909090906,
+        "p90": 67.86772727272728,
+        "meanHeadroom": 19.206767906336093
+      },
+      "corporate": {
+        "count": 33,
+        "signed": 11,
+        "mean22": 59.84214325068871,
+        "p10": 46.91618181818182,
+        "median": 59.99245454545454,
+        "p90": 71.82022727272727,
+        "meanHeadroom": 15.184825068870529
+      },
+      "independent": {
+        "count": 16,
+        "signed": 3,
+        "mean22": 53.054275568181815,
+        "p10": 41.275090909090906,
+        "median": 55.556636363636365,
+        "p90": 62.152454545454546,
+        "meanHeadroom": 16.520511363636366
+      }
+    },
+    "firstRound": [
+      {
+        "club": "club-h",
+        "name": "木村 隆平",
+        "position": "1B",
+        "background": "corporate",
+        "attempt": 1,
+        "bidders": [
+          "club-h",
+          "sakura"
+        ]
+      },
+      {
+        "club": "seiran",
+        "name": "原田 雅也",
+        "position": "P",
+        "background": "corporate",
+        "attempt": 1,
+        "bidders": [
+          "seiran"
+        ]
+      },
+      {
+        "club": "kohaku",
+        "name": "原田 和真",
+        "position": "P",
+        "background": "university",
+        "attempt": 1,
+        "bidders": [
+          "kohaku"
+        ]
+      },
+      {
+        "club": "nanpu",
+        "name": "黒田 亮",
+        "position": "LF",
+        "background": "highSchool",
+        "attempt": 1,
+        "bidders": [
+          "nanpu"
+        ]
+      },
+      {
+        "club": "yamato",
+        "name": "渡辺 隼人",
+        "position": "P",
+        "background": "highSchool",
+        "attempt": 1,
+        "bidders": [
+          "yamato",
+          "nishino",
+          "asagiri",
+          "takamine",
+          "club-a",
+          "minato",
+          "hokuto"
+        ]
+      },
+      {
+        "club": "nishino",
+        "name": "吉岡 隆平",
+        "position": "CF",
+        "background": "university",
+        "attempt": 2,
+        "bidders": [
+          "nishino",
+          "sakura"
+        ]
+      },
+      {
+        "club": "asagiri",
+        "name": "三浦 直也",
+        "position": "P",
+        "background": "highSchool",
+        "attempt": 2,
+        "bidders": [
+          "asagiri"
+        ]
+      },
+      {
+        "club": "takamine",
+        "name": "山本 直輝",
+        "position": "P",
+        "background": "university",
+        "attempt": 2,
+        "bidders": [
+          "takamine"
+        ]
+      },
+      {
+        "club": "hokuto",
+        "name": "小林 敦",
+        "position": "P",
+        "background": "university",
+        "attempt": 2,
+        "bidders": [
+          "club-a",
+          "hokuto"
+        ]
+      },
+      {
+        "club": "minato",
+        "name": "福田 大樹",
+        "position": "CF",
+        "background": "university",
+        "attempt": 2,
+        "bidders": [
+          "minato"
+        ]
+      },
+      {
+        "club": "club-a",
+        "name": "神田 陽平",
+        "position": "P",
+        "background": "highSchool",
+        "attempt": 3,
+        "bidders": [
+          "club-a"
+        ]
+      },
+      {
+        "club": "sakura",
+        "name": "飯田 駿介",
+        "position": "1B",
+        "background": "university",
+        "attempt": 3,
+        "bidders": [
+          "sakura"
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 20261229,
+    "all": {
+      "count": 180,
+      "signed": 49,
+      "mean22": 51.49957222222225,
+      "p10": 38.48863636363637,
+      "median": 50.74031818181818,
+      "p90": 67.4995,
+      "meanHeadroom": 20.458046969696966
+    },
+    "contracts": {
+      "count": 49,
+      "signed": 49,
+      "mean22": 59.41031910946197,
+      "p10": 45.16281818181818,
+      "median": 59.07145454545454,
+      "p90": 73.73768181818181,
+      "meanHeadroom": 19.66907421150278
+    },
+    "positions": {
+      "P": {
+        "count": 97,
+        "signed": 22,
+        "mean22": 51.484892689784424,
+        "p10": 37.96204545454545,
+        "median": 50.74031818181818,
+        "p90": 67.77572727272727,
+        "meanHeadroom": 20.53618931583881
+      },
+      "C": {
+        "count": 15,
+        "signed": 5,
+        "mean22": 52.97070606060606,
+        "p10": 43.72836363636364,
+        "median": 51.29609090909091,
+        "p90": 68.14495454545454,
+        "meanHeadroom": 20.232972727272724
+      },
+      "1B": {
+        "count": 12,
+        "signed": 1,
+        "mean22": 48.32378409090908,
+        "p10": 39.14531818181818,
+        "median": 51.95163636363636,
+        "p90": 57.015136363636366,
+        "meanHeadroom": 21.04685227272727
+      },
+      "2B": {
+        "count": 10,
+        "signed": 2,
+        "mean22": 51.392427272727275,
+        "p10": 42.497727272727275,
+        "median": 52.33504545454545,
+        "p90": 68.44445454545455,
+        "meanHeadroom": 19.723504545454546
+      },
+      "3B": {
+        "count": 13,
+        "signed": 7,
+        "mean22": 51.26526223776224,
+        "p10": 32.18627272727273,
+        "median": 49.366772727272725,
+        "p90": 65.521,
+        "meanHeadroom": 18.587146853146855
+      },
+      "SS": {
+        "count": 11,
+        "signed": 6,
+        "mean22": 58.07905785123967,
+        "p10": 39.93381818181818,
+        "median": 57.53568181818182,
+        "p90": 73.88522727272728,
+        "meanHeadroom": 20.039095041322312
+      },
+      "LF": {
+        "count": 6,
+        "signed": 2,
+        "mean22": 51.016318181818185,
+        "p10": 32.155227272727274,
+        "median": 53.459,
+        "p90": 62.96290909090909,
+        "meanHeadroom": 19.899878787878787
+      },
+      "CF": {
+        "count": 8,
+        "signed": 2,
+        "mean22": 45.75244318181818,
+        "p10": 40.59109090909091,
+        "median": 45.861318181818184,
+        "p90": 51.29445454545454,
+        "meanHeadroom": 23.091017045454546
+      },
+      "RF": {
+        "count": 8,
+        "signed": 2,
+        "mean22": 51.26032954545454,
+        "p10": 35.309636363636365,
+        "median": 48.0765,
+        "p90": 84.25413636363636,
+        "meanHeadroom": 21.369482954545457
+      }
+    },
+    "backgrounds": {
+      "highSchool": {
+        "count": 77,
+        "signed": 17,
+        "mean22": 46.71031404958677,
+        "p10": 34.66959090909091,
+        "median": 47.54909090909091,
+        "p90": 58.13972727272727,
+        "meanHeadroom": 24.36041912632823
+      },
+      "university": {
+        "count": 60,
+        "signed": 18,
+        "mean22": 53.21440151515153,
+        "p10": 42.45590909090909,
+        "median": 54.23718181818182,
+        "p90": 67.77572727272727,
+        "meanHeadroom": 18.816357575757582
+      },
+      "corporate": {
+        "count": 22,
+        "signed": 8,
+        "mean22": 58.61127479338843,
+        "p10": 43.80809090909091,
+        "median": 57.961363636363636,
+        "p90": 73.88522727272728,
+        "meanHeadroom": 14.662768595041321
+      },
+      "independent": {
+        "count": 21,
+        "signed": 6,
+        "mean22": 56.71031818181818,
+        "p10": 43.948136363636365,
+        "median": 57.53568181818182,
+        "p90": 68.44445454545455,
+        "meanHeadroom": 16.9111341991342
+      }
+    },
+    "firstRound": [
+      {
+        "club": "yamato",
+        "name": "安藤 涼",
+        "position": "P",
+        "background": "university",
+        "attempt": 1,
+        "bidders": [
+          "club-h",
+          "seiran",
+          "yamato",
+          "club-a",
+          "takamine",
+          "asagiri",
+          "nanpu"
+        ]
+      },
+      {
+        "club": "hokuto",
+        "name": "清水 隆平",
+        "position": "SS",
+        "background": "university",
+        "attempt": 1,
+        "bidders": [
+          "hokuto"
+        ]
+      },
+      {
+        "club": "kohaku",
+        "name": "上野 航平",
+        "position": "RF",
+        "background": "corporate",
+        "attempt": 1,
+        "bidders": [
+          "minato",
+          "sakura",
+          "kohaku"
+        ]
+      },
+      {
+        "club": "nishino",
+        "name": "田中 颯太",
+        "position": "SS",
+        "background": "highSchool",
+        "attempt": 1,
+        "bidders": [
+          "nishino"
+        ]
+      },
+      {
+        "club": "seiran",
+        "name": "山本 優也",
+        "position": "P",
+        "background": "corporate",
+        "attempt": 2,
+        "bidders": [
+          "club-h",
+          "seiran"
+        ]
+      },
+      {
+        "club": "nanpu",
+        "name": "野村 優也",
+        "position": "P",
+        "background": "university",
+        "attempt": 2,
+        "bidders": [
+          "club-a",
+          "nanpu"
+        ]
+      },
+      {
+        "club": "asagiri",
+        "name": "渡辺 亮",
+        "position": "P",
+        "background": "highSchool",
+        "attempt": 2,
+        "bidders": [
+          "takamine",
+          "asagiri"
+        ]
+      },
+      {
+        "club": "minato",
+        "name": "松岡 拓海",
+        "position": "LF",
+        "background": "university",
+        "attempt": 2,
+        "bidders": [
+          "minato"
+        ]
+      },
+      {
+        "club": "sakura",
+        "name": "杉浦 悠生",
+        "position": "C",
+        "background": "university",
+        "attempt": 2,
+        "bidders": [
+          "sakura"
+        ]
+      },
+      {
+        "club": "club-h",
+        "name": "木村 陸",
+        "position": "P",
+        "background": "university",
+        "attempt": 3,
+        "bidders": [
+          "club-h"
+        ]
+      },
+      {
+        "club": "takamine",
+        "name": "大野 陽介",
+        "position": "P",
+        "background": "university",
+        "attempt": 3,
+        "bidders": [
+          "club-a",
+          "takamine"
+        ]
+      },
+      {
+        "club": "club-a",
+        "name": "田中 雅也",
+        "position": "P",
+        "background": "highSchool",
+        "attempt": 4,
+        "bidders": [
+          "club-a"
+        ]
+      }
+    ]
+  }
+]

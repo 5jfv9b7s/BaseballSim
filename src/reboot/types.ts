@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.5.0';
+export const REBOOT_VERSION = 'reboot-prototype-0.6.0';
 export interface CareerPlayer {
   playerId: string;
   familyName: string;
@@ -21,6 +21,7 @@ export interface CareerPlayer {
   pitches: PitchRepertoire[];
   clubId: string | null;
   retiredOn: string | null;
+  releasedOn?: string;
   training: 'batting' | 'pitching' | 'fielding' | 'rest';
   energyMilli: number;
   fatigueMilli: number;
@@ -28,7 +29,7 @@ export interface CareerPlayer {
   draft: {
     year: number | null;
     round: number | null;
-    origin: 'legacy-fictional' | 'prototype-replacement' | 'prototype-roster-extension';
+    origin: 'legacy-fictional' | 'prototype-replacement' | 'prototype-roster-extension' | 'draft';
     templateId: string | null;
   };
   memberships: { clubId: string; fromYear: number; untilYear: number | null }[];
@@ -75,9 +76,11 @@ export interface CareerSeason {
   rosterAtStart: { playerId: string; clubId: string; name: string; salaryYen: number }[];
   retiringIds: string[];
   recruits: CareerPlayer[];
+  draft?: import('./draft-types.ts').DraftState;
 }
 export interface Career {
   format: 'reboot-career-v1';
+  draftConfig?: import('../../config/reboot/draft.ts').DraftRules;
   /** 無い保存はR1のまま実行し、黙って新制度へ変換しない。 */
   management?: CareerManagement;
   /** R3だけが持つ。R1/R2保存を自動的に通常日程へ変換しない。 */
@@ -137,6 +140,7 @@ export type RebootCommand =
   | { kind: 'formation'; draft: FormationDraft }
   | { kind: 'lineup'; slot: number; playerId: string }
   | { kind: 'training'; playerId: string; training: CareerPlayer['training'] }
+  | { kind: 'draft'; year: number; action: import('./draft-types.ts').DraftAction }
   | { kind: 'rollover'; year: number; salaries: Record<string, number> }
   | { kind: 'save'; slot: 'manual' | 'auto' }
   | { kind: 'load'; careerId: string; slot: SaveSlot }

@@ -38,7 +38,7 @@ export function PlayerStatistics({
   const c = competitionView(source, level);
   const years = useMemo(() => annualRecords(c, p.playerId), [c, p.playerId]);
   const [period, setPeriod] = useState<RecordPeriod>(
-    initialPeriod ?? (p.retiredOn ? 'career' : c.season.year),
+    initialPeriod ?? (!p.clubId ? 'career' : c.season.year),
   );
   const [kind, setKind] = useState<RecordKind>(
     initialKind ?? (p.profile.primaryPosition === 'P' ? 'pitching' : 'batting'),

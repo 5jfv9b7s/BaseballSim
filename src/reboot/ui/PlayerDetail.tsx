@@ -43,6 +43,7 @@ export function PlayerDetail({
   initialKind?: RecordKind;
   initialLevel?: Competition;
 }) {
+  const departed = p.retiredOn ?? p.releasedOn;
   const [tab, setTab] = useState<PlayerInfoTab>(initialTab);
   const date =
     c.season.phase === 'offseason' ? `${c.season.year}-11-30` : c.season.dates[c.season.dayIndex]!;
@@ -51,11 +52,17 @@ export function PlayerDetail({
       <div className="rp-profile-header">
         <PositionBadge position={p.profile.primaryPosition} />
         <div>
-          <p className="r-kicker">{p.retiredOn ? 'CAREER ARCHIVE / 引退' : 'PLAYER FILE / 現役'}</p>
+          <p className="r-kicker">
+            {p.releasedOn
+              ? 'CAREER ARCHIVE / 自由契約'
+              : p.retiredOn
+                ? 'CAREER ARCHIVE / 引退'
+                : 'PLAYER FILE / 現役'}
+          </p>
           <h2>{name(p)}</h2>
           <p>
-            {p.retiredOn ? '引退時 ' : '現在 '}
-            {playerAge(p, p.retiredOn ?? date)}歳 · {throwingHandLabel(p.throwingHand)}投
+            {departed ? '退団時 ' : '現在 '}
+            {playerAge(p, departed ?? date)}歳 · {throwingHandLabel(p.throwingHand)}投
             {battingHandLabel(p.battingHand)}打 · {p.profile.birthDate}生
           </p>
         </div>
@@ -67,12 +74,16 @@ export function PlayerDetail({
         />
       </div>
       <p className="rp-affiliation">
-        {p.clubId ? c.clubs.find((v) => v.clubId === p.clubId)?.name : `${p.retiredOn} 引退`} ／
-        出生地：{p.profile.birthplace.countryCode}・{p.profile.birthplace.regionId ?? '未記録'}
+        {p.clubId
+          ? c.clubs.find((v) => v.clubId === p.clubId)?.name
+          : p.releasedOn
+            ? `${p.releasedOn} 自由契約`
+            : `${p.retiredOn} 引退`}{' '}
+        ／ 出生地：{p.profile.birthplace.countryCode}・{p.profile.birthplace.regionId ?? '未記録'}
       </p>
       <p className="ra-asof">
-        {p.retiredOn ? `能力・状態は引退時の保持値（${p.retiredOn}）` : `現在能力・状態：${date}`}{' '}
-        ／ 成績の年度選択では変わりません。
+        {departed ? `能力・状態は退団時の保持値（${departed}）` : `現在能力・状態：${date}`} ／
+        成績の年度選択では変わりません。
       </p>
       <PlayerInfoTabs value={tab} onChange={setTab} />
       {tab === 'abilities' && (
@@ -186,11 +197,13 @@ export function PlayerDetail({
           </div>
           <p>
             入団：
-            {p.draft.year
-              ? `${p.draft.year}年度・新人補充（試作）`
-              : p.draft.origin === 'prototype-roster-extension'
-                ? '試作ロスター追加（架空テンプレート由来）'
-                : '初期在籍（旧ドラフト情報は未記録）'}{' '}
+            {p.draft.origin === 'draft'
+              ? `${p.profile.firstProYear}年入団 ／ ${p.draft.year}年ドラフト${p.draft.round}位`
+              : p.draft.year
+                ? `${p.draft.year}年度・新人補充（試作）`
+                : p.draft.origin === 'prototype-roster-extension'
+                  ? '試作ロスター追加（架空テンプレート由来）'
+                  : '初期在籍（旧ドラフト情報は未記録）'}{' '}
             ／ 才能 {Math.floor(p.development.growthProfile.talentMilli / 1000)} ／ 向上心{' '}
             {Math.floor(p.development.growthProfile.ambitionMilli / 1000)}
           </p>

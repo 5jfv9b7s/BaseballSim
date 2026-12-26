@@ -4,6 +4,9 @@ import {
   validateSubstitutionConfig,
   workload,
 } from './substitutions.ts';
+import { draftConfig } from '../../config/reboot/draft.ts';
+import { startOffseason } from './draft.ts';
+import { applyDraft, validateDraft } from './draft-roster.ts';
 import { allGames } from './competition.ts';
 import { checkAppearances, pitchLoad } from './farm.ts';
 import { farmConfig } from '../../config/reboot/farm.ts';
@@ -136,6 +139,7 @@ export function createCareer(
   controlledClubId: string,
   mode: 'managed' | 'legacy' | 'pennant' = 'managed',
   config: PennantConfig = pennantConfig,
+  enableDraft = true,
 ): Career {
   integer(seed, 1, 0xffffffff, 'seed');
   const data = mode === 'pennant' ? initialPennantData() : initialData(mode === 'managed');
@@ -181,6 +185,8 @@ export function createCareer(
       },
       injuries: [],
     };
+  if (enableDraft && c.pennant?.config.version === 'reboot-pennant-v6')
+    c.draftConfig = structuredClone(draftConfig);
   c.season = season(c, c.rules.startYear);
   if (mode !== 'legacy') initializeManagement(c);
   for (const p of c.players) history(p, c.season.year, careerDate(c), 'initial');
@@ -579,7 +585,7 @@ export async function playDay(
   const c: Career = {
     ...current,
     players: current.players.map((p) =>
-      p.retiredOn
+      p.retiredOn || p.releasedOn
         ? p
         : {
             ...p,
@@ -654,21 +660,23 @@ export function closeSeason(c: Career): void {
   if (c.management) advanceUsageConditions(c, careerDate(c));
   for (const p of c.players.filter((p) => !p.retiredOn && p.clubId))
     history(p, c.season.year, date, 'seasonEnd');
-  c.season.retiringIds = c.players
-    .filter(
-      (p) =>
-        !p.retiredOn &&
-        p.clubId &&
-        ageOn(p, `${c.season.year + 1}-${c.rules.startMonthDay}`) >= c.rules.retireAtAge,
-    )
-    .map((p) => p.playerId);
-  c.season.recruits = c.season.retiringIds.map((id, i) =>
-    replacement(
-      c,
-      c.players.find((p) => p.playerId === id)!,
-      i + 1,
-    ),
-  );
+  if (!c.draftConfig) {
+    c.season.retiringIds = c.players
+      .filter(
+        (p) =>
+          !p.retiredOn &&
+          p.clubId &&
+          ageOn(p, `${c.season.year + 1}-${c.rules.startMonthDay}`) >= c.rules.retireAtAge,
+      )
+      .map((p) => p.playerId);
+    c.season.recruits = c.season.retiringIds.map((id, i) =>
+      replacement(
+        c,
+        c.players.find((p) => p.playerId === id)!,
+        i + 1,
+      ),
+    );
+  } else startOffseason(c);
   for (const club of c.clubs) {
     const amount =
       c.rules.annualBaseRevenueYen +
@@ -695,7 +703,11 @@ export function rollover(current: Career, year: number, salaries: Record<string,
     '未終了の試合があります。',
   );
   const renew = c.players.filter(
-    (p) => p.clubId === c.controlledClubId && !p.retiredOn && !old.retiringIds.includes(p.playerId),
+    (p) =>
+      p.clubId === c.controlledClubId &&
+      !p.retiredOn &&
+      !old.retiringIds.includes(p.playerId) &&
+      !old.draft?.releases.includes(p.playerId),
   );
   ensure(
     Object.keys(salaries).length === renew.length &&
@@ -705,39 +717,45 @@ export function rollover(current: Career, year: number, salaries: Record<string,
   for (const value of Object.values(salaries))
     integer(value, 0, Number.MAX_SAFE_INTEGER, '更新年俸');
   c.archives.push(old);
-  for (const [i, id] of old.retiringIds.entries()) {
-    const p = c.players.find((p) => p.playerId === id)!,
-      next = old.recruits[i]!;
-    p.retiredOn = `${year}-11-30`;
-    p.profile.careerStage = 'retired';
-    p.memberships.at(-1)!.untilYear = year;
-    p.clubId = null;
-    const club = c.clubs.find((v) => v.clubId === next.clubId)!;
-    club.lineup = club.lineup.map((slot) =>
-      slot.playerId === id ? { ...slot, playerId: next.playerId } : slot,
-    );
-    club.pitcherIds = club.pitcherIds.map((v) => (v === id ? next.playerId : v));
-    c.players.push(structuredClone(next));
-    if (c.management) {
-      const m = c.management,
-        u = m.players[id]!,
-        plan = m.clubs[club.clubId]!;
-      m.players[next.playerId] = usagePlayer(
-        c,
-        next,
-        `${year + 1}-${c.rules.startMonthDay}`,
-        u.level === 'first',
+  if (c.draftConfig) applyDraft(c);
+  else
+    for (const [i, id] of old.retiringIds.entries()) {
+      const p = c.players.find((p) => p.playerId === id)!,
+        next = old.recruits[i]!;
+      p.retiredOn = `${year}-11-30`;
+      p.profile.careerStage = 'retired';
+      p.memberships.at(-1)!.untilYear = year;
+      p.clubId = null;
+      const club = c.clubs.find((v) => v.clubId === next.clubId)!;
+      club.lineup = club.lineup.map((slot) =>
+        slot.playerId === id ? { ...slot, playerId: next.playerId } : slot,
       );
-      // 固定は選手IDに対する指定。新人へ引退者の個人指定を自動移植しない。
-      if (!usesAnnualGrowth(c.pennant?.config)) m.players[next.playerId]!.pin = u.pin;
-      u.level = 'farm';
-      plan.rotation = plan.rotation.map((v) => (v === id ? next.playerId : v));
-      plan.relief = plan.relief.map((v) =>
-        v.playerId === id ? { ...v, playerId: next.playerId } : v,
-      );
+      club.pitcherIds = club.pitcherIds.map((v) => (v === id ? next.playerId : v));
+      c.players.push(structuredClone(next));
+      if (c.management) {
+        const m = c.management,
+          u = m.players[id]!,
+          plan = m.clubs[club.clubId]!;
+        m.players[next.playerId] = usagePlayer(
+          c,
+          next,
+          `${year + 1}-${c.rules.startMonthDay}`,
+          u.level === 'first',
+        );
+        // 固定は選手IDに対する指定。新人へ引退者の個人指定を自動移植しない。
+        if (!usesAnnualGrowth(c.pennant?.config)) m.players[next.playerId]!.pin = u.pin;
+        u.level = 'farm';
+        plan.rotation = plan.rotation.map((v) => (v === id ? next.playerId : v));
+        plan.relief = plan.relief.map((v) =>
+          v.playerId === id ? { ...v, playerId: next.playerId } : v,
+        );
+      }
     }
-  }
   for (const p of c.players.filter((p) => p.clubId && !p.retiredOn)) {
+    if (c.draftConfig && p.draft.origin === 'draft' && p.draft.year === year) {
+      history(p, year + 1, `${year + 1}-${c.rules.startMonthDay}`, 'joined');
+      continue;
+    }
     if (!p.contracts.some((v) => v.year === year + 1))
       p.contracts.push({
         year: year + 1,
@@ -936,5 +954,6 @@ export function validateCareer(c: Career): void {
       [...c.archives, c.season].reduce((n, s) => n + allGames(s).length, 0),
     '試合IDが重複しています。',
   );
+  validateDraft(c);
   validateManagement(c);
 }

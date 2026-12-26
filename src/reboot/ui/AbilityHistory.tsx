@@ -20,9 +20,9 @@ export function AbilityHistory({ p, date }: { p: CareerPlayer; date: string }) {
   }));
   points.push({
     key: 'current',
-    label: p.retiredOn ? '引退時' : '現在',
+    label: p.releasedOn ? '退団時' : p.retiredOn ? '引退時' : '現在',
     value: p.abilities[code].valueMilli / 1000,
-    detail: `${(p.abilities[code].valueMilli / 1000).toFixed(3)} ／ ${p.retiredOn ?? date}の保持値`,
+    detail: `${(p.abilities[code].valueMilli / 1000).toFixed(3)} ／ ${p.retiredOn ?? p.releasedOn ?? date}の保持値`,
   });
   return (
     <section className="ra-ability-history" aria-label="能力推移">

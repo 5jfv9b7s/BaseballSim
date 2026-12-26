@@ -1,3 +1,6 @@
+import type { Competition } from '../types.ts';
+import { competitionView } from '../competition.ts';
+import { competitionNames, CompetitionSwitch } from './CompetitionSwitch.tsx';
 import { useMemo, useState } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
 import {
@@ -19,16 +22,20 @@ import { StatsChart } from './StatsChart.tsx';
 import { money, positionLabels } from './format.ts';
 
 export function PlayerStatistics({
-  c,
+  c: source,
   p,
   initialPeriod,
   initialKind,
+  initialLevel,
 }: {
   c: Career;
   p: CareerPlayer;
   initialPeriod?: RecordPeriod;
   initialKind?: RecordKind;
+  initialLevel?: Competition;
 }) {
+  const [level, setLevel] = useState<Competition>(initialLevel ?? 'first');
+  const c = competitionView(source, level);
   const years = useMemo(() => annualRecords(c, p.playerId), [c, p.playerId]);
   const [period, setPeriod] = useState<RecordPeriod>(
     initialPeriod ?? (p.retiredOn ? 'career' : c.season.year),
@@ -67,6 +74,9 @@ export function PlayerStatistics({
   ).map((key) => metrics.find((v) => v.key === key)!);
   return (
     <section className="ra-player-stats" aria-label="年度別・通算成績">
+      {source.season.farmGames && (
+        <CompetitionSwitch label="選手成績の切替" value={level} change={setLevel} />
+      )}
       <div className="ra-player-stat-controls">
         <div className="rp-tabs" role="group" aria-label="個人成績の種類">
           {(Object.keys(recordKindLabels) as RecordKind[]).map((value) => (
@@ -101,7 +111,8 @@ export function PlayerStatistics({
         </label>
       </div>
       <p className="ra-asof">
-        {period === 'career' ? '世界内の全年度' : `${period}年度`} · 一軍公式戦のみ
+        {period === 'career' ? '世界内の全年度' : `${period}年度`} · {competitionNames[level]}
+        公式戦のみ
       </p>
       <dl className="ra-stat-strip">
         {headline.map((m) => (
@@ -158,7 +169,9 @@ export function PlayerStatistics({
         aria-label="年度別と通算の成績表"
       >
         <table>
-          <caption>{recordKindLabels[kind]} · 一軍公式戦 ／ .1・.2は1/3回・2/3回</caption>
+          <caption>
+            {recordKindLabels[kind]} · {competitionNames[level]}公式戦 ／ .1・.2は1/3回・2/3回
+          </caption>
           <thead>
             <tr>
               <th className="ra-sticky">年度 / 当時の所属</th>

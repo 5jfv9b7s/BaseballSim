@@ -16,6 +16,8 @@ import {
   PlayerInfoTabs,
   type PlayerInfoTab,
 } from './PlayerPanels.tsx';
+import { competitionView } from '../competition.ts';
+import { FarmRecent } from './FarmRecent.tsx';
 import { battingAverage, era, innings, playerStats } from '../stats.ts';
 import './player-screens.css';
 import './managed-formation.css';
@@ -87,6 +89,13 @@ export function ManagedFormation({
   }, [c, club.clubId, draft]);
   const stats = useMemo(
     () => (tab === 'stats' ? playerStats(c, p.playerId, c.season.year) : null),
+    [c, p.playerId, tab],
+  );
+  const farmStats = useMemo(
+    () =>
+      tab === 'stats' && c.season.farmGames
+        ? playerStats(competitionView(c, 'farm'), p.playerId, c.season.year)
+        : null,
     [c, p.playerId, tab],
   );
   function edit(change: (d: FormationDraft) => void) {
@@ -359,6 +368,7 @@ export function ManagedFormation({
             condition={c.management!.players[p.playerId]!.condition.conditionMilli}
             boundaries={c.management!.conditionConfig.stageBoundariesMilli}
           />
+          {!first.has(p.playerId) && <FarmRecent c={c} p={p} />}
           <PlayerInfoTabs value={tab} onChange={setTab} />
           {tab === 'abilities' && (
             <>
@@ -417,11 +427,25 @@ export function ManagedFormation({
                 <dd>{battingAverage(stats?.batting ?? null)}</dd>
               </div>
               <div>
-                <dt>防御率 / 投球回</dt>
+                <dt>一軍 防御率 / 投球回</dt>
                 <dd>
                   {era(stats?.pitching ?? null)} / {innings(stats?.pitching ?? null)}
                 </dd>
               </div>
+              {farmStats && (
+                <>
+                  <div>
+                    <dt>{c.season.year}年度・二軍 打率</dt>
+                    <dd>{battingAverage(farmStats.batting)}</dd>
+                  </div>
+                  <div>
+                    <dt>二軍 防御率 / 投球回</dt>
+                    <dd>
+                      {era(farmStats.pitching)} / {innings(farmStats.pitching)}
+                    </dd>
+                  </div>
+                </>
+              )}
             </dl>
           )}
           {tab === 'development' && (
@@ -735,7 +759,10 @@ export function ManagedFormation({
           ドラッグと選択欄で編集できます。野手同士の打順交換は守備位置ごと移動し、控えは枠の位置を引き継ぎます。
         </span>
         <small>
-          移動は暫定です。確定後の抹消は10日間の再登録制限。ローテーションの並びを変えると先頭から再開します。二軍の試合日程は工事中です。
+          移動は暫定です。確定後の抹消は10日間の再登録制限。ローテーションの並びを変えると先頭から再開します。
+          {c.season.farmGames
+            ? '二軍は登録選手から自動で起用します。'
+            : 'この保存では二軍の試合はありません。'}
         </small>
       </div>
     </section>

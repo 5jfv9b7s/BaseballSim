@@ -1,3 +1,4 @@
+import { pennantV5Config } from '../config/reboot/pennant.ts';
 import { recordFielding } from '../src/game/fielding.ts';
 import { nextRandom } from '../src/engine/rng.ts';
 import 'fake-indexeddb/auto';
@@ -26,7 +27,7 @@ import { saveCareer, loadCareer, readGame, prepareGames } from '../src/reboot/st
 import { playerStats } from '../src/reboot/stats.ts';
 
 function start() {
-  const c = createCareer('fielders', 20261224, 'club-h', 'pennant');
+  const c = createCareer('fielders', 20261224, 'club-h', 'pennant', pennantV5Config);
   const g = c.season.games[0]!;
   const r = createGame(121, fixtureFor(c, g), 'game-prototype-v11', c.matchConfig, c.errorConfig);
   r.selection = {
@@ -266,7 +267,7 @@ test('試合を通じて代打・守備固めを反映。打席・守備アウ�
 });
 
 test('編成の采配方針を保存し、終日の交代記録・打席ゼロの途中出場も再読込と通算で維持する', async () => {
-  const c = createCareer('tactics-career', 20261224, 'club-h', 'pennant');
+  const c = createCareer('tactics-career', 20261224, 'club-h', 'pennant', pennantV5Config);
   const d = formationDraft(c);
   assert.deepEqual(d.tactics, defaultTactics);
   d.tactics = { hit: 'active', run: 'cautious', defense: 'active' };
@@ -329,7 +330,7 @@ test('途中の守備位置ごとに習熟度を分け、出場量に応じて�
 });
 
 test('通常v4の旧保存を再開しても試合モデル・名簿・未集計の起用指標を変更しない', async () => {
-  const c = createCareer('v4-compatibility', 20261224, 'club-h', 'pennant');
+  const c = createCareer('v4-compatibility', 20261224, 'club-h', 'pennant', pennantV5Config);
   c.pennant!.config = structuredClone(pennantV4Config);
   for (const plan of Object.values(c.management!.clubs)) delete plan.tactics;
   const saved = await saveCareer(c, [], 0, 'auto');

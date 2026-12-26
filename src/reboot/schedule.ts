@@ -8,6 +8,7 @@ export interface RankPoint {
   ranks: { clubId: string; rank: number | null }[];
 }
 export interface ScheduleBoard {
+  competition?: 'first' | 'farm';
   year: number;
   confirmedDate: string | null;
   rows: ScheduleStanding[];
@@ -84,6 +85,7 @@ export function scheduleBoard(c: Career, season: CareerSeason = c.season): Sched
     }
   }
   return {
+    competition: season.games[0]?.competition ?? 'first',
     year: season.year,
     confirmedDate,
     rows: rowsAt(confirmedDate),

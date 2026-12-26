@@ -196,7 +196,7 @@ export function RankBoard({
         <div className="rs-standings">
           <table>
             <caption>
-              一軍順位 <small>首位とのゲーム差</small>
+              {board.competition === 'farm' ? '二軍' : '一軍'}順位 <small>首位とのゲーム差</small>
             </caption>
             <thead>
               <tr>

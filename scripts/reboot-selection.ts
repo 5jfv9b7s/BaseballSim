@@ -1,3 +1,4 @@
+import { pennantV5Config } from '../config/reboot/pennant.ts';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createCareer, playDay } from '../src/reboot/career.ts';
@@ -11,7 +12,7 @@ const dir = '.tmp/reboot-qa/selection';
 await mkdir(dir, { recursive: true });
 for (const seed of [20261224, 20261225, 311001]) {
   const start = performance.now();
-  let c = createCareer('cpu-evaluation', seed, 'club-h', 'pennant');
+  let c = createCareer('cpu-evaluation', seed, 'club-h', 'pennant', pennantV5Config);
   c.pennant!.config = structuredClone(version === 'v3' ? pennantV3Config : pennantV4Config);
   for (const plan of Object.values(c.management!.clubs)) delete plan.tactics;
   assert.equal(c.pennant!.config.version, 'reboot-pennant-' + version);

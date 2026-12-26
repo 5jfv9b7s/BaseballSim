@@ -1,0 +1,74 @@
+.rc-tier {
+  display: inline-flex;
+  flex: none;
+  background: #0c2134;
+  border: 1px solid var(--r-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.rc-tier button {
+  min-height: 40px;
+  min-width: 74px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--r-muted);
+  font-weight: 700;
+}
+.rc-tier button[aria-pressed='true'] {
+  color: #09233a;
+  background: #a6eaff;
+  box-shadow: inset 0 -3px #30acd5;
+}
+.rc-tier button:focus-visible {
+  outline-offset: -4px;
+}
+.rc-club-stats {
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.rc-club-stats tr[data-own='true'] {
+  background: #174960;
+}
+.rc-club-stats th,
+.rc-club-stats td {
+  white-space: nowrap;
+}
+.rc-club-stats th[scope='row'] {
+  text-align: left;
+}
+.rc-club-stats .r-mark {
+  vertical-align: middle;
+  margin-right: 8px;
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+  text-align: center;
+}
+.rc-recent {
+  padding: 8px 10px;
+  margin: 8px 0;
+  background: #102a40;
+  border-left: 3px solid var(--r-accent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.rc-recent header,
+.rc-recent div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.rc-recent header {
+  color: var(--r-muted);
+  font-size: 13px;
+}
+.rc-recent strong {
+  font-size: 19px;
+}
+.ra-player-stats > .rc-tier {
+  margin-bottom: 10px;
+}

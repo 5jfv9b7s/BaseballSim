@@ -1,5 +1,7 @@
+import { farmPlan, farmRelief, farmLines, experiencePriority, pitchLoad } from './farm.ts';
+import type { Competition } from './types.ts';
 import { defaultTactics } from '../game/fielder-types.ts';
-import { usesSelection } from '../../config/reboot/pennant.ts';
+import { usesSelection, usesSubstitutions } from '../../config/reboot/pennant.ts';
 import { assignRoles, fielderValue, pitcherValue, dailyAdjustment } from './selection.ts';
 import type { RegistrationReason } from './types.ts';
 import { ensure, integer } from '../engine/validation.ts';
@@ -95,9 +97,7 @@ export function initializeManagement(c: Career) {
       rotationCursor: 0,
       relief,
       autoRest: true,
-      ...(c.pennant?.config.version === 'reboot-pennant-v5'
-        ? { tactics: { ...defaultTactics } }
-        : {}),
+      ...(usesSubstitutions(c.pennant?.config) ? { tactics: { ...defaultTactics } } : {}),
       ...(c.pennant ? { autoRegister: club.clubId !== c.controlledClubId } : {}),
     };
     const firstPitchers = [...rotation, ...relief.map((r) => r.playerId)];
@@ -124,7 +124,7 @@ export function formationDraft(c: Career, clubId = c.controlledClubId): Formatio
     rotation: m.clubs[clubId]!.rotation,
     relief: m.clubs[clubId]!.relief,
     autoRest: m.clubs[clubId]!.autoRest,
-    ...(c.pennant?.config.version === 'reboot-pennant-v5' && m.clubs[clubId]!.tactics
+    ...(usesSubstitutions(c.pennant?.config) && m.clubs[clubId]!.tactics
       ? { tactics: m.clubs[clubId]!.tactics }
       : {}),
     ...(m.clubs[clubId]!.autoRegister !== undefined
@@ -206,7 +206,7 @@ export function validateFormation(c: Career, clubId: string, d: FormationDraft) 
     d.autoRegister === undefined || typeof d.autoRegister === 'boolean',
     '登録自動化の指定が不正です。',
   );
-  if (c.pennant?.config.version === 'reboot-pennant-v5') {
+  if (usesSubstitutions(c.pennant?.config)) {
     const tactics = d.tactics;
     ensure(
       tactics &&
@@ -311,14 +311,22 @@ function needsRest(c: Career, p: CareerPlayer) {
     reasons.push('調子低下');
   return reasons.join('・');
 }
-function starterPlan(c: Career, clubId: string, date: string) {
+function starterPlan(c: Career, clubId: string, date: string, level: Competition) {
   const policy = c.pennant?.config;
   const club = c.clubs.find((v) => v.clubId === clubId)!,
     m = c.management!,
-    cfg = m.config,
-    plan = m.clubs[clubId]!;
+    cfg = m.config;
   const roster = c.players.filter((p) => p.clubId === clubId && !p.retiredOn);
-  const first = roster.filter((p) => m.players[p.playerId]!.level === 'first');
+  const first = roster.filter((p) => m.players[p.playerId]!.level === level);
+  const plan =
+    level === 'farm' && policy?.version === 'reboot-pennant-v6'
+      ? farmPlan(
+          c,
+          first.filter((p) => !injured(c, p.playerId, date)),
+          date,
+          policy,
+        )
+      : m.clubs[clubId]!;
   const firstIds = new Set(first.map((p) => p.playerId));
   const get = (id: string) => roster.find((p) => p.playerId === id)!;
   const order = [
@@ -355,29 +363,52 @@ function starterPlan(c: Career, clubId: string, date: string) {
       : '予定先発を登板間隔・体力・疲労・調子で休養し、次の候補を起用';
   return { starterId, starterReason, club, m, cfg, plan, roster, first, firstIds, get };
 }
-export function selectTeam(c: Career, clubId: string, date: string): GameSelection {
+export function selectTeam(
+  c: Career,
+  clubId: string,
+  date: string,
+  level: Competition = 'first',
+): GameSelection {
+  const farm = level === 'farm';
+  ensure(
+    !farm || (c.pennant?.config.version === 'reboot-pennant-v6' && c.season.farmGames),
+    'この保存に二軍の日程はありません。',
+  );
   const { starterId, starterReason, club, m, cfg, plan, roster, first, firstIds, get } =
-    starterPlan(c, clubId, date);
+    starterPlan(c, clubId, date, level);
   const policy = c.pennant?.config;
   const current = usesSelection(policy) ? policy : null;
   const game = current
-    ? c.season.games.find(
+    ? (farm ? c.season.farmGames! : c.season.games).find(
         (g) => g.date === date && (g.awayClubId === clubId || g.homeClubId === clubId),
       )
     : undefined;
   const opponent = game ? (game.homeClubId === clubId ? game.awayClubId : game.homeClubId) : null;
-  const other = opponent ? starterPlan(c, opponent, date) : null;
+  const other = opponent ? starterPlan(c, opponent, date, level) : null;
   const hand = other ? other.get(other.starterId).throwingHand : null;
+  const priorities = new Map<string, number>();
+  if (farm && current?.version === 'reboot-pennant-v6') {
+    const recent = farmLines(c.season, current.farm).recent;
+    for (const p of first) priorities.set(p.playerId, experiencePriority(p, recent, current.farm));
+    first.sort((a, b) => priorities.get(b.playerId)! - priorities.get(a.playerId)!);
+  }
   const score = (p: CareerPlayer, pos: CareerClub['lineup'][number]['position']) =>
     current
-      ? fielderValue(p, pos, hand) + dailyAdjustment(p, m.players[p.playerId]!, current)
+      ? fielderValue(p, pos, hand) +
+        dailyAdjustment(p, m.players[p.playerId]!, current) +
+        (priorities.get(p.playerId) ?? 0)
       : fieldingFit(p, pos, c);
   const changes: GameSelection['changes'] = [];
   const notices: NonNullable<GameSelection['notices']> = [];
   const lineup = structuredClone(club.lineup);
-  if (current && clubId !== c.controlledClubId) {
+  if (current && (farm || clubId !== c.controlledClubId)) {
     const pool = first.filter((p) => !p.pitches.length && !injured(c, p.playerId, date));
-    ensure(pool.length >= 9, '健康な一軍野手が不足しています。編成で登録を変更してください。');
+    ensure(
+      pool.length >= 9,
+      farm
+        ? '二軍の健康な野手が9人に満たないため進行できません。'
+        : '健康な一軍野手が不足しています。編成で登録を変更してください。',
+    );
     const daily = assignRoles(
       lineup,
       pool,
@@ -386,6 +417,10 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
     lineup.forEach((slot, i) => {
       const ideal = get(slot.playerId),
         next = daily[i]!;
+      if (farm) {
+        slot.playerId = next.playerId;
+        return;
+      }
       if (ideal === next) return;
       changes.push({
         slot: i,
@@ -495,7 +530,9 @@ export function selectTeam(c: Career, clubId: string, date: string): GameSelecti
       roster.map((p) => [p.playerId, `${p.familyName} ${p.givenName}`]),
     ),
     starterId,
-    starterReason,
+    starterReason: farm
+      ? '二軍自動選考・登板間隔、状態、投球能力、直近の球数を考慮'
+      : starterReason,
     rotationNext: plan.rotation.includes(starterId)
       ? (plan.rotation.indexOf(starterId) + 1) % plan.rotation.length
       : plan.rotationCursor,
@@ -511,6 +548,7 @@ export function attachUsageFixture(
   c: Career,
   fixture: GameFixture,
   teams: Record<TeamSide, GameSelection>,
+  level: Competition = 'first',
 ) {
   const m = c.management!;
   fixture.pitcherUsage = {
@@ -530,7 +568,10 @@ export function attachUsageFixture(
           side,
           {
             policyRevision: 1,
-            reliefRoles: plan.relief.filter((r) => ids.includes(r.playerId)),
+            reliefRoles:
+              level === 'farm'
+                ? farmRelief(m, ids.slice(1))
+                : plan.relief.filter((r) => ids.includes(r.playerId)),
             restPriority: Object.fromEntries(
               ids.map((id) => {
                 const p = c.players.find((p) => p.playerId === id)!,
@@ -560,10 +601,10 @@ export function recordUsage(c: Career, record: GameRecord) {
   for (const side of ['away', 'home'] as const) {
     const selection = record.selection!.teams[side],
       clubId = selection.clubId;
-    m.clubs[clubId]!.rotationCursor = selection.rotationNext;
+    if (record.competition !== 'farm') m.clubs[clubId]!.rotationCursor = selection.rotationNext;
     for (const p of c.players.filter((p) => p.clubId === clubId && !p.retiredOn)) {
       const u = m.players[p.playerId]!;
-      if (u.level === 'first')
+      if (u.level === (record.competition ?? 'first'))
         u.conditionSamples = [
           ...u.conditionSamples,
           { gameId: record.state.gameId, date, valueMilli: u.condition.conditionMilli },
@@ -604,8 +645,15 @@ export function recordUsage(c: Career, record: GameRecord) {
       skill.familiarity.valueMilli = Math.min(
         skill.familiarity.ceilingMilli,
         skill.familiarity.valueMilli +
-          m.config.familiarityGainMilli +
-          Math.round((m.config.familiarityAptitudeWeightMilli * skill.aptitudeMilli) / 120000),
+          Math.round(
+            (m.config.familiarityGainMilli +
+              Math.round(
+                (m.config.familiarityAptitudeWeightMilli * skill.aptitudeMilli) / 120000,
+              )) *
+              (c.pennant?.config.version === 'reboot-pennant-v6'
+                ? pitchLoad(u.recentPitches, c.pennant.config.farm) / 1000
+                : 1),
+          ),
       );
     }
   }

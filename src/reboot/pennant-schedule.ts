@@ -69,5 +69,26 @@ export function pennantSchedule(c: Career, year: number) {
     played++;
     day.setUTCDate(day.getUTCDate() + 1);
   }
-  return { dates, games };
+  if (cfg.version !== 'reboot-pennant-v6') return { dates, games };
+  const farmGames: CareerGame[] = [];
+  const farmDates = dates.filter((_, i) => i % (cfg.playingDaysPerWeek + 1) < cfg.farm.daysPerWeek);
+  for (let cycle = 0; cycle < cfg.farm.gamesPerOpponent; cycle++) {
+    for (let round = 0; round < 5; round++) {
+      const date = farmDates[cycle * 5 + round];
+      if (!date) throw new Error('二軍日程が共通のシーズン期間を超えています。');
+      const reverse = (cycle + year - c.rules.startYear) % 2;
+      for (const [i, [a, b]] of pairings.flatMap((league) => league[round]!).entries()) {
+        farmGames.push({
+          gameId: `reboot-F${year}-D${dates.indexOf(date) + 1}-G${i + 1}`,
+          date,
+          competition: 'farm',
+          homeClubId: reverse ? b : a,
+          awayClubId: reverse ? a : b,
+          result: null,
+          recordRef: null,
+        });
+      }
+    }
+  }
+  return { dates, games, farmGames };
 }

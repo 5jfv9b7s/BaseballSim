@@ -1,3 +1,4 @@
+import type { Competition } from '../types.ts';
 import { injured } from '../management.ts';
 import { useState } from 'react';
 import { COMMON_ABILITIES, type CommonAbilityCode } from '../../players/abilities.ts';
@@ -31,6 +32,7 @@ export function PlayerDetail({
   initialTab,
   initialPeriod,
   initialKind,
+  initialLevel,
 }: {
   c: Career;
   p: CareerPlayer;
@@ -39,6 +41,7 @@ export function PlayerDetail({
   initialTab: PlayerInfoTab;
   initialPeriod?: RecordPeriod;
   initialKind?: RecordKind;
+  initialLevel?: Competition;
 }) {
   const [tab, setTab] = useState<PlayerInfoTab>(initialTab);
   const date =
@@ -120,6 +123,7 @@ export function PlayerDetail({
           p={p}
           initialPeriod={initialPeriod}
           initialKind={initialKind}
+          initialLevel={initialLevel}
         />
       )}
       {tab === 'development' && (

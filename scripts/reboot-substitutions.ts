@@ -1,3 +1,4 @@
+import { pennantV5Config } from '../config/reboot/pennant.ts';
 import 'fake-indexeddb/auto';
 import { pennantV4Config } from '../config/reboot/pennant.ts';
 import assert from 'node:assert/strict';
@@ -20,7 +21,7 @@ await mkdir(output, { recursive: true });
 for (const seed of process.argv.length > 3
   ? process.argv.slice(3).map(Number)
   : [20261224, 20261225, 311001]) {
-  let c = createCareer('substitutions-' + seed, seed, 'club-h', 'pennant');
+  let c = createCareer('substitutions-' + seed, seed, 'club-h', 'pennant', pennantV5Config);
   if (version === 'v4') {
     c.pennant!.config = structuredClone(pennantV4Config);
     for (const club of Object.values(c.management!.clubs)) delete club.tactics;

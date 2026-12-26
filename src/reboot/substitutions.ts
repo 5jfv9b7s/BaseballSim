@@ -1,3 +1,5 @@
+import { usesSubstitutions } from '../../config/reboot/pennant.ts';
+import { defaultTactics } from '../game/fielder-types.ts';
 import { ensure, integer } from '../engine/validation.ts';
 import type { GameRecord, TeamSide } from '../game/types.ts';
 import type { FielderState } from '../game/fielder-types.ts';
@@ -32,7 +34,7 @@ export function positionFactor(
 
 export function initializeFielders(c: Career, record: GameRecord) {
   const cfg = c.pennant?.config;
-  if (cfg?.version !== 'reboot-pennant-v5') return;
+  if (!usesSubstitutions(cfg)) return;
   const m = c.management!;
   const values: FielderState['values'] = {};
   const team = (side: TeamSide) => {
@@ -52,7 +54,7 @@ export function initializeFielders(c: Career, record: GameRecord) {
           R: Math.round(battingValue(p, 'R') + state),
         },
         rest:
-          !!m.clubs[t.clubId]!.autoRest &&
+          (record.competition === 'farm' || !!m.clubs[t.clubId]!.autoRest) &&
           (p.energyMilli < m.config.restEnergyMilli ||
             p.fatigueMilli >= m.config.restFatigueMilli ||
             m.players[id]!.condition.conditionMilli < m.config.restConditionMilli),
@@ -78,7 +80,11 @@ export function initializeFielders(c: Career, record: GameRecord) {
     return { order: structuredClone(t.lineup), bench: [...bench], removed: [] };
   };
   const tactics = (side: TeamSide) =>
-    structuredClone(m.clubs[record.fixture.teams[side].clubId]!.tactics!);
+    structuredClone(
+      record.competition === 'farm'
+        ? defaultTactics
+        : m.clubs[record.fixture.teams[side].clubId]!.tactics!,
+    );
   record.fielders = {
     version: 'fielder-usage-v1',
     settings: structuredClone(cfg.substitutions),

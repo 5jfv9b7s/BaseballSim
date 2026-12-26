@@ -302,6 +302,7 @@ export interface GameResult {
 }
 
 export interface GameRecord {
+  competition?: 'first' | 'farm';
   fielders?: import('./fielder-types.ts').FielderState;
   selection?: {
     version: 'pregame-selection-v1';

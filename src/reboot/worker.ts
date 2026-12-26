@@ -1,3 +1,4 @@
+import { competitionView } from './competition.ts';
 import {
   beginAdvance,
   dayMatches,
@@ -136,14 +137,19 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
             career.season.phase === 'regular',
             'ホームの進行ボタンから来季の準備へ進んでください。',
           );
-          progress = beginAdvance(career, request.days);
+          const level = request.competition ?? 'first';
+          progress = beginAdvance(competitionView(career, level), request.days);
           publishProgress();
           try {
             for (let day = 0; day < request.days && career.season.phase === 'regular'; day++) {
               if (paused) break;
               const date = career.season.dates[career.season.dayIndex]!;
               if (day > 0) {
-                progress = { ...progress, date, matches: dayMatches(career, date) };
+                progress = {
+                  ...progress,
+                  date,
+                  matches: dayMatches(competitionView(career, level), date),
+                };
                 publishProgress();
               }
               const next = await playDay(
@@ -158,9 +164,9 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
               // 個人能力・過年度・原記録は送らず、確定した当日結果と順位だけ通知する。
               progress = {
                 ...progress,
-                board: scheduleBoard(career),
+                board: scheduleBoard(competitionView(career, level)),
                 completedDays: day + 1,
-                matches: dayMatches(career, date),
+                matches: dayMatches(competitionView(career, level), date),
               };
               publishProgress();
               if (paused) break;

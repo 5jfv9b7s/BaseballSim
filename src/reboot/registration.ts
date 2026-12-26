@@ -1,3 +1,4 @@
+import { farmLines, promotionBonus } from './farm.ts';
 import { usesSelection } from '../../config/reboot/pennant.ts';
 import { applyFormation, currentDate, daysBetween, formationDraft, injured } from './management.ts';
 import {
@@ -75,6 +76,12 @@ export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
   )
     return;
   const d = formationDraft(c, clubId);
+  const farm = cfg.version === 'reboot-pennant-v6' ? farmLines(c.season, cfg.farm).season : null;
+  const rating = (p: CareerPlayer, role: Role) =>
+    roleValue(p, role, cfg) +
+    (!first(p) && farm && cfg.version === 'reboot-pennant-v6'
+      ? promotionBonus(farm.get(p.playerId), !!p.pitches.length, cfg.farm)
+      : 0);
   const reasons = new Map<string, RegistrationReason>();
   const pinned = (p: CareerPlayer) => m.players[p.playerId]!.pin === 'first';
   const rolePlayers = (role: Role) =>
@@ -103,7 +110,7 @@ export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
           if (role === 'starter') return !d.relief.some((r) => r.playerId === p.playerId);
           return role !== 'reliever' || !d.rotation.includes(p.playerId);
         })
-        .sort((a, b) => roleValue(b, role, cfg) - roleValue(a, role, cfg))[0];
+        .sort((a, b) => rating(b, role) - rating(a, role))[0];
       if (!next) return false;
       if (out) {
         ids.delete(out.playerId);
@@ -175,7 +182,7 @@ export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
         const bonus = keep ? 2_000_000 : first(p) ? cfg.registrationMarginMilli : 0;
         const penalty = unavailable(p) ? 500_000 : slumps.has(p) ? cfg.slumpPenaltyMilli : 0;
         const cover = gaps.has(role) && fits(p, role) ? cfg.registrationMarginMilli : 0;
-        return roleValue(p, role, cfg) + bonus + cover - penalty;
+        return rating(p, role) + bonus + cover - penalty;
       });
       const outgoing = current.filter((p) => !selected.includes(p));
       // 直接の交換でない複数枠の割当では、離脱・不調・不足枠の順に主因を記録する。

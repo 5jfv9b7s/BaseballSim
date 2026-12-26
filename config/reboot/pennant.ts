@@ -1,3 +1,4 @@
+import { farmConfig } from './farm.ts';
 import { substitutionConfig } from './substitutions.ts';
 import { prototypeRules } from './prototype.ts';
 
@@ -67,14 +68,25 @@ export const pennantV4Config = {
   pitchDepthWeight: 2,
 };
 
-export const pennantConfig = {
+export const pennantV5Config = {
   ...pennantV4Config,
   version: 'reboot-pennant-v5' as const,
   substitutions: substitutionConfig,
 };
-export type SelectionConfig = typeof pennantV4Config | typeof pennantConfig;
+export const pennantConfig = {
+  ...pennantV5Config,
+  version: 'reboot-pennant-v6' as const,
+  farm: farmConfig,
+};
+export type SelectionConfig =
+  typeof pennantV4Config | typeof pennantV5Config | typeof pennantConfig;
+export function usesSubstitutions(
+  config?: PennantConfig,
+): config is typeof pennantV5Config | typeof pennantConfig {
+  return config?.version === 'reboot-pennant-v5' || config?.version === 'reboot-pennant-v6';
+}
 export function usesSelection(config?: PennantConfig): config is SelectionConfig {
-  return config?.version === 'reboot-pennant-v4' || config?.version === 'reboot-pennant-v5';
+  return config?.version === 'reboot-pennant-v4' || usesSubstitutions(config);
 }
 export function usesFielderWorkload(
   config?: PennantConfig,

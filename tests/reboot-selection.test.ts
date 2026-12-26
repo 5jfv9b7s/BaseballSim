@@ -1,3 +1,4 @@
+import { pennantV5Config } from '../config/reboot/pennant.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCareer, fixtureFor, playDay } from '../src/reboot/career.ts';
@@ -9,7 +10,7 @@ import { pennantConfig as cfg } from '../config/reboot/pennant.ts';
 import { chartLabels } from '../src/reboot/ui/chart-labels.ts';
 
 function setup() {
-  const c = createCareer('test-selection', 20261224, 'club-h', 'pennant');
+  const c = createCareer('test-selection', 20261224, 'club-h', 'pennant', pennantV5Config);
   const game = c.season.games.find(
     (g) => g.date === currentDate(c) && [g.awayClubId, g.homeClubId].includes(c.controlledClubId),
   )!;

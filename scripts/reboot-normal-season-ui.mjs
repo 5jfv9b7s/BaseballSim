@@ -1,10 +1,16 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 const dir = resolve('.tmp/reboot-qa');
 await mkdir(resolve(dir, 'temp'), { recursive: true });
+const reference = resolve(dir, 'farm-v6-311001-results.json.gz');
+await access(reference).catch(() => {
+  throw new Error(
+    '比較データを先に生成してください。node scripts/reboot-farm-bench.ts v6 311001:1',
+  );
+});
 process.env.TEMP = resolve(dir, 'temp');
 process.env.TMP = process.env.TEMP;
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -40,7 +46,7 @@ try {
     waitUntil: 'domcontentloaded',
     timeout: 60000,
   });
-  await page.getByLabel('シード', { exact: true }).fill('20261224');
+  await page.getByLabel('シード', { exact: true }).fill('311001');
   await page.getByRole('button', { name: '新しい球団史を始める', exact: true }).click();
   await wait();
   await nav().getByRole('button', { name: '編成', exact: true }).click();
@@ -49,7 +55,7 @@ try {
   await wait();
   await nav().getByRole('button', { name: '日程', exact: true }).click();
   const beforeRevision = (await reply()).view.storageRevision;
-  stage = 'normal year: 858 actual games';
+  stage = 'normal year: 1578 actual games';
   const progressStart = performance.now();
   await page.getByRole('button', { name: '今季終了まで', exact: true }).click();
   await page
@@ -65,14 +71,14 @@ try {
   assert.equal(before.season.phase, 'offseason');
   assert.equal(before.season.games.filter((g) => g.result).length, 858);
   assert.equal(finished.view.storageRevision, beforeRevision + 1);
-  const node = JSON.parse(
-    gunzipSync(await readFile(resolve(dir, 'long-pennant-v5/career-2026.json.gz'))).toString(
-      'utf8',
-    ),
-  );
+  const node = JSON.parse(gunzipSync(await readFile(reference)).toString('utf8'));
   assert.deepEqual(
     before.season.games.map((g) => g.result),
-    node.season.games.map((g) => g.result),
+    node[0],
+  );
+  assert.deepEqual(
+    before.season.farmGames.map((g) => g.result),
+    node[1],
   );
   const storage = await page.evaluate(async (careerId) => {
     const db = await new Promise((resolve, reject) => {
@@ -94,7 +100,7 @@ try {
       originEstimate: await navigator.storage.estimate(),
     };
   }, before.careerId);
-  assert.equal(storage.gameBlocks, 858);
+  assert.equal(storage.gameBlocks, 1578);
   stage = 'reload actual browser IndexedDB';
   const reloadStart = performance.now();
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -125,6 +131,11 @@ try {
     before.season.games.map((g) => g.result),
   );
   await nav().getByRole('button', { name: '日程', exact: true }).click();
+  assert.deepEqual(after.archives[0].farmGames, before.season.farmGames);
+  await page
+    .getByRole('group', { name: '日程の切替' })
+    .getByRole('button', { name: '二軍' })
+    .click();
   await page.getByLabel('表示年度', { exact: true }).selectOption('2026');
   await page
     .getByRole('region', { name: '自球団の月間日程', exact: true })
@@ -134,13 +145,13 @@ try {
   const raw = (await reply()).game;
   assert.deepEqual(
     raw.result,
-    before.season.games.find((g) => g.gameId === raw.state.gameId).result,
+    before.season.farmGames.find((g) => g.gameId === raw.state.gameId).result,
   );
   await page.screenshot({ path: resolve(dir, 'normal-year-archived-game.png') });
   assert.deepEqual(errors, []);
   const summary = {
     status: 'passed',
-    actualGames: 858,
+    actualGames: 1578,
     nodeResultsIdentical: true,
     simulatedMs,
     reloadMs,
@@ -151,7 +162,7 @@ try {
     pageErrors: errors,
   };
   await writeFile(
-    resolve(dir, 'normal-season-v5-ui-summary.json'),
+    resolve(dir, 'normal-season-v6-ui-summary.json'),
     JSON.stringify(summary, null, 2),
   );
   console.log(JSON.stringify(summary));

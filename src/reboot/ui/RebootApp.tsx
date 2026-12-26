@@ -1,4 +1,7 @@
 import { REBOOT_VERSION } from '../types.ts';
+import { CompetitionSwitch } from './CompetitionSwitch.tsx';
+import { competitionView } from '../competition.ts';
+import type { Competition } from '../types.ts';
 import { PennantCalendar } from './PennantCalendar.tsx';
 import { pennantClubs } from '../../data/reboot/clubs.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -57,6 +60,7 @@ export default function RebootApp() {
   const [formation, setFormation] = useState<FormationDraft | null>(null);
   const [playerId, setPlayerId] = useState('');
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
+  const [level, setLevel] = useState<Competition>('first');
   const [recordCareer, setRecordCareer] = useState(false);
   const [year, setYear] = useState<number | null>(null),
     [game, setGame] = useState<GameRecord | null>(null);
@@ -83,7 +87,7 @@ export default function RebootApp() {
     setBusy(true);
     setBusyKind(command.kind);
     if (command.kind === 'advance' && c) {
-      setProgress(beginAdvance(c, command.days));
+      setProgress(beginAdvance(competitionView(c, command.competition ?? 'first'), command.days));
       setPauseRequested(false);
     }
     setError('');
@@ -148,6 +152,7 @@ export default function RebootApp() {
   useEffect(() => {
     setSeasonFlow(false);
     setYear(null);
+    setLevel('first');
   }, [c?.careerId, c?.season.year]);
   useEffect(() => {
     if (!unsaved && !busy && !formationDirty) return;
@@ -161,7 +166,9 @@ export default function RebootApp() {
   const club = c?.clubs.find((v) => v.clubId === c.controlledClubId);
   const activeYear =
     c && [...c.archives, c.season].find((s) => s.year === year) ? year! : c?.season.year;
-  const selectedSeason = c && [...c.archives, c.season].find((s) => s.year === activeYear);
+  const schedule = c && competitionView(c, level);
+  const selectedSeason =
+    schedule && [...schedule.archives, schedule.season].find((s) => s.year === activeYear);
   async function applyFormation() {
     if (!c?.management || !formation || !formationDirty) return true;
     try {
@@ -301,7 +308,7 @@ export default function RebootApp() {
                     setNewClub('club-h');
                   }}
                 >
-                  <option value="pennant">通常 · 12球団 / 各70人 / 年143試合</option>
+                  <option value="pennant">通常 · 12球団 / 各70人 / 一軍143試合・二軍120試合</option>
                   <option value="managed">短縮 · 4球団 / 各32人 / 年6試合</option>
                 </select>
               </label>
@@ -362,6 +369,9 @@ export default function RebootApp() {
         {c && page === 'schedule' && selectedSeason && (
           <>
             <div className="r-heading">
+              {c.season.farmGames && (
+                <CompetitionSwitch value={level} change={setLevel} label="日程の切替" />
+              )}
               <label>
                 表示年度
                 <select
@@ -595,7 +605,7 @@ export default function RebootApp() {
         )}
         <footer>
           REBOOT {REBOOT_VERSION.replace('reboot-prototype-', '')} ·
-          未校正の架空データです。二軍の実試合・試合中の手動采配・PS・正式表彰・本格的な交渉は工事中。
+          未校正の架空データです。試合中の手動采配・PS・正式表彰・本格的な交渉は工事中。
         </footer>
       </main>
       {target !== null && (
@@ -606,6 +616,7 @@ export default function RebootApp() {
               {target === 366
                 ? '今季の終了まで進めます。'
                 : `最大${target}日、指定日を含めて進めます。`}
+              {c?.season.farmGames && '一軍・二軍を同時に進めます。'}
               進行の終了・一時停止時に自動保存します。
             </p>
             <div className="r-actions">
@@ -617,7 +628,11 @@ export default function RebootApp() {
                 onClick={() => {
                   const days = target;
                   setTarget(null);
-                  void send({ kind: 'advance', days });
+                  void send({
+                    kind: 'advance',
+                    days,
+                    competition: page === 'schedule' ? level : 'first',
+                  });
                 }}
               >
                 進める
@@ -635,7 +650,7 @@ export default function RebootApp() {
             aria-labelledby="r-game"
           >
             <div className="r-heading">
-              <h2 id="r-game">試合記録</h2>
+              <h2 id="r-game">{game.competition === 'farm' ? '二軍' : '一軍'} · 試合記録</h2>
               <button autoFocus onClick={() => setGame(null)}>
                 閉じる
               </button>
@@ -732,7 +747,7 @@ export default function RebootApp() {
       {busy &&
         (busyKind === 'advance' && c && progress ? (
           <ScheduleProgress
-            c={c}
+            c={competitionView(c, progress.board.competition ?? 'first')}
             progress={progress}
             pauseRequested={pauseRequested}
             onPause={pause}

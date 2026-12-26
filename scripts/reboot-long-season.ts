@@ -1,3 +1,4 @@
+import { pennantV5Config } from '../config/reboot/pennant.ts';
 import 'fake-indexeddb/auto';
 import { pennantV2Config, pennantV3Config, pennantV4Config } from '../config/reboot/pennant.ts';
 import assert from 'node:assert/strict';
@@ -31,7 +32,7 @@ const output = process.env.REBOOT_LONG_OUTPUT ?? `.tmp/reboot-qa/${directories[m
 const years = Number(process.env.REBOOT_LONG_YEARS ?? '10');
 assert.ok(Number.isInteger(years) && years >= 1 && years <= 10);
 await mkdir(`${output}/raw`, { recursive: true });
-let c = createCareer('long-pennant-20261224', 20261224, 'club-h', 'pennant');
+let c = createCareer('long-pennant-20261224', 20261224, 'club-h', 'pennant', pennantV5Config);
 // 人間の操作を省略する試験では、自軍の登録自動化だけを明示的にONにする。
 c.management!.clubs[c.controlledClubId]!.autoRegister = true;
 if (model !== 'v5') for (const plan of Object.values(c.management!.clubs)) delete plan.tactics;

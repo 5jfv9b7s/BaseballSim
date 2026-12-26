@@ -1,3 +1,7 @@
+import type { Competition } from '../types.ts';
+import { competitionView } from '../competition.ts';
+import { competitionNames, CompetitionSwitch } from './CompetitionSwitch.tsx';
+import { TeamRecords } from './TeamRecords.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Career } from '../types.ts';
 import { recordIndex, recordRows, type RecordKind, type RecordPeriod } from '../records.ts';
@@ -7,12 +11,13 @@ import { Standings } from './Standings.tsx';
 import { PlayerDetail } from './PlayerDetail.tsx';
 import './records.css';
 
-type Tab = RecordKind | 'standings' | 'members' | 'generations';
+type Tab = RecordKind | 'team' | 'standings' | 'members' | 'generations';
 const labels: [Tab, string][] = [
   ['batting', '打撃'],
   ['pitching', '投手'],
   ['fielding', '守備'],
   ['standings', '順位'],
+  ['team', 'チーム成績'],
   ['generations', '世代別起用'],
   ['members', '年度のメンバー'],
 ];
@@ -21,7 +26,7 @@ export function RecordLimitations() {
     <details className="ra-limitations">
       <summary>指標の定義・取得範囲・今後の実装</summary>
       <p>
-        一軍公式戦の確定試合だけを集計。率は分子・分母を合算して算出し、—
+        選択中の区分の確定試合だけを集計。率は分子・分母を合算して算出し、—
         は未取得・未打席/未登板・分母0です。通算はこの世界で開始した年度以降だけです。
       </p>
       <p>
@@ -30,7 +35,7 @@ export function RecordLimitations() {
       <ul>
         <li>未取得：投手の勝敗・セーブ・ホールド、盗塁・盗塁死・犠打・敬遠・暴投・捕逸。</li>
         <li>
-          今後の集計・実装：投手の先発/完投/完封・投打合算の出場数、二軍・PSの成績、規定打席/投球回、送球等の失策・捕手指標、球種/左右/ゾーン別の詳細集計、FIP・WAR・UZR等。
+          今後の集計・実装：投手の先発/完投/完封・投打合算の出場数、PSの成績、規定打席/投球回、送球等の失策・捕手指標、球種/左右/ゾーン別の詳細集計、FIP・WAR・UZR等。
         </li>
         <li>能力履歴は記録済みの22能力。過去の守備習熟度・上限・調子の日別推移は未保存です。</li>
       </ul>
@@ -58,7 +63,7 @@ export function RecordLimitations() {
   );
 }
 export function RecordsScreen({
-  c,
+  c: source,
   period,
   onPeriod,
 }: {
@@ -66,6 +71,8 @@ export function RecordsScreen({
   period: RecordPeriod;
   onPeriod: (period: RecordPeriod) => void;
 }) {
+  const [level, setLevel] = useState<Competition>('first');
+  const c = competitionView(source, level);
   const [tab, setTab] = useState<Tab>('batting');
   const [search, setSearch] = useState('');
   const [clubId, setClubId] = useState('all');
@@ -79,10 +86,12 @@ export function RecordsScreen({
   const currentPlayers = useMemo(() => new Map(c.players.map((p) => [p.playerId, p])), [c]);
   const data = useMemo(() => recordRows(c, period), [c, period]);
   const metrics =
-    tab === 'standings' || tab === 'members' || tab === 'generations' ? [] : RECORD_METRICS[tab];
+    tab === 'team' || tab === 'standings' || tab === 'members' || tab === 'generations'
+      ? []
+      : RECORD_METRICS[tab];
   const metric = metrics.find((v) => v.key === sort.key) ?? metrics[0];
   const rows = useMemo(() => {
-    if (tab === 'generations' || tab === 'standings') return [];
+    if (tab === 'team' || tab === 'generations' || tab === 'standings') return [];
     const q = search.normalize('NFKC').trim().toLowerCase();
     return data
       .filter((row) => {
@@ -140,7 +149,12 @@ export function RecordsScreen({
     setTab(value);
     setPage(0);
     setMinimum(0);
-    if (value !== 'standings' && value !== 'members' && value !== 'generations') {
+    if (
+      value !== 'team' &&
+      value !== 'standings' &&
+      value !== 'members' &&
+      value !== 'generations'
+    ) {
       const first = RECORD_METRICS[value][0]!;
       setSort({ key: first.key, ascending: !!first.ascending });
     }
@@ -151,17 +165,33 @@ export function RecordsScreen({
     <section className="ra-records-screen" aria-label="全球団の成績閲覧">
       <div className="r-heading">
         <div>
-          <h2>全球団の個人成績</h2>
+          <h2>
+            {tab === 'team'
+              ? 'チーム成績'
+              : tab === 'standings'
+                ? 'リーグ順位'
+                : '全球団の個人成績'}
+          </h2>
           <p className="ra-asof">
-            一軍公式戦 ·{' '}
+            {competitionNames[level]}公式戦 ·{' '}
             {period === 'career'
               ? '世界内の全年度合算'
               : seasonInfo?.confirmedDate
                 ? `${seasonInfo.confirmedDate} 全試合終了時点`
                 : `${period}年度・記録なし`}{' '}
-            · 規定未判定
+            {(tab === 'batting' || tab === 'pitching') && '· 規定未判定'}
           </p>
         </div>
+        {source.season.farmGames && (
+          <CompetitionSwitch
+            label="成績の切替"
+            value={level}
+            change={(value) => {
+              setLevel(value);
+              setPage(0);
+            }}
+          />
+        )}
         <label>
           表示年度
           <select
@@ -188,7 +218,9 @@ export function RecordsScreen({
           </button>
         ))}
       </div>
-      {tab === 'generations' ? (
+      {tab === 'team' ? (
+        <TeamRecords c={c} period={period} />
+      ) : tab === 'generations' ? (
         <GenerationReport
           c={c}
           period={period}
@@ -433,7 +465,8 @@ export function RecordsScreen({
           </header>
           <PlayerDetail
             key={detail.playerId}
-            c={c}
+            c={source}
+            initialLevel={level}
             p={detail}
             disabled={true}
             send={async () => {}}

@@ -1,0 +1,547 @@
+[
+  {
+    "seed": 20261224,
+    "version": "v5",
+    "year": 2026,
+    "young": 313,
+    "youngGrowth": 18.24247284345048,
+    "promotions": 266,
+    "youngPromoted": 93,
+    "retiring": 13,
+    "first": {
+      "games": 858,
+      "batters": 239,
+      "pitchers": 242,
+      "avg": 0.2988119561104805,
+      "era": 2.394184786074093,
+      "avgDistribution": [
+        0.2550091074681239,
+        0.2982456140350877,
+        0.3431372549019608
+      ],
+      "eraDistribution": [
+        1.4464285714285714,
+        2.3823529411764706,
+        3.375
+      ],
+      "runsPerTeam": 2.562937062937063,
+      "youngPA": 26110,
+      "youngOuts": 16976,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "farm": null,
+    "seconds": 78.772109,
+    "cpuSeconds": 21.875,
+    "loadSeconds": 0.22755359999999927,
+    "storage": {
+      "blocks": 862,
+      "rawBytes": 1291599745,
+      "compressedBytes": 72779186,
+      "gameBytes": 71218396,
+      "snapshots": 2
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 20261224,
+    "version": "v5",
+    "year": 2027,
+    "young": 283,
+    "youngGrowth": 18.301151943462894,
+    "promotions": 225,
+    "youngPromoted": 75,
+    "retiring": 41,
+    "first": {
+      "games": 858,
+      "batters": 234,
+      "pitchers": 241,
+      "avg": 0.30545410642600584,
+      "era": 2.556796344536021,
+      "avgDistribution": [
+        0.2549800796812749,
+        0.3039443155452436,
+        0.345088161209068
+      ],
+      "eraDistribution": [
+        1.3660714285714286,
+        2.506631299734748,
+        3.576158940397351
+      ],
+      "runsPerTeam": 2.7004662004662006,
+      "youngPA": 23983,
+      "youngOuts": 17070,
+      "newPA": 493,
+      "newOuts": 296
+    },
+    "farm": null,
+    "seconds": 83.36323469999999,
+    "cpuSeconds": 21.046,
+    "loadSeconds": 0.8523271999999997,
+    "storage": {
+      "blocks": 1724,
+      "rawBytes": 2588773784,
+      "compressedBytes": 146201485,
+      "gameBytes": 142749711,
+      "snapshots": 4
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 20261224,
+    "version": "v5",
+    "year": 2028,
+    "young": 279,
+    "youngGrowth": 18.367960573476708,
+    "promotions": 217,
+    "youngPromoted": 71,
+    "retiring": 40,
+    "first": {
+      "games": 858,
+      "batters": 223,
+      "pitchers": 234,
+      "avg": 0.3049233276986235,
+      "era": 2.555591197793033,
+      "avgDistribution": [
+        0.25693160813308685,
+        0.3047091412742382,
+        0.34923664122137404
+      ],
+      "eraDistribution": [
+        1.4727272727272727,
+        2.5808823529411766,
+        3.3540372670807455
+      ],
+      "runsPerTeam": 2.7156177156177157,
+      "youngPA": 19196,
+      "youngOuts": 16435,
+      "newPA": 1814,
+      "newOuts": 336
+    },
+    "farm": null,
+    "seconds": 103.8474229,
+    "cpuSeconds": 21.094,
+    "loadSeconds": 1.1085484999999753,
+    "storage": {
+      "blocks": 2586,
+      "rawBytes": 3883485357,
+      "compressedBytes": 219655327,
+      "gameBytes": 214032109,
+      "snapshots": 6
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 20261224,
+    "version": "v6",
+    "year": 2026,
+    "young": 313,
+    "youngGrowth": 19.12025559105431,
+    "promotions": 315,
+    "youngPromoted": 106,
+    "retiring": 13,
+    "first": {
+      "games": 858,
+      "batters": 253,
+      "pitchers": 257,
+      "avg": 0.2974291925749122,
+      "era": 2.452191150140677,
+      "avgDistribution": [
+        0.24867724867724866,
+        0.2993762993762994,
+        0.34418604651162793
+      ],
+      "eraDistribution": [
+        1.4555256064690028,
+        2.5,
+        3.688953488372093
+      ],
+      "runsPerTeam": 2.599067599067599,
+      "youngPA": 25971,
+      "youngOuts": 16561,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "farm": {
+      "games": 720,
+      "batters": 294,
+      "pitchers": 325,
+      "avg": 0.2761876605258782,
+      "era": 1.7552854122621564,
+      "avgDistribution": [
+        0.23115577889447236,
+        0.2777777777777778,
+        0.32298136645962733
+      ],
+      "eraDistribution": [
+        0.801980198019802,
+        1.7532467532467533,
+        2.9076923076923076
+      ],
+      "runsPerTeam": 1.9125,
+      "youngPA": 20457,
+      "youngOuts": 16535,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "seconds": 194.1604138,
+    "cpuSeconds": 39.094,
+    "loadSeconds": 0.5030220999999728,
+    "storage": {
+      "blocks": 1582,
+      "rawBytes": 2359232228,
+      "compressedBytes": 132551860,
+      "gameBytes": 130436032,
+      "snapshots": 2
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 20261224,
+    "version": "v6",
+    "year": 2027,
+    "young": 283,
+    "youngGrowth": 19.2552332155477,
+    "promotions": 259,
+    "youngPromoted": 93,
+    "retiring": 41,
+    "first": {
+      "games": 858,
+      "batters": 239,
+      "pitchers": 253,
+      "avg": 0.30256332243097284,
+      "era": 2.5764243699282985,
+      "avgDistribution": [
+        0.2512690355329949,
+        0.3042168674698795,
+        0.35135135135135137
+      ],
+      "eraDistribution": [
+        1.5739910313901346,
+        2.475,
+        3.708791208791209
+      ],
+      "runsPerTeam": 2.726689976689977,
+      "youngPA": 23198,
+      "youngOuts": 16771,
+      "newPA": 523,
+      "newOuts": 323
+    },
+    "farm": {
+      "games": 720,
+      "batters": 280,
+      "pitchers": 328,
+      "avg": 0.2851605555147329,
+      "era": 2.030964377041294,
+      "avgDistribution": [
+        0.22942643391521197,
+        0.28668941979522183,
+        0.33620689655172414
+      ],
+      "eraDistribution": [
+        1.0041322314049588,
+        1.9285714285714286,
+        3.122448979591837
+      ],
+      "runsPerTeam": 2.175,
+      "youngPA": 19567,
+      "youngOuts": 13960,
+      "newPA": 1927,
+      "newOuts": 309
+    },
+    "seconds": 169.4544575,
+    "cpuSeconds": 37.453,
+    "loadSeconds": 0.9315652999999584,
+    "storage": {
+      "blocks": 3164,
+      "rawBytes": 4722582010,
+      "compressedBytes": 265883789,
+      "gameBytes": 261310814,
+      "snapshots": 4
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 20261224,
+    "version": "v6",
+    "year": 2028,
+    "young": 279,
+    "youngGrowth": 19.120329749103952,
+    "promotions": 264,
+    "youngPromoted": 85,
+    "retiring": 40,
+    "first": {
+      "games": 858,
+      "batters": 236,
+      "pitchers": 240,
+      "avg": 0.3058093406263148,
+      "era": 2.6368828179939054,
+      "avgDistribution": [
+        0.24545454545454545,
+        0.3022113022113022,
+        0.35772357723577236
+      ],
+      "eraDistribution": [
+        1.588235294117647,
+        2.592,
+        3.8725099601593627
+      ],
+      "runsPerTeam": 2.7832167832167833,
+      "youngPA": 18895,
+      "youngOuts": 16606,
+      "newPA": 1705,
+      "newOuts": 307
+    },
+    "farm": {
+      "games": 720,
+      "batters": 283,
+      "pitchers": 322,
+      "avg": 0.29013173608686865,
+      "era": 2.248451953214586,
+      "avgDistribution": [
+        0.23148148148148148,
+        0.2853881278538813,
+        0.3425287356321839
+      ],
+      "eraDistribution": [
+        1.255813953488372,
+        2.329073482428115,
+        3.4468085106382977
+      ],
+      "runsPerTeam": 2.3895833333333334,
+      "youngPA": 19400,
+      "youngOuts": 12283,
+      "newPA": 6241,
+      "newOuts": 2519
+    },
+    "seconds": 139.21210399999998,
+    "cpuSeconds": 37.046,
+    "loadSeconds": 1.2380656999999773,
+    "storage": {
+      "blocks": 4746,
+      "rawBytes": 7103022035,
+      "compressedBytes": 400126247,
+      "gameBytes": 392802575,
+      "snapshots": 6
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 20261225,
+    "version": "v5",
+    "year": 2026,
+    "young": 313,
+    "youngGrowth": 18.325188498402568,
+    "promotions": 273,
+    "youngPromoted": 103,
+    "retiring": 13,
+    "first": {
+      "games": 858,
+      "batters": 236,
+      "pitchers": 247,
+      "avg": 0.297862031373024,
+      "era": 2.269538631393448,
+      "avgDistribution": [
+        0.252,
+        0.2985971943887776,
+        0.3380952380952381
+      ],
+      "eraDistribution": [
+        1.2857142857142858,
+        2.1838235294117645,
+        3.4838709677419355
+      ],
+      "runsPerTeam": 2.425990675990676,
+      "youngPA": 25966,
+      "youngOuts": 18287,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "farm": null,
+    "seconds": 119.66708990000002,
+    "cpuSeconds": 24.828,
+    "loadSeconds": 0.28460370000003604,
+    "storage": {
+      "blocks": 862,
+      "rawBytes": 1294701433,
+      "compressedBytes": 72901421,
+      "gameBytes": 71334680,
+      "snapshots": 2
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 20261225,
+    "version": "v6",
+    "year": 2026,
+    "young": 313,
+    "youngGrowth": 19.228504792332267,
+    "promotions": 319,
+    "youngPromoted": 110,
+    "retiring": 13,
+    "first": {
+      "games": 858,
+      "batters": 244,
+      "pitchers": 263,
+      "avg": 0.29747189736296653,
+      "era": 2.31919770773639,
+      "avgDistribution": [
+        0.25,
+        0.2980251346499102,
+        0.3371824480369515
+      ],
+      "eraDistribution": [
+        1.3429319371727748,
+        2.232,
+        3.5252225519287834
+      ],
+      "runsPerTeam": 2.474941724941725,
+      "youngPA": 25827,
+      "youngOuts": 18228,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "farm": {
+      "games": 720,
+      "batters": 293,
+      "pitchers": 325,
+      "avg": 0.2749095206440653,
+      "era": 1.7594409454746192,
+      "avgDistribution": [
+        0.2215568862275449,
+        0.2709251101321586,
+        0.32432432432432434
+      ],
+      "eraDistribution": [
+        0.7448275862068966,
+        1.6701030927835052,
+        2.7457627118644066
+      ],
+      "runsPerTeam": 1.9215277777777777,
+      "youngPA": 19610,
+      "youngOuts": 15951,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "seconds": 141.6119721,
+    "cpuSeconds": 33.469,
+    "loadSeconds": 0.5381301000000677,
+    "storage": {
+      "blocks": 1582,
+      "rawBytes": 2367634446,
+      "compressedBytes": 133042556,
+      "gameBytes": 130914977,
+      "snapshots": 2
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 311001,
+    "version": "v5",
+    "year": 2026,
+    "young": 313,
+    "youngGrowth": 18.323884984025568,
+    "promotions": 253,
+    "youngPromoted": 93,
+    "retiring": 13,
+    "first": {
+      "games": 858,
+      "batters": 239,
+      "pitchers": 245,
+      "avg": 0.29934344577767713,
+      "era": 2.369653509328595,
+      "avgDistribution": [
+        0.256,
+        0.29793510324483774,
+        0.34464285714285714
+      ],
+      "eraDistribution": [
+        1.4210526315789473,
+        2.289473684210526,
+        3.5
+      ],
+      "runsPerTeam": 2.5221445221445222,
+      "youngPA": 26859,
+      "youngOuts": 17076,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "farm": null,
+    "seconds": 78.1155656,
+    "cpuSeconds": 20.641,
+    "loadSeconds": 0.2499493000000075,
+    "storage": {
+      "blocks": 862,
+      "rawBytes": 1300841253,
+      "compressedBytes": 73163980,
+      "gameBytes": 71601411,
+      "snapshots": 2
+    },
+    "collisions": 0
+  },
+  {
+    "seed": 311001,
+    "version": "v6",
+    "year": 2026,
+    "young": 313,
+    "youngGrowth": 19.228376996805107,
+    "promotions": 293,
+    "youngPromoted": 113,
+    "retiring": 13,
+    "first": {
+      "games": 858,
+      "batters": 250,
+      "pitchers": 256,
+      "avg": 0.2994280553883203,
+      "era": 2.3619935324329466,
+      "avgDistribution": [
+        0.25,
+        0.29981378026070765,
+        0.33805668016194335
+      ],
+      "eraDistribution": [
+        1.4046242774566473,
+        2.3142857142857145,
+        3.453488372093023
+      ],
+      "runsPerTeam": 2.5332167832167833,
+      "youngPA": 26864,
+      "youngOuts": 17604,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "farm": {
+      "games": 720,
+      "batters": 277,
+      "pitchers": 316,
+      "avg": 0.2787969204700335,
+      "era": 1.8393351103958155,
+      "avgDistribution": [
+        0.2366412213740458,
+        0.2744186046511628,
+        0.3310580204778157
+      ],
+      "eraDistribution": [
+        0.9473684210526315,
+        1.8270676691729324,
+        2.9076923076923076
+      ],
+      "runsPerTeam": 2.0104166666666665,
+      "youngPA": 20139,
+      "youngOuts": 16193,
+      "newPA": 0,
+      "newOuts": 0
+    },
+    "seconds": 149.5831663,
+    "cpuSeconds": 37.75,
+    "loadSeconds": 0.530367099999974,
+    "storage": {
+      "blocks": 1582,
+      "rawBytes": 2374198912,
+      "compressedBytes": 133265143,
+      "gameBytes": 131143252,
+      "snapshots": 2
+    },
+    "collisions": 0
+  }
+]

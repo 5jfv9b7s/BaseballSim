@@ -217,8 +217,9 @@ export function HomeDashboard({
                   今日の試合へ <span aria-hidden="true">▶</span>
                 </button>
                 <small>
-                  自動試合 · 当日の全{c.season.games.filter((g) => g.date === date).length}
-                  試合を進行
+                  自動試合 · 一軍{c.season.games.filter((g) => g.date === date).length}試合
+                  {c.season.farmGames &&
+                    ` ／ 二軍${c.season.farmGames.filter((g) => g.date === date).length}試合`}
                 </small>
                 <button className="rh-edit" onClick={() => onNavigate('lineup')}>
                   オーダーを確認 →

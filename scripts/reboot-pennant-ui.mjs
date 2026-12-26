@@ -80,7 +80,8 @@ try {
   assert.equal(c.players.length, 840);
   assert.equal(c.season.games.length, 858);
   console.log('normal play created');
-  assert.equal(c.pennant.config.version, 'reboot-pennant-v5');
+  assert.equal(c.pennant.config.version, 'reboot-pennant-v6');
+  assert.equal(c.season.farmGames.length, 720);
   await nav().getByRole('button', { name: '編成', exact: true }).click();
   const panel = page.getByRole('region', { name: '選択選手情報' });
   const field = panel.getByRole('region', { name: '野手の守備情報' });
@@ -203,6 +204,33 @@ try {
   await page.locator('.rf-logs li').first().waitFor();
   assert.ok(!(await page.locator('.rf-logs').innerText()).includes('未記録'));
   assert.equal(final.view.career.season.games.filter((g) => g.result).length, 6);
+  assert.equal(final.view.career.season.farmGames.filter((g) => g.result).length, 6);
+  const button = (root, name) => root.getByRole('button', { name, exact: true });
+  const switchLevel = async (label, level) =>
+    button(page.getByRole('group', { name: label, exact: true }), level).click();
+  await page.locator('[aria-label="二軍野手"] [data-player-id] button').first().click();
+  await page.getByLabel('二軍の直近成績').waitFor();
+  await button(nav(), '日程').click();
+  await switchLevel('日程の切替', '二軍');
+  assert.match(await page.locator('.rs-standings caption').innerText(), /二軍順位/);
+  const calendar = page.getByRole('region', { name: '自球団の月間日程' });
+  await calendar.getByRole('button', { name: /2026-04-01/ }).click();
+  await wait();
+  await page.getByRole('heading', { name: '二軍 · 試合記録' }).waitFor();
+  assert.equal(await page.evaluate(() => window.__qa.replies.at(-1).game.competition), 'farm');
+  await button(page, '閉じる').click();
+  await calendar.getByRole('button', { name: /2026-04-02/ }).click();
+  await button(confirm, '進める').click();
+  await wait();
+  const second = await page.evaluate(() => window.__qa.replies.at(-1));
+  assert.ok(second.ok, second.error);
+  assert.equal(second.view.career.season.games.filter((g) => g.result).length, 12);
+  assert.equal(second.view.career.season.farmGames.filter((g) => g.result).length, 12);
+  assert.equal(
+    await page.evaluate(() => window.__qa.progress.at(-1).progress.board.competition),
+    'farm',
+  );
+  console.log('farm day and raw record verified');
   assert.ok(
     (await page.evaluate(() => window.__qa.progress)).some(
       (p) => p.progress.board.completedGames === 6,
@@ -217,6 +245,18 @@ try {
       .count(),
     2,
   );
+  await switchLevel('成績の切替', '二軍');
+  await button(page, 'チーム成績').click();
+  assert.equal(await page.locator('.rc-club-stats tbody tr').count(), 12);
+  await page.screenshot({ path: resolve(dir, 'farm-team.png') });
+  await button(page, '打撃').click();
+  await page.locator('.ra-record-table tbody button').first().click();
+  const stats = page.getByLabel('年度別・通算成績', { exact: true });
+  await stats.waitFor();
+  assert.match(await stats.innerText(), /二軍公式戦/);
+  await switchLevel('選手成績の切替', '一軍');
+  assert.match(await stats.innerText(), /一軍公式戦/);
+  await button(page, '一覧へ戻る').click();
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     for (const name of ['ホーム', '編成', '選手', '日程', '年度記録']) {
@@ -234,7 +274,10 @@ try {
     reload: true,
     normalRoster: 840,
     leagueTables: 2,
-    actualGames: 6,
+    actualGames: 24,
+    farmDay: true,
+    farmRaw: true,
+    farmPlayerStats: true,
     saveAtEnd: true,
     pageErrors: errors,
   };

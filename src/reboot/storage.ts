@@ -1,3 +1,4 @@
+import { allGames } from './competition.ts';
 import Dexie, { type Table } from 'dexie';
 import { sha256 } from '../storage/canonical.ts';
 import { validateCareer, careerDate } from './career.ts';
@@ -145,9 +146,15 @@ export async function saveCareer(
 ) {
   validateCareer(current);
   const pendingIds = new Set(games.map((g) => g.gameId));
+  const copyGames = (games: Career['season']['games']) =>
+    games.map((g) => (pendingIds.has(g.gameId) ? { ...g } : g));
   const copySeason = (season: Career['season']) =>
-    season.games.some((g) => pendingIds.has(g.gameId))
-      ? { ...season, games: season.games.map((g) => (pendingIds.has(g.gameId) ? { ...g } : g)) }
+    allGames(season).some((g) => pendingIds.has(g.gameId))
+      ? {
+          ...season,
+          games: copyGames(season.games),
+          ...(season.farmGames ? { farmGames: copyGames(season.farmGames) } : {}),
+        }
       : season;
   // 保存で変更するのは新しい原記録の参照だけ。選手・確定済み集計は複製しない。
   const career: Career = {
@@ -156,7 +163,7 @@ export async function saveCareer(
     archives: current.archives.map(copySeason),
   };
   const targets = new Map(
-    [...career.archives, career.season].flatMap((s) => s.games).map((g) => [g.gameId, g]),
+    [...career.archives, career.season].flatMap(allGames).map((g) => [g.gameId, g]),
   );
   const packed: Block[] = [];
   for (const game of games) {
@@ -170,9 +177,7 @@ export async function saveCareer(
     target.recordRef = block.blockId;
     packed.push(block);
   }
-  const completed = [...career.archives, career.season]
-    .flatMap((s) => s.games)
-    .filter((g) => g.result);
+  const completed = [...career.archives, career.season].flatMap(allGames).filter((g) => g.result);
   ensure(
     completed.every((g) => g.recordRef),
     '完了試合の原記録が不足しています。',
@@ -337,7 +342,7 @@ export async function loadCareer(careerId: string, slot: SaveSlot) {
 }
 export async function readGame(career: Career, gameId: string) {
   const game = [...career.archives, career.season]
-    .flatMap((s) => s.games)
+    .flatMap(allGames)
     .find((g) => g.gameId === gameId);
   ensure(game?.result && game.recordRef, '保存済みの試合を選択してください。');
   const db = database();
@@ -349,8 +354,10 @@ export async function readGame(career: Career, gameId: string) {
     );
     const record = (await unpack(block)) as GameBlock['record'];
     ensure(
-      record.state?.gameId === gameId && record.result?.gameId === gameId,
-      '原記録の試合IDが一致しません。',
+      record.state?.gameId === gameId &&
+        record.result?.gameId === gameId &&
+        (record.competition ?? 'first') === (game.competition ?? 'first'),
+      '原記録の試合IDまたは一軍・二軍の区分が一致しません。',
     );
     return record;
   } finally {

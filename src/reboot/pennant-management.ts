@@ -190,6 +190,7 @@ export function finishPennantDay(
         c.pennant.injuries.push({ playerId: p.playerId, ...u.injury });
       }
     }
+    if (cfg.version === 'reboot-pennant-v6' && loads.has(p.playerId)) continue;
     // 非出場日の練習だけを加算する。実戦経験との二重計上や架空の守備記録は作らない。
     const pos = p.profile.primaryPosition;
     if (pos === 'DH' || injured(c, p.playerId, date) || p.training === 'rest') continue;

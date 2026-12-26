@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.4.0';
+export const REBOOT_VERSION = 'reboot-prototype-0.5.0';
 export interface CareerPlayer {
   playerId: string;
   familyName: string;
@@ -54,7 +54,9 @@ export interface CareerClub {
   lineup: Team['lineup'];
   pitcherIds: string[];
 }
+export type Competition = 'first' | 'farm';
 export interface CareerGame {
+  competition?: Competition;
   gameId: string;
   date: string;
   homeClubId: string;
@@ -69,6 +71,7 @@ export interface CareerSeason {
   dayIndex: number;
   dates: string[];
   games: CareerGame[];
+  farmGames?: CareerGame[];
   rosterAtStart: { playerId: string; clubId: string; name: string; salaryYen: number }[];
   retiringIds: string[];
   recruits: CareerPlayer[];
@@ -130,7 +133,7 @@ export interface CareerView {
 export type RebootCommand =
   | { kind: 'query' }
   | { kind: 'new'; seed: number; controlledClubId: string; mode?: 'managed' | 'pennant' }
-  | { kind: 'advance'; days: number }
+  | { kind: 'advance'; days: number; competition?: Competition }
   | { kind: 'formation'; draft: FormationDraft }
   | { kind: 'lineup'; slot: number; playerId: string }
   | { kind: 'training'; playerId: string; training: CareerPlayer['training'] }

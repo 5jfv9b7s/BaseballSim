@@ -1,3 +1,4 @@
+import { pennantV5Config } from '../config/reboot/pennant.ts';
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { sha256 } from '../src/storage/canonical.ts';
@@ -11,7 +12,8 @@ import { fieldingFit } from '../src/reboot/management.ts';
 import { autoManageClub, finishPennantDay } from '../src/reboot/pennant-management.ts';
 import { saveCareer, loadCareer, prepareGames, readGame } from '../src/reboot/storage.ts';
 
-const create = (id = 'pennant-test') => createCareer(id, 20261224, 'club-h', 'pennant');
+const create = (id = 'pennant-test') =>
+  createCareer(id, 20261224, 'club-h', 'pennant', pennantV5Config);
 test('12球団・2リーグ・各70人、143試合、対戦25/3、ホーム71/72、休養日', () => {
   const c = create();
   assert.equal(c.players.length, 840);

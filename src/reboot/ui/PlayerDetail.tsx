@@ -1,3 +1,4 @@
+import { factorNames } from '../retirement.ts';
 import type { Competition } from '../types.ts';
 import { injured } from '../management.ts';
 import { useState } from 'react';
@@ -43,6 +44,12 @@ export function PlayerDetail({
   initialKind?: RecordKind;
   initialLevel?: Competition;
 }) {
+  const reports = [...c.archives, c.season].flatMap(
+    (s) =>
+      s.exitLog?.requests
+        .filter((r) => r.playerId === p.playerId)
+        .map((r) => ({ ...r, year: s.year })) ?? [],
+  );
   const departed = p.retiredOn ?? p.releasedOn;
   const [tab, setTab] = useState<PlayerInfoTab>(initialTab);
   const date =
@@ -161,6 +168,44 @@ export function PlayerDetail({
                 ))}
               </select>
             </label>
+          )}
+          {reports.length > 0 && (
+            <section aria-label="引退と残留交渉の履歴">
+              <h3>引退申し出・残留交渉</h3>
+              {reports.map((r) => (
+                <details key={r.year}>
+                  <summary>
+                    {r.year}年 · {r.age}歳　{factorNames[r.reason]} ／{' '}
+                    {
+                      {
+                        requested: '交渉前',
+                        retired: '引退',
+                        declined: '残留交渉不成立・引退',
+                        stayed: '残留承諾',
+                        protected: '人数確保のため保留',
+                      }[r.outcome]
+                    }
+                  </summary>
+                  <p>
+                    直近{r.usage.length}年の稼働率（新しい順）{' '}
+                    {r.usage.map((u) => Math.round(u * 100) + '%').join('・')} ／ 負傷合計{' '}
+                    {r.injuredDays}日
+                  </p>
+                  <p>
+                    引退判定 {(r.chance * 100).toFixed(2)}%　
+                    {Object.entries(r.factors)
+                      .map(
+                        ([key, v]) =>
+                          factorNames[key as keyof typeof factorNames] +
+                          ' ' +
+                          (v * 100).toFixed(2) +
+                          '%',
+                      )
+                      .join(' ／ ')}
+                  </p>
+                </details>
+              ))}
+            </section>
           )}
           <AbilityHistory p={p} date={date} />
           <div className="r-table">

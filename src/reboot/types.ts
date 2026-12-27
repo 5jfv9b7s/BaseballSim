@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.6.0';
+export const REBOOT_VERSION = 'reboot-prototype-0.6.1';
 export interface CareerPlayer {
   playerId: string;
   familyName: string;
@@ -66,6 +66,13 @@ export interface CareerGame {
   recordRef: string | null;
 }
 export interface CareerSeason {
+  /** 過年度の表示用。原本は別の年度ブロックから取得する。 */
+  summary?: {
+    fullRef: string;
+    summaryRef?: string;
+    first: import('./records.ts').PlayerRecord[];
+    farm: import('./records.ts').PlayerRecord[];
+  };
   seasonId: string;
   year: number;
   phase: 'regular' | 'offseason';
@@ -75,11 +82,13 @@ export interface CareerSeason {
   farmGames?: CareerGame[];
   rosterAtStart: { playerId: string; clubId: string; name: string; salaryYen: number }[];
   retiringIds: string[];
+  exitLog?: import('./retirement.ts').ExitLog;
   recruits: CareerPlayer[];
   draft?: import('./draft-types.ts').DraftState;
 }
 export interface Career {
   format: 'reboot-career-v1';
+  retirementRules?: typeof import('../../config/reboot/retirement.ts').retirementRules;
   draftConfig?: import('../../config/reboot/draft.ts').DraftRules;
   /** 無い保存はR1のまま実行し、黙って新制度へ変換しない。 */
   management?: CareerManagement;
@@ -135,6 +144,8 @@ export interface CareerView {
 }
 export type RebootCommand =
   | { kind: 'query' }
+  | { kind: 'export' | 'convert'; careerId: string; slot: SaveSlot }
+  | { kind: 'import'; file: Blob }
   | { kind: 'new'; seed: number; controlledClubId: string; mode?: 'managed' | 'pennant' }
   | { kind: 'advance'; days: number; competition?: Competition }
   | { kind: 'formation'; draft: FormationDraft }
@@ -154,6 +165,8 @@ export type RebootResponse = {
   view: CareerView | null;
   plays: SavedPlay[];
   game?: GameRecord;
+  backup?: Blob;
+  notice?: string;
 };
 
 export interface FormationDraft {

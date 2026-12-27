@@ -4,7 +4,8 @@ import type { DraftAction } from '../draft-types.ts';
 import { canField, retained, playingStrength } from '../draft.ts';
 import { ageOn } from '../age.ts';
 import { FIELD_POSITIONS } from '../../players/abilities.ts';
-import { playerName, money } from './format.ts';
+import { factorNames } from '../retirement.ts';
+import { playerName, money, salaryText, salaryToYen } from './format.ts';
 import { ScoutCard, ProspectList } from './DraftPlayers.tsx';
 import { DraftResults } from './DraftResults.tsx';
 import { PositionBadge } from './PlayerPlate.tsx';
@@ -118,12 +119,13 @@ export function DraftRoom({
   const accepted = ownPicks.filter((p) => p.signed !== false && !declined.includes(p.playerId));
   const additions = accepted.map((p) => d.pool.find((t) => t.playerId === p.playerId)!);
   const payroll = Object.fromEntries(
-    players.map((p) => [p.playerId, changes[p.playerId] ?? String(p.contracts.at(-1)!.salaryYen)]),
+    players.map((p) => [
+      p.playerId,
+      changes[p.playerId] ?? salaryText(p.contracts.at(-1)!.salaryYen),
+    ]),
   );
-  const valid = Object.values(payroll).every(
-    (v) => /^(0|[1-9][0-9]*)$/.test(v) && Number.isSafeInteger(Number(v)),
-  );
-  const salary = Object.values(payroll).reduce((n, v) => n + Number(v), 0);
+  const valid = Object.values(payroll).every((v) => Number.isSafeInteger(salaryToYen(v)));
+  const salary = Object.values(payroll).reduce((n, v) => n + salaryToYen(v), 0);
   const rookiePay = additions.reduce((n, q) => n + q.askingYen, 0);
   const left = club.cashYen - salary - rookiePay;
   const room = limits.roster - players.length - additions.length;
@@ -359,13 +361,14 @@ export function DraftRoom({
                       <th>選手</th>
                       <th>年齢</th>
                       <th>現年俸</th>
-                      <th>{depart ? '退団区分' : '来季年俸（円）'}</th>
+                      <th>{depart ? '退団区分' : '来季年俸（万円）'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(depart ? roster : players).map((p) => {
                       const id = p.playerId,
                         retiring = c.season.retiringIds.includes(id);
+                      const request = c.season.exitLog?.requests.find((r) => r.playerId === id);
                       return (
                         <tr key={id} data-depart={retiring || release.includes(id)}>
                           <th>
@@ -375,7 +378,28 @@ export function DraftRoom({
                           <td>{money(p.contracts.at(-1)!.salaryYen)}</td>
                           <td>
                             {depart ? (
-                              retiring ? (
+                              request ? (
+                                <div className="rd-retire">
+                                  <strong>
+                                    {request.outcome === 'stayed'
+                                      ? '残留承諾'
+                                      : request.outcome === 'declined'
+                                        ? '交渉不成立・引退'
+                                        : request.outcome === 'protected'
+                                          ? '人数確保のため保留'
+                                          : '引退申し出'}
+                                  </strong>
+                                  <small>{factorNames[request.reason]}</small>
+                                  {request.outcome === 'requested' && (
+                                    <button
+                                      disabled={disabled}
+                                      onClick={() => setConfirm({ kind: 'retain', playerId: id })}
+                                    >
+                                      残留交渉
+                                    </button>
+                                  )}
+                                </div>
+                              ) : retiring ? (
                                 <strong>引退</strong>
                               ) : (
                                 <label>
@@ -396,7 +420,7 @@ export function DraftRoom({
                               <input
                                 value={payroll[id]}
                                 aria-label={playerName(p) + 'の来季年俸'}
-                                inputMode="numeric"
+                                inputMode="decimal"
                                 onChange={(e) => {
                                   setChanges({ ...changes, [id]: e.target.value });
                                   setAck(false);
@@ -425,8 +449,16 @@ export function DraftRoom({
                 )
                 .map((p) => (
                   <p key={p.playerId}>
-                    <PositionBadge position={p.profile.primaryPosition} /> {playerName(p)}　
-                    {release.includes(p.playerId) ? '自由契約' : '引退'}
+                    <PositionBadge position={p.profile.primaryPosition} /> {playerName(p)}
+                    {release.includes(p.playerId) ? ' ／ 自由契約' : ' ／ 引退'}
+                    {c.season.exitLog?.requests
+                      .filter((r) => r.playerId === p.playerId)
+                      .map((r) => (
+                        <small key={r.playerId}>
+                          {' ／ '}
+                          {factorNames[r.reason]} ／ 負傷 {r.injuredDays}日
+                        </small>
+                      ))}
                   </p>
                 ))}
               <div className="rd-section">
@@ -454,15 +486,18 @@ export function DraftRoom({
         ) : confirm ? (
           <>
             <strong>
-              {confirm.kind === 'auto'
-                ? '残りの自球団指名をCPUに任せますか？'
-                : confirm.kind === 'end'
-                  ? '以後の指名を終了しますか？'
-                  : confirm.kind === 'begin'
-                    ? '自球団の自由契約 ' + release.length + '人を確定しますか？'
-                    : confirm.kind === 'contract'
-                      ? accepted.length + '人との入団契約を確定しますか？'
-                      : playerName(target) + 'を指名しますか？'}
+              {confirm.kind === 'retain'
+                ? playerName(roster.find((p) => p.playerId === confirm.playerId)!) +
+                  'に来季の残留を打診しますか？（1回限り）'
+                : confirm.kind === 'auto'
+                  ? '残りの自球団指名をCPUに任せますか？'
+                  : confirm.kind === 'end'
+                    ? '以後の指名を終了しますか？'
+                    : confirm.kind === 'begin'
+                      ? '自球団の自由契約 ' + release.length + '人を確定しますか？'
+                      : confirm.kind === 'contract'
+                        ? accepted.length + '人との入団契約を確定しますか？'
+                        : playerName(target) + 'を指名しますか？'}
             </strong>
             <button onClick={() => setConfirm(null)}>戻る</button>
             <button className="rd-primary" onClick={() => handle(confirm)}>
@@ -530,6 +565,10 @@ export function DraftRoom({
           </>
         ) : (
           <>
+            {!valid && (
+              <strong role="alert">来季年俸は万円単位で小数4桁まで入力してください</strong>
+            )}
+            {left < 0 && <strong role="alert">年俸予算を超えています</strong>}
             <label>
               <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
               退団・入団・更新条件を確認しました
@@ -538,7 +577,11 @@ export function DraftRoom({
               className="rd-primary"
               disabled={!ack || !valid || left < 0}
               onClick={() =>
-                roll(Object.fromEntries(Object.entries(payroll).map(([id, v]) => [id, Number(v)])))
+                roll(
+                  Object.fromEntries(
+                    Object.entries(payroll).map(([id, v]) => [id, salaryToYen(v)]),
+                  ),
+                )
               }
             >
               条件を確定して{d.year + 1}年度へ

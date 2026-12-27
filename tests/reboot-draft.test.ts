@@ -189,6 +189,8 @@ test('引退判定が全員に出ても投手・野手・各主位置の最低�
   const c = createCareer('draft-shortage', 6107, own, 'pennant');
   c.season.phase = 'offseason';
   c.draftConfig!.exits.base = 1;
+  c.retirementRules!.youngUntil = 0;
+  c.retirementRules!.cpuActive = 2;
   startOffseason(c);
   const rng = structuredClone(c.generationRng);
   assert.throws(() => startOffseason(c));

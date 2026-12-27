@@ -21,6 +21,7 @@ export interface DraftState {
   cursor: number;
 }
 export type DraftAction =
+  | { kind: 'retain'; playerId: string }
   | { kind: 'begin'; releases: string[] }
   | { kind: 'bid'; playerId: string }
   | { kind: 'end' }

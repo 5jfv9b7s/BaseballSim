@@ -1,6 +1,14 @@
+import { seasonRecords } from './records.ts';
 import { allGames } from './competition.ts';
 import Dexie, { type Table } from 'dexie';
-import { sha256 } from '../storage/canonical.ts';
+import {
+  columnize,
+  toBinary,
+  decodeGame,
+  fixedData,
+  references,
+  type FixedData,
+} from './game-codec.ts';
 import { validateCareer, careerDate } from './career.ts';
 import type { Career, GameBlock, SavedPlay, SaveSlot } from './types.ts';
 import { ensure } from '../engine/validation.ts';
@@ -27,10 +35,12 @@ interface Snapshot {
   stateRef: string;
   blockRefs: string[];
 }
-interface Block {
+export interface Block {
+  encoding?: 'columns-v1';
+  dictionary?: string;
   blockId: string;
   careerId: string;
-  kind: 'career' | 'game' | 'season';
+  kind: 'career' | 'game' | 'season' | 'fixed' | 'summary';
   digest: string;
   byteLength: number;
   payload: Blob;
@@ -50,7 +60,7 @@ class RebootDatabase extends Dexie {
     });
   }
 }
-const database = () => new RebootDatabase();
+export const database = () => new RebootDatabase();
 // 確定した年度だけを深く固定して再利用する。通常進行中の年度はキャッシュしない。
 const seasonBlocks = new WeakMap<Career['season'], Block>();
 const frozenSnapshots = new WeakSet<object>();
@@ -60,27 +70,36 @@ function freezeSnapshot(value: unknown): void {
   Object.freeze(value);
   frozenSnapshots.add(value);
 }
-async function pack(careerId: string, kind: Block['kind'], value: unknown): Promise<Block> {
-  const text = JSON.stringify(value),
-    bytes = new TextEncoder().encode(text),
-    digest = await sha256(text);
-  ensure(
-    bytes.length <= MAX_BLOCK_BYTES,
-    '保存ブロックの上限を超えました。以前の保存を保持して停止しました。',
-  );
-  const payload = await new Response(
-    new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip')),
-  ).blob();
+const utf8 = new TextEncoder();
+async function hashBytes(bytes: Uint8Array<ArrayBuffer>) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+async function packBytes(
+  careerId: string,
+  kind: Block['kind'],
+  bytes: Uint8Array<ArrayBuffer>,
+  dictionary?: string,
+): Promise<Block> {
+  ensure(bytes.length <= MAX_BLOCK_BYTES, '保存ブロックの上限を超えました。');
+  const [digest, payload] = await Promise.all([
+    hashBytes(bytes),
+    new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).blob(),
+  ]);
   return {
-    blockId: `${careerId}:${kind}:${digest}`,
+    blockId: careerId + ':' + kind + ':' + digest + (dictionary ? ':' + dictionary : ''),
     careerId,
     kind,
     digest,
     byteLength: bytes.length,
     payload,
+    ...(dictionary ? { dictionary } : {}),
   };
 }
-async function unpack(block: Block): Promise<unknown> {
+async function pack(careerId: string, kind: Block['kind'], value: unknown) {
+  return packBytes(careerId, kind, utf8.encode(JSON.stringify(value)));
+}
+async function unpackBytes(block: Block) {
   // 自前の保存だけを扱う。展開時も長さを監視し、壊れたブロックを採用しない。
   const reader = block.payload.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
   const chunks: Uint8Array[] = [];
@@ -106,9 +125,12 @@ async function unpack(block: Block): Promise<unknown> {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  ensure((await sha256(text)) === block.digest, '保存ブロックの整合性が一致しません。');
-  return JSON.parse(text);
+  ensure((await hashBytes(bytes)) === block.digest, '保存ブロックの整合性が一致しません。');
+  return bytes;
+}
+export async function unpack(block: Block): Promise<unknown> {
+  const bytes = await unpackBytes(block);
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 }
 export async function listSaved(): Promise<SavedPlay[]> {
   const db = database();
@@ -130,14 +152,112 @@ export async function listSaved(): Promise<SavedPlay[]> {
 export interface PreparedGame {
   gameId: string;
   block: Block;
+  shared?: Block;
 }
-/** 原記録は日次候補の採用前に圧縮し、進行終了までメモリに保持。途中保存・DB書込はしない。 */
-export async function prepareGames(careerId: string, games: GameBlock[]): Promise<PreparedGame[]> {
-  const prepared: PreparedGame[] = [];
-  for (const game of games)
-    prepared.push({ gameId: game.gameId, block: await pack(careerId, 'game', game.record) });
-  return prepared;
+const dictionaries = new WeakMap<
+  Career['matchConfig'],
+  Promise<{ block: Block; ref: ReturnType<typeof references> }>
+>();
+async function sharedData(c: Career) {
+  let cached = dictionaries.get(c.matchConfig);
+  if (!cached) {
+    const d = fixedData(c),
+      ref = references(d);
+    cached = pack(c.careerId, 'fixed', d).then((block) => ({ block, ref }));
+    dictionaries.set(c.matchConfig, cached);
+    cached.catch(() => dictionaries.delete(c.matchConfig));
+  }
+  return cached;
 }
+/** 一日分の圧縮は同時に進める。ゲームの計算順、乱数、保存タイミングは維持する。 */
+export async function prepareGames(
+  careerId: string,
+  games: GameBlock[],
+  career?: Career,
+): Promise<PreparedGame[]> {
+  if (!games.length) return [];
+  const dict = career ? await sharedData(career) : undefined;
+  return Promise.all(
+    games.map(async (game) => {
+      const bytes = toBinary(columnize(game.record, dict?.ref));
+      const block = await packBytes(careerId, 'game', bytes, dict?.block.digest);
+      block.encoding = 'columns-v1';
+      return { gameId: game.gameId, block, shared: dict?.block };
+    }),
+  );
+}
+export async function unpackGame(
+  block: Block,
+  ref?: ReturnType<typeof references>,
+): Promise<GameBlock['record']> {
+  if (!block.encoding) return (await unpack(block)) as GameBlock['record'];
+  ensure(block.encoding === 'columns-v1', '未対応の試合保存方式です。');
+  return decodeGame(await unpackBytes(block), ref);
+}
+const sharedCache = new Map<string, ReturnType<typeof references>>();
+export async function readDictionary(block: Block) {
+  ensure(block.kind === 'fixed', '試合の共通辞書がありません。');
+  const data = (await unpack(block)) as FixedData;
+  return references(data);
+}
+async function dictionaryFor(db: RebootDatabase, b: Block) {
+  if (!b.dictionary) return undefined;
+  const key = b.careerId + ':fixed:' + b.dictionary;
+  let ref = sharedCache.get(key);
+  if (!ref) {
+    const block = await db.save_blocks.get(key);
+    ensure(
+      block?.digest === b.dictionary && block.careerId === b.careerId,
+      '試合の共通辞書がありません。',
+    );
+    ref = await readDictionary(block);
+    if (sharedCache.size >= 3) sharedCache.clear();
+    sharedCache.set(key, ref);
+  }
+  return ref;
+}
+type Season = Career['season'];
+type SeasonRef = { ref: string; year: number; current: boolean; summary?: string };
+const compactSeasons = new WeakMap<Season, Season>();
+const summaryBlocks = new WeakMap<Season, Block>();
+function compact(season: Season, fullRef: string): Season {
+  const project = (games: Season['games']) =>
+    games.map((g) => {
+      ensure(g.result, '過年度に未完了の試合があります。');
+      // 日程・順位で使う確定結果を残し、各試合の成績行は年度ブロックでのみ保持する。
+      return { ...g, result: { ...g.result, batting: [], pitching: [], fielding: [] } };
+    });
+  const first = [...seasonRecords(season).rows.values()];
+  const farm = season.farmGames
+    ? [...seasonRecords({ ...season, games: season.farmGames }).rows.values()]
+    : [];
+  return {
+    ...season,
+    games: project(season.games),
+    ...(season.farmGames ? { farmGames: project(season.farmGames) } : {}),
+    summary: { fullRef, first, farm },
+  };
+}
+/** 初回の年度更新直後も、過年度を毎回画面に転送しない。 */
+export function deferArchives(c: Career): Career {
+  if (!c.archives.length) return c;
+  const archives = c.archives.map((s) => compactSeasons.get(s) ?? s);
+  return { ...c, archives };
+}
+export async function archiveDetail(id: string, summary: Season) {
+  if (!summary.summary) return summary;
+  const db = database();
+  try {
+    const block = await db.save_blocks.get(summary.summary.fullRef);
+    ensure(block?.kind === 'season' && block.careerId === id, '過年度の詳細がありません。');
+    const season = (await unpack(block)) as Season;
+    ensure(season.year === summary.year && !season.summary, '年度の詳細が一致しません。');
+    return season;
+  } finally {
+    db.close();
+  }
+}
+export const storageTiming = { writeMs: 0, readMs: 0 };
 export async function saveCareer(
   current: Career,
   games: (GameBlock | PreparedGame)[],
@@ -166,8 +286,11 @@ export async function saveCareer(
     [...career.archives, career.season].flatMap(allGames).map((g) => [g.gameId, g]),
   );
   const packed: Block[] = [];
+  const shared = new Map<string, Block>();
   for (const game of games) {
-    const block = 'block' in game ? game.block : await pack(career.careerId, 'game', game.record);
+    const item = 'block' in game ? game : (await prepareGames(career.careerId, [game], career))[0]!;
+    const block = item.block;
+    if (item.shared) shared.set(item.shared.blockId, item.shared);
     ensure(
       block.careerId === career.careerId && block.kind === 'game',
       '原記録の所属が異なります。',
@@ -177,6 +300,7 @@ export async function saveCareer(
     target.recordRef = block.blockId;
     packed.push(block);
   }
+  packed.push(...shared.values());
   const completed = [...career.archives, career.season].flatMap(allGames).filter((g) => g.result);
   ensure(
     completed.every((g) => g.recordRef),
@@ -184,8 +308,23 @@ export async function saveCareer(
   );
   // 年度別に分け、10年分の集計を64MiBの単一ブロックへ押し込まない。
   // R1/R2の旧単一ブロックは読込を維持する。
-  const seasons: { ref: string; year: number; current: boolean }[] = [];
+  const seasons: SeasonRef[] = [];
   for (const season of [...career.archives, career.season]) {
+    if (season.summary) {
+      ensure(
+        season !== career.season &&
+          season.summary.summaryRef &&
+          season.summary.fullRef.startsWith(career.careerId + ':season:'),
+        '過年度への参照が一致しません。',
+      );
+      seasons.push({
+        ref: season.summary.fullRef,
+        summary: season.summary.summaryRef,
+        year: season.year,
+        current: false,
+      });
+      continue;
+    }
     const cached = season.phase === 'offseason' ? seasonBlocks.get(season) : undefined;
     const block =
       cached?.careerId === career.careerId ? cached : await pack(career.careerId, 'season', season);
@@ -194,7 +333,25 @@ export async function saveCareer(
       seasonBlocks.set(season, block);
     }
     packed.push(block);
-    seasons.push({ ref: block.blockId, year: season.year, current: season === career.season });
+    const entry: SeasonRef = {
+      ref: block.blockId,
+      year: season.year,
+      current: season === career.season,
+    };
+    if (!entry.current) {
+      let summary = summaryBlocks.get(season);
+      if (!summary || summary.careerId !== career.careerId) {
+        const projection = compact(season, block.blockId);
+        summary = await pack(career.careerId, 'summary', projection);
+        projection.summary!.summaryRef = summary.blockId;
+        freezeSnapshot(projection);
+        compactSeasons.set(season, projection);
+        summaryBlocks.set(season, summary);
+      }
+      packed.push(summary);
+      entry.summary = summary.blockId;
+    }
+    seasons.push(entry);
   }
   const { season: _season, archives: _archives, ...body } = career;
   const state = await pack(career.careerId, 'career', {
@@ -205,8 +362,19 @@ export async function saveCareer(
   packed.push(state);
   const revision = expectedRevision + 1,
     snapshotId = `${career.careerId}:snapshot:${revision}`;
-  const refs = [state.blockId, ...seasons.map((s) => s.ref), ...completed.map((g) => g.recordRef!)];
+  const refs = [
+    state.blockId,
+    ...seasons.flatMap((s) => (s.summary ? [s.ref, s.summary] : [s.ref])),
+    ...completed.map((g) => g.recordRef!),
+  ];
+  const dependencies = new Set<string>();
+  for (const g of completed) {
+    const tail = g.recordRef!.slice((career.careerId + ':game:').length).split(':')[1];
+    if (tail) dependencies.add(career.careerId + ':fixed:' + tail);
+  }
+  refs.push(...dependencies);
   const db = database();
+  const writeStart = performance.now();
   try {
     await db.transaction(
       'rw',
@@ -261,14 +429,16 @@ export async function saveCareer(
         });
       },
     );
+    storageTiming.writeMs += performance.now() - writeStart;
     return { career, revision };
   } finally {
     db.close();
   }
 }
-export async function loadCareer(careerId: string, slot: SaveSlot) {
+export async function loadCareer(careerId: string, slot: SaveSlot, lazy = false) {
   const db = database();
   try {
+    const start = performance.now();
     const source = await db.transaction(
       'r',
       db.local_worlds,
@@ -296,41 +466,8 @@ export async function loadCareer(careerId: string, slot: SaveSlot) {
         return { local, block };
       },
     );
-    const data = (await unpack(source.block)) as
-      | Career
-      | {
-          format: 'reboot-state-manifest-v2';
-          career: Omit<Career, 'season' | 'archives'>;
-          seasons: { ref: string; year: number; current: boolean }[];
-        };
-    let career: Career;
-    if (data.format === 'reboot-state-manifest-v2') {
-      ensure(
-        data.seasons.filter((s) => s.current).length === 1 &&
-          new Set(data.seasons.map((s) => s.year)).size === data.seasons.length,
-        '年度目録が不正です。',
-      );
-      const archives: Career['archives'] = [];
-      let current: Career['season'] | undefined;
-      for (const ref of data.seasons) {
-        const block = await db.save_blocks.get(ref.ref);
-        ensure(
-          block?.careerId === careerId && block.kind === 'season',
-          '年度ブロックが不足しています。',
-        );
-        const season = (await unpack(block)) as Career['season'];
-        ensure(season.year === ref.year, '年度ブロックの年が一致しません。');
-        if (season.phase === 'offseason') {
-          freezeSnapshot(season);
-          seasonBlocks.set(season, block);
-        }
-        if (ref.current) current = season;
-        else archives.push(season);
-      }
-      career = { ...data.career, season: current!, archives };
-    } else career = data;
-    validateCareer(career);
-    ensure(career.careerId === careerId, '保存した世界が異なります。');
+    storageTiming.readMs += performance.now() - start;
+    const career = await decodeState(source.block, careerId, lazy, (id) => db.save_blocks.get(id));
     ensure(
       (await db.local_worlds.get(careerId))?.revision === source.local.revision,
       '読込中に別タブで更新されました。',
@@ -352,7 +489,7 @@ export async function readGame(career: Career, gameId: string) {
       block?.careerId === career.careerId && block.kind === 'game',
       '試合原記録がありません。',
     );
-    const record = (await unpack(block)) as GameBlock['record'];
+    const record = await unpackGame(block, await dictionaryFor(db, block));
     ensure(
       record.state?.gameId === gameId &&
         record.result?.gameId === gameId &&
@@ -380,4 +517,64 @@ export async function storageUsage(careerId: string) {
   } finally {
     db.close();
   }
+}
+
+export async function decodeState(
+  state: Block,
+  careerId: string,
+  lazy: boolean,
+  get: (id: string) => Promise<Block | undefined>,
+) {
+  const data = (await unpack(state)) as
+    | Career
+    | {
+        format: 'reboot-state-manifest-v2';
+        career: Omit<Career, 'season' | 'archives'>;
+        seasons: SeasonRef[];
+      };
+  let career: Career;
+  if (data.format === 'reboot-state-manifest-v2') {
+    ensure(
+      data.seasons.filter((s) => s.current).length === 1 &&
+        new Set(data.seasons.map((s) => s.year)).size === data.seasons.length,
+      '年度目録が不正です。',
+    );
+    const archives: Career['archives'] = [];
+    let current: Career['season'] | undefined;
+    for (const ref of data.seasons) {
+      if (lazy && !ref.current && ref.summary) {
+        const summary = await get(ref.summary);
+        ensure(
+          summary?.kind === 'summary' && summary.careerId === careerId,
+          '過年度集計がありません。',
+        );
+        const projection = (await unpack(summary)) as Season;
+        ensure(
+          projection.year === ref.year && projection.summary?.fullRef === ref.ref,
+          '過年度集計の参照が不正です。',
+        );
+        projection.summary.summaryRef = ref.summary;
+        freezeSnapshot(projection);
+        archives.push(projection);
+        continue;
+      }
+      const block = await get(ref.ref);
+      ensure(
+        block?.careerId === careerId && block.kind === 'season',
+        '年度ブロックが不足しています。',
+      );
+      const season = (await unpack(block)) as Career['season'];
+      ensure(!season.summary && season.year === ref.year, '年度ブロックの年が一致しません。');
+      if (season.phase === 'offseason') {
+        freezeSnapshot(season);
+        seasonBlocks.set(season, block);
+      }
+      if (ref.current) current = season;
+      else archives.push(season);
+    }
+    career = { ...data.career, season: current!, archives };
+  } else career = data;
+  validateCareer(career);
+  ensure(career.careerId === careerId, '保存した世界が異なります。');
+  return career;
 }

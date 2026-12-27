@@ -274,7 +274,23 @@ export function aggregateResult(record: GameRecord): GameResult {
 export function finalizeGame(record: GameRecord): GameResult {
   if (record.result) return record.result;
   if (usesErrors(record.state.simulationVersion)) {
-    const completed = structuredClone(record);
+    // 交代対応の試合では、判定が書き換える得点と記録点だけを分離する。
+    // 全判定が成功するまで正本に反映せず、試合前補正の不変データも再利用する。
+    const completed =
+      record.fielders && record.performance
+        ? {
+            ...record,
+            events: record.events.map((event) =>
+              event.runDecisions.length
+                ? {
+                    ...event,
+                    runDecisions: event.runDecisions.map((run) => ({ ...run })),
+                    credits: [...event.credits],
+                  }
+                : event,
+            ),
+          }
+        : structuredClone(record);
     settleEarnedRuns(completed);
     const result = aggregateResult(completed);
     record.events = completed.events;

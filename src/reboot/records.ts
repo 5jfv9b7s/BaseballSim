@@ -137,12 +137,77 @@ function merge(a: PlayerTotals, b: PlayerTotals) {
 /** 同日の全試合が終わった結果だけ。閲覧で日次や原記録の読込は実行しない。 */
 export function confirmedGames(season: CareerSeason) {
   const dates = new Set<string>();
+  const pending = new Set(season.games.filter((g) => !g.result).map((g) => g.date));
   for (const date of season.dates) {
-    const games = season.games.filter((g) => g.date === date);
-    if (games.some((g) => !g.result)) break;
+    if (pending.has(date)) break;
     dates.add(date);
   }
   return season.games.filter((g) => dates.has(g.date) && g.result);
+}
+export function seasonRecords(season: CareerSeason): SeasonRecords {
+  const summary = season.summary;
+  if (summary) {
+    const rows = season.games === season.farmGames ? summary.farm : summary.first;
+    return {
+      year: season.year,
+      confirmedDate: season.games.at(-1)?.date ?? null,
+      completedGames: season.games.length,
+      rows: new Map(rows.map((row) => [row.playerId, row])),
+    };
+  }
+  const games = confirmedGames(season);
+  const rows = new Map<string, PlayerRecord>(
+    season.rosterAtStart.map((p) => [
+      p.playerId,
+      {
+        playerId: p.playerId,
+        name: p.name,
+        clubIds: [p.clubId],
+        totals: emptyTotals(),
+      },
+    ]),
+  );
+  // 各成績行は一度だけ走査する。Mapの挿入順は当時の名簿、打撃、投球、守備の順。
+  function get(id: string) {
+    let row = rows.get(id);
+    if (!row) {
+      row = { playerId: id, name: id, clubIds: [], totals: emptyTotals() };
+      rows.set(id, row);
+    }
+    return row.totals;
+  }
+  for (const game of games) {
+    const result = game.result!;
+    for (const b of result.batting) {
+      const total = get(b.playerId);
+      if (b.starts !== undefined || b.plateAppearances > 0)
+        total.batting = addBatting(total.batting, b);
+    }
+    for (const p of result.pitching) {
+      const total = get(p.playerId);
+      if (isPitchingAppearance(p)) {
+        total.pitching = addPitching(total.pitching, p);
+        total.pitchingGames++;
+      }
+    }
+    const played = new Set<string>();
+    for (const f of result.fielding ?? []) {
+      const total = get(f.playerId);
+      if (!played.has(f.playerId)) {
+        total.fieldingGames++;
+        played.add(f.playerId);
+      }
+      addFielding(total.fielding, f);
+    }
+  }
+  if (games.some((g) => g.result!.fielding === undefined))
+    for (const row of rows.values()) row.totals.fieldingIncomplete = true;
+  return {
+    year: season.year,
+    confirmedDate: games.at(-1)?.date ?? null,
+    completedGames: games.length,
+    rows,
+  };
 }
 const cache = new WeakMap<Career, RecordIndex>();
 /** immutableなWorker応答ごとに一度だけ構築し、年度/通算/詳細の閲覧で共用する。 */
@@ -151,36 +216,8 @@ export function recordIndex(c: Career): RecordIndex {
   if (cached) return cached;
   const index: RecordIndex = { seasons: new Map(), career: new Map() };
   for (const season of [...c.archives, c.season].sort((a, b) => a.year - b.year)) {
-    const games = confirmedGames(season);
-    const rows = new Map<string, PlayerRecord>(
-      season.rosterAtStart.map((p) => [
-        p.playerId,
-        {
-          playerId: p.playerId,
-          name: p.name,
-          clubIds: [p.clubId],
-          totals: emptyTotals(),
-        },
-      ]),
-    );
-    for (const game of games) {
-      const result = game.result!;
-      const ids = new Set(
-        [...result.batting, ...result.pitching, ...(result.fielding ?? [])].map((v) => v.playerId),
-      );
-      for (const id of ids) {
-        let row = rows.get(id);
-        if (!row) {
-          // 当時の名簿にない名前・所属を現在値で補わない。
-          row = { playerId: id, name: id, clubIds: [], totals: emptyTotals() };
-          rows.set(id, row);
-        }
-        addGame(row.totals, id, result);
-      }
-    }
-    const fieldingIncomplete = games.some((g) => g.result!.fielding === undefined);
-    for (const row of rows.values()) {
-      row.totals.fieldingIncomplete = fieldingIncomplete;
+    const annual = seasonRecords(season);
+    for (const row of annual.rows.values()) {
       let career = index.career.get(row.playerId);
       if (!career) {
         career = { playerId: row.playerId, name: row.name, clubIds: [], totals: emptyTotals() };
@@ -190,12 +227,7 @@ export function recordIndex(c: Career): RecordIndex {
       for (const id of row.clubIds) if (!career.clubIds.includes(id)) career.clubIds.push(id);
       merge(career.totals, row.totals);
     }
-    index.seasons.set(season.year, {
-      year: season.year,
-      confirmedDate: games.at(-1)?.date ?? null,
-      completedGames: games.length,
-      rows,
-    });
+    index.seasons.set(season.year, annual);
   }
   cache.set(c, index);
   return index;
@@ -229,6 +261,7 @@ export function performanceSeries(
     }));
   const season = [...c.archives, c.season].find((v) => v.year === period);
   if (!season) return [];
+  if (season.summary) throw new Error('試合別成績には年度詳細が必要です。');
   let totals = emptyTotals();
   const points: PerformancePoint[] = [];
   for (const game of confirmedGames(season)) {

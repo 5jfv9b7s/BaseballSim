@@ -1,3 +1,4 @@
+import { SystemPanel } from './SystemPanel.tsx';
 import { REBOOT_VERSION } from '../types.ts';
 import { CompetitionSwitch } from './CompetitionSwitch.tsx';
 import { competitionView } from '../competition.ts';
@@ -7,7 +8,7 @@ import { pennantClubs } from '../../data/reboot/clubs.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LOADING_TIPS } from '../../ui/loading-tips.ts';
 import { RecordsScreen } from './RecordsScreen.tsx';
-import type { RebootCommand, RebootResponse, SaveSlot, FormationDraft } from '../types.ts';
+import type { RebootCommand, RebootResponse, FormationDraft } from '../types.ts';
 import type { GameRecord } from '../../game/types.ts';
 import { FormationScreen } from './FormationScreen.tsx';
 import { ManagedFormation } from './ManagedFormation.tsx';
@@ -39,7 +40,7 @@ const pages: [Page, string][] = [
   ['saves', 'セーブ'],
 ];
 const clubOptions = pennantClubs.map((club) => [club.clubId, club.name]);
-const slotLabels = { auto: '自動保存', previousAuto: '直前の自動保存', manual: '手動保存' };
+
 export default function RebootApp() {
   const worker = useRef<Worker | null>(null),
     requestNumber = useRef(0),
@@ -124,6 +125,16 @@ export default function RebootApp() {
         setError('表示の状態が一致しません。再読込して保存から再開してください。');
       } else {
         currentRevision.current = response.revision;
+        if (response.backup) {
+          const url = URL.createObjectURL(response.backup);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download =
+            'BaseballSim-' + new Date().toISOString().replace(/[:.]/g, '-') + '.pennant';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          delete response.backup;
+        }
         setReply(response);
         setError(response.ok ? '' : (response.error ?? '処理できませんでした。'));
         if (response.game) setGame(response.game);
@@ -216,7 +227,7 @@ export default function RebootApp() {
           PENNANT
           <br />
           <small>
-            BASEBALL SIM / REBOOT {c?.pennant ? 'R3' : c && !c.management ? 'R1' : 'R2'}
+            BASEBALL SIM / REBOOT {!c || c.pennant ? 'R3' : !c.management ? 'R1' : 'R2'}
           </small>
         </div>
         <nav aria-label="メインメニュー">
@@ -544,48 +555,20 @@ export default function RebootApp() {
                 </button>
               )}
             </div>
-            {reply?.plays.length === 0 && <p>新版の保存はまだありません。</p>}
-            <div className="r-saves">
-              {reply?.plays.map((play) => (
-                <section key={play.careerId}>
-                  <h3>{play.label}</h3>
-                  <small>{play.careerId === c?.careerId ? '現在のプレイ' : '保存済みプレイ'}</small>
-                  <div>
-                    {(['manual', 'auto', 'previousAuto'] as SaveSlot[]).map((slot) => {
-                      const s = play.slots.find((v) => v.slot === slot);
-                      return (
-                        <button
-                          key={slot}
-                          data-empty={!s}
-                          disabled={!s || disabled}
-                          onClick={() => {
-                            if (
-                              window.confirm(
-                                `${slotLabels[slot]}を読み込みます。現在の画面をこの保存へ切り替えますか？`,
-                              )
-                            ) {
-                              setGame(null);
-                              void send({ kind: 'load', careerId: play.careerId, slot });
-                            }
-                          }}
-                        >
-                          <span className="r-slot-index" aria-hidden="true">
-                            {{ manual: '01', auto: '02', previousAuto: '03' }[slot]}
-                          </span>
-                          <span>{slotLabels[slot]}</span>
-                          <b>{s ? `${s.year}年度 / ${s.date}` : '空き'}</b>
-                          <small>
-                            {s
-                              ? new Date(s.savedAt).toLocaleString('ja-JP')
-                              : 'まだ保存していません'}
-                          </small>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
-            </div>
+            {reply && (
+              <SystemPanel
+                plays={reply.plays}
+                active={c?.careerId}
+                disabled={disabled}
+                busy={busy || stopped}
+                send={send}
+                notice={reply.notice}
+                load={(careerId, slot) => {
+                  setGame(null);
+                  void send({ kind: 'load', careerId, slot });
+                }}
+              />
+            )}
             <button
               disabled={disabled}
               onClick={() => {

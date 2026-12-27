@@ -2,7 +2,23 @@ import type { CareerPlayer } from '../types.ts';
 
 export const playerName = (p: Pick<CareerPlayer, 'familyName' | 'givenName'>) =>
   p.familyName + ' ' + p.givenName;
-export const money = (n: number) => n.toLocaleString('ja-JP') + '円';
+// 保存は整数の円。万円表示は小数4桁まで保持し、小数の乗算誤差を避ける。
+export function salaryText(yen: number) {
+  const digits = String(Math.abs(yen)).padStart(5, '0');
+  const fraction = digits.slice(-4).replace(/0+$/, '');
+  return (yen < 0 ? '-' : '') + digits.slice(0, -4) + (fraction ? '.' + fraction : '');
+}
+export function salaryToYen(input: string) {
+  const match = /^(0|[1-9][0-9]*)(?:\.([0-9]{1,4}))?$/.exec(input.normalize('NFKC').trim());
+  if (!match) return NaN;
+  const yen = Number(match[1] + (match[2] ?? '').padEnd(4, '0'));
+  return Number.isSafeInteger(yen) ? yen : NaN;
+}
+export function money(yen: number) {
+  if (!Number.isSafeInteger(yen)) return '—';
+  const [integer, fraction] = salaryText(yen).split('.');
+  return Number(integer).toLocaleString('ja-JP') + (fraction ? '.' + fraction : '') + '万円';
+}
 export const trainingLabels = { batting: '打撃', pitching: '投球', fielding: '守備', rest: '休養' };
 
 export const positionLabels = {

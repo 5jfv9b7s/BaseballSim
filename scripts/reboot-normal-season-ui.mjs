@@ -13,6 +13,14 @@ await access(reference).catch(() => {
 });
 process.env.TEMP = resolve(dir, 'temp');
 process.env.TMP = process.env.TEMP;
+const preview = process.env.REBOOT_PREVIEW
+  ? await (
+      await import('vite')
+    ).preview({
+      configFile: 'vite.reboot.config.ts',
+      preview: { host: '127.0.0.1', port: 5189, strictPort: true },
+    })
+  : null;
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }),
   errors = [];
@@ -30,22 +38,30 @@ const wait = () =>
 const reply = () => page.evaluate(() => window.__normalQa.last);
 try {
   await page.addInitScript(() => {
-    window.__normalQa = { last: null, progress: 0 };
+    window.__normalQa = { last: null, progress: 0, frames: [] };
     const Original = window.Worker;
     window.Worker = class extends Original {
       constructor(...args) {
         super(...args);
         this.addEventListener('message', (e) => {
-          if (e.data.kind === 'advance-progress') window.__normalQa.progress++;
-          else if (e.data.requestId) window.__normalQa.last = e.data;
+          if (e.data.kind === 'advance-progress') {
+            window.__normalQa.progress++;
+            const start = performance.now();
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => window.__normalQa.frames.push(performance.now() - start)),
+            );
+          } else if (e.data.requestId) window.__normalQa.last = e.data;
         });
       }
     };
   });
-  await page.goto('http://127.0.0.1:5174/reboot.html', {
-    waitUntil: 'domcontentloaded',
-    timeout: 60000,
-  });
+  await page.goto(
+    preview ? 'http://127.0.0.1:5189/reboot.html' : 'http://127.0.0.1:5174/reboot.html',
+    {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    },
+  );
   await page.getByLabel('シード', { exact: true }).fill('311001');
   await page.getByRole('button', { name: '新しい球団史を始める', exact: true }).click();
   await wait();
@@ -65,6 +81,7 @@ try {
   await wait();
   const simulatedMs = performance.now() - progressStart;
   const progressPackets = await page.evaluate(() => window.__normalQa.progress);
+  const frames = await page.evaluate(() => window.__normalQa.frames.sort((a, b) => a - b));
   const finished = await reply();
   assert.equal(finished.ok, true, finished.error);
   const before = finished.view.career;
@@ -112,8 +129,9 @@ try {
     .first()
     .click();
   await wait();
-  assert.deepEqual((await reply()).view.career, before);
+  // 全年度データをPlaywrightへ転送して照合する時間は画面の再開時間に含めない。
   const reloadMs = performance.now() - reloadStart;
+  assert.deepEqual((await reply()).view.career, before);
   await nav().getByRole('button', { name: 'ホーム', exact: true }).click();
   await page.getByRole('button', { name: /来季の準備へ進む/ }).click();
   stage = 'first ballot and mid-draft reload';
@@ -181,11 +199,15 @@ try {
   await page.screenshot({ path: resolve(dir, 'draft-history.png') });
   await click('一覧へ戻る');
   assert.deepEqual(
-    after.archives[0].games.map((g) => g.result),
-    before.season.games.map((g) => g.result),
+    after.archives[0].games.map((g) => g.result.score),
+    before.season.games.map((g) => g.result.score),
   );
   await nav().getByRole('button', { name: '日程', exact: true }).click();
-  assert.deepEqual(after.archives[0].farmGames, before.season.farmGames);
+  assert.ok(after.archives[0].summary?.fullRef);
+  assert.deepEqual(
+    after.archives[0].farmGames.map((g) => [g.recordRef, g.result.score]),
+    before.season.farmGames.map((g) => [g.recordRef, g.result.score]),
+  );
   await page
     .getByRole('group', { name: '日程の切替' })
     .getByRole('button', { name: '二軍' })
@@ -211,6 +233,11 @@ try {
     reloadMs,
     storage,
     progressPackets,
+    frameMs: {
+      count: frames.length,
+      median: frames[Math.floor(frames.length / 2)],
+      p95: frames[Math.floor(frames.length * 0.95)],
+    },
     endedAt2027: true,
     archivedRaw: true,
     draftReload: true,
@@ -229,4 +256,5 @@ try {
 } finally {
   clearInterval(pulse);
   await browser.close();
+  if (preview) await preview.close();
 }

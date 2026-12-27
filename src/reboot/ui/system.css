@@ -1,0 +1,72 @@
+.r-storage {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  justify-content: space-between;
+  margin: 18px 0 8px;
+  background: #112c45;
+  border-block: 1px solid #49738d;
+  padding: 16px;
+}
+.r-storage > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.r-storage > div:first-child {
+  flex: 1;
+}
+.r-storage progress {
+  width: 100%;
+  accent-color: #54d6ee;
+  height: 10px;
+}
+.r-storage small,
+.r-storage-note {
+  font-size: 14px;
+  color: var(--r-muted);
+  line-height: 1.6;
+}
+.r-save-slot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+.r-saves .r-save-slot > button {
+  flex: 1;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+}
+.r-save-slot strong {
+  color: #80e9ff;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.r-file-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.r-saves .r-file-actions button {
+  display: block;
+  text-align: center;
+  padding: 9px 7px;
+  font-size: 14px;
+  flex: auto;
+  border-left-width: 1px;
+  background: #193249;
+}
+@media (max-width: 760px) {
+  .r-storage {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .r-saves section > div {
+    grid-template-columns: 1fr;
+  }
+  .r-saves section {
+    padding: 12px;
+  }
+}

@@ -10,6 +10,7 @@ import {
 import { commitFormation } from './management.ts';
 import { createCareer, playDay, rollover, changeLineup } from './career.ts';
 import {
+  deferArchives,
   listSaved,
   saveCareer,
   loadCareer,
@@ -28,10 +29,18 @@ let unsaved = false,
   paused = false;
 const pendingGames = new Map<string, PreparedGame>();
 const receipts = new Set<string>();
+function storageError(failure: unknown) {
+  const msg = failure instanceof Error ? failure.name + ' ' + failure.message : '';
+  if (/QuotaExceeded|quota|disk space/i.test(msg))
+    return '保存容量が不足しています。端末の空き容量を確保してから再試行してください。このサイトのデータを消すと保存も失われます。';
+  if (/AbortError|InvalidStateError|UnknownError|DatabaseClosed|OpenFailed/.test(msg))
+    return '保存領域を利用できません。他のタブやブラウザーの保存設定を確認して再試行してください。';
+  return failure instanceof Error ? failure.message : '処理できませんでした。';
+}
 async function save(slot: 'auto' | 'manual') {
   ensure(career, '先にプレイを開始してください。');
   const result = await saveCareer(career, [...pendingGames.values()], storageRevision, slot);
-  career = result.career;
+  career = deferArchives(result.career);
   storageRevision = result.revision;
   unsaved = false;
   pendingGames.clear();
@@ -41,6 +50,7 @@ async function respond(
   ok: boolean,
   error?: string,
   game?: RebootResponse['game'],
+  extra: Pick<RebootResponse, 'backup' | 'notice'> = {},
 ) {
   const response: RebootResponse = {
     requestId,
@@ -49,6 +59,7 @@ async function respond(
     error,
     view: career ? { version: REBOOT_VERSION, career, storageRevision, unsaved } : null,
     plays: [],
+    ...extra,
     ...(game ? { game } : {}),
   };
   try {
@@ -81,8 +92,23 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
   busy = true;
   paused = false;
   let progress: AdvanceProgress | null = null;
+  // 1球の計算を変えず、短時間に連続する中間描画とタスク切替だけをまとめる。
+  let lastFrame = -Infinity,
+    lastYield = performance.now();
+  const yieldIfNeeded = async () => {
+    if (performance.now() - lastYield < 30) return;
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    lastYield = performance.now();
+  };
   const publishProgress = () => {
     if (!progress) return;
+    if (
+      progress.stage !== 'saving' &&
+      progress.completedDays > 0 &&
+      performance.now() - lastFrame < 50
+    )
+      return;
+    lastFrame = performance.now();
     const message: AdvanceProgressMessage = {
       kind: 'advance-progress',
       requestId: request.requestId,
@@ -101,6 +127,27 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       '画面の状態が変わっています。指示は実行していません。',
     );
     receipts.add(request.requestId);
+    if (request.kind === 'export' || request.kind === 'import' || request.kind === 'convert') {
+      const transfer = await import('./portable.ts');
+      const extra: Pick<RebootResponse, 'backup' | 'notice'> = {};
+      if (request.kind === 'export') {
+        extra.backup = await transfer.exportSlot(request.careerId, request.slot);
+        extra.notice = 'バックアップのダウンロードを開始しました。';
+      } else {
+        ensure(!unsaved, '未保存の変更を先に保存してください。');
+        const added =
+          request.kind === 'import'
+            ? await transfer.importSlot(request.file)
+            : await transfer.convertSlot(request.careerId, request.slot);
+        extra.notice =
+          '保存を追加しました。ID ' +
+          added.career.careerId.slice(0, 8) +
+          ' の自動保存から再開できます。';
+      }
+      revision++;
+      await respond(request.requestId, true, undefined, undefined, extra);
+      return;
+    }
     if (request.kind === 'query') {
       /* 読取だけ。ゲームを生成しない。 */
     } else if (request.kind === 'new') {
@@ -117,7 +164,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       await save('auto');
     } else if (request.kind === 'load') {
       ensure(!unsaved, '未保存の変更を先に保存してください。');
-      const loaded = await loadCareer(request.careerId, request.slot);
+      const loaded = await loadCareer(request.careerId, request.slot, true);
       career = loaded.career;
       storageRevision = loaded.revision;
       pendingGames.clear();
@@ -153,12 +200,9 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
                 };
                 publishProgress();
               }
-              const next = await playDay(
-                career,
-                () => new Promise((resolve) => setTimeout(resolve, 0)),
-              );
+              const next = await playDay(career, yieldIfNeeded);
               // 圧縮失敗時も、未採用の日を世界へ反映しない。
-              const prepared = await prepareGames(career.careerId, next.blocks);
+              const prepared = await prepareGames(career.careerId, next.blocks, career);
               career = next.career;
               unsaved = true;
               prepared.forEach((block) => pendingGames.set(block.gameId, block));
@@ -224,11 +268,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
     await respond(request.requestId, true);
   } catch (failure) {
     revision++;
-    await respond(
-      request.requestId,
-      false,
-      failure instanceof Error ? failure.message : '処理できませんでした。',
-    );
+    await respond(request.requestId, false, storageError(failure));
   } finally {
     busy = false;
   }

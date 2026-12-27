@@ -108,7 +108,7 @@ for (let i = 1; i <= years; i++) {
   const pending: PreparedGame[] = [];
   while (c.season.phase === 'regular') {
     const next = await playDay(c);
-    pending.push(...(await prepareGames(c.careerId, next.blocks)));
+    pending.push(...(await prepareGames(c.careerId, next.blocks, c)));
     c = next.career;
     if (c.season.dayIndex % 40 === 0) console.log(year, c.season.dayIndex, pending.length);
   }

@@ -4,6 +4,7 @@ import {
   validateSubstitutionConfig,
   workload,
 } from './substitutions.ts';
+import { retirementRules } from '../../config/reboot/retirement.ts';
 import { draftConfig } from '../../config/reboot/draft.ts';
 import { startOffseason } from './draft.ts';
 import { applyDraft, validateDraft } from './draft-roster.ts';
@@ -185,8 +186,10 @@ export function createCareer(
       },
       injuries: [],
     };
-  if (enableDraft && c.pennant?.config.version === 'reboot-pennant-v6')
+  if (enableDraft && c.pennant?.config.version === 'reboot-pennant-v6') {
     c.draftConfig = structuredClone(draftConfig);
+    c.retirementRules = structuredClone(retirementRules);
+  }
   c.season = season(c, c.rules.startYear);
   if (mode !== 'legacy') initializeManagement(c);
   for (const p of c.players) history(p, c.season.year, careerDate(c), 'initial');
@@ -579,6 +582,7 @@ function replacement(c: Career, old: CareerPlayer, serial: number): CareerPlayer
 export async function playDay(
   current: Career,
   yieldNow?: () => Promise<void>,
+  timing?: { gameMs: number },
 ): Promise<{ career: Career; blocks: GameBlock[] }> {
   ensure(current.season.phase === 'regular', 'シーズン終了です。年度更新の確認へ進んでください。');
   // 確定済みの過年度・試合結果は不変。毎日すべての原集計を複製しない。
@@ -625,7 +629,9 @@ export async function playDay(
     blocks: GameBlock[] = [];
   preparePennantDay(c);
   for (const game of allGames(c.season).filter((g) => g.date === date)) {
+    const start = timing ? performance.now() : 0;
     const block = await playGame(c, game, yieldNow);
+    if (timing) timing.gameMs += performance.now() - start;
     game.result = structuredClone(block.record.result!);
     blocks.push(block);
   }

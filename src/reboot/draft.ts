@@ -1,3 +1,4 @@
+import { review, negotiate, requestStay } from './retirement.ts';
 import type { Career, CareerPlayer } from './types.ts';
 import type { DraftAction, DraftState, Prospect } from './draft-types.ts';
 import type { DraftRules } from '../../config/reboot/draft.ts';
@@ -80,6 +81,14 @@ export function startOffseason(c: Career) {
   const releases: string[] = [];
   const activity = (p: CareerPlayer) => Math.min(1, usage.get(p.playerId) ?? 0);
   const age = (p: CareerPlayer) => ageOn(p, year + '-11-30');
+  const rules061 = c.retirementRules;
+  if (rules061)
+    c.season.exitLog = {
+      usage: Object.fromEntries(
+        c.players.filter((p) => p.clubId).map((p) => [p.playerId, activity(p)]),
+      ),
+      requests: [],
+    };
   for (const club of c.clubs) {
     let roster = c.players.filter((p) => p.clubId === club.clubId);
     const remove = (p: CareerPlayer, ids: string[]) => {
@@ -113,7 +122,21 @@ export function startOffseason(c: Career) {
         Math.min(1, decline / e.declinePoints) * e.decline +
         Math.min(1, days / e.injuryDays) * e.injury +
         (age(p) >= e.lowUseAge ? (1 - activity(p)) * e.inactivity : 0);
-      if (draw(c) < Math.min(1, chance)) remove(p, c.season.retiringIds);
+      const roll = draw(c);
+      if (!rules061) {
+        if (roll < Math.min(1, chance)) remove(p, c.season.retiringIds);
+        continue;
+      }
+      const request = review(c, p, decline, roll);
+      if (roll >= request.chance) continue;
+      c.season.exitLog!.requests.push(request);
+      if (club.clubId !== c.controlledClubId) {
+        if (activity(p) >= rules061.cpuActive) negotiate(c, request);
+        else request.outcome = 'retired';
+        if (request.outcome === 'stayed') continue;
+      }
+      remove(p, c.season.retiringIds);
+      if (!c.season.retiringIds.includes(p.playerId)) request.outcome = 'protected';
     }
     const value = (p: CareerPlayer) =>
       playingStrength(c, p) +
@@ -122,7 +145,11 @@ export function startOffseason(c: Career) {
     // 自軍分は提案。確定前に入れ替えられる。
     for (const p of [...roster].sort((a, b) => value(a) - value(b))) {
       if (roster.length <= rules.limits.roster - e.reviewCount) break;
-      if (c.management!.players[p.playerId]!.pin === 'auto') remove(p, releases);
+      if (
+        c.management!.players[p.playerId]!.pin === 'auto' &&
+        !c.season.exitLog?.requests.some((r) => r.playerId === p.playerId)
+      )
+        remove(p, releases);
     }
   }
   c.season.draft = {
@@ -310,7 +337,9 @@ export function draftStep(current: Career, year: number, input: DraftAction): Ca
   const c = { ...current, season: { ...current.season, draft: d } };
   const own = c.controlledClubId,
     limits = c.draftConfig!.limits;
-  if (input.kind === 'begin') {
+  if (input.kind === 'retain') {
+    requestStay(c, input.playerId);
+  } else if (input.kind === 'begin') {
     ensure(d.stage === 'departures', '退団者は確定済みです。');
     const ids = new Set(c.players.filter((p) => p.clubId === own).map((p) => p.playerId));
     ensure(
@@ -322,6 +351,19 @@ export function draftStep(current: Career, year: number, input: DraftAction): Ca
     const squad = retained(c, own);
     ensure(canField(squad, limits), '残留する投手・野手または守備位置の人数が足りません。');
     ensure(squad.length < limits.roster, '入団枠を1人以上空けてください。');
+    if (c.season.exitLog) {
+      const log = c.season.exitLog;
+      ensure(
+        !log.requests.some((r) => r.outcome === 'stayed' && d.releases.includes(r.playerId)),
+        '残留承諾後に自由契約にはできません。',
+      );
+      c.season.exitLog = {
+        ...log,
+        requests: log.requests.map((r) =>
+          r.outcome === 'requested' ? { ...r, outcome: 'retired' } : r,
+        ),
+      };
+    }
     d.stage = 'meeting';
   } else if (input.kind === 'contract') {
     ensure(d.stage === 'contracts', '指名が終了していません。');

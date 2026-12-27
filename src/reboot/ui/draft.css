@@ -542,3 +542,13 @@
     height: 24px;
   }
 }
+
+.rd-retire {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+.rd-retire button {
+  color: var(--r-ink);
+  background: #ffcf76;
+}

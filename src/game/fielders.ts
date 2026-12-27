@@ -119,12 +119,17 @@ export function activeFixture(record: GameRecord, book: FielderState): GameFixtu
       );
       return { ...ability, valueMilli, ceilingMilli: Math.max(ability.ceilingMilli, valueMilli) };
     };
-    return {
+    const fieldingRange = project(data.range, p.fieldingRange);
+    const catching = project(data.catching, p.fielding!.catching);
+    // 元の試合前補正は不変。守備補正で新しく作った部分も固定し、
+    // 名簿が同じ間は検査結果を再利用する。投打捕は引き続き毎球検査する。
+    return Object.freeze({
       ...p,
-      fieldingRange: project(data.range, p.fieldingRange),
-      fielding: { ...p.fielding!, catching: project(data.catching, p.fielding!.catching) },
-    };
+      fieldingRange: Object.freeze(fieldingRange),
+      fielding: Object.freeze({ ...p.fielding!, catching: Object.freeze(catching) }),
+    });
   });
+  Object.freeze(players);
   const fixture = { ...base, teams, players };
   cache.set(book, fixture);
   return fixture;

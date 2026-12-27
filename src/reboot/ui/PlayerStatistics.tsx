@@ -1,7 +1,7 @@
 import type { Competition } from '../types.ts';
 import { competitionView } from '../competition.ts';
 import { competitionNames, CompetitionSwitch } from './CompetitionSwitch.tsx';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
 import {
   annualRecords,
@@ -49,7 +49,34 @@ export function PlayerStatistics({
   const career = recordIndex(c).career.get(p.playerId)?.totals ?? emptyTotals();
   const selected =
     period === 'career' ? career : (years.find((r) => r.year === period)?.totals ?? emptyTotals());
-  const series = useMemo(() => performanceSeries(c, p.playerId, period), [c, p.playerId, period]);
+  const archive = source.archives.find((s) => s.year === period && s.summary);
+  const [loaded, setLoaded] = useState<{
+    source: Career['season'];
+    detail?: Career['season'];
+    error?: string;
+  }>();
+  useEffect(() => {
+    if (!archive) return;
+    let active = true;
+    import('../storage.ts')
+      .then((m) => m.archiveDetail(source.careerId, archive))
+      .then((detail) => {
+        if (active) setLoaded({ source: archive, detail });
+      })
+      .catch(() => {
+        if (active) setLoaded({ source: archive, error: '過年度の試合別成績を読み込めません。' });
+      });
+    return () => {
+      active = false;
+    };
+  }, [archive, source.careerId]);
+  const detail = loaded?.source === archive ? loaded?.detail : undefined;
+  const series = useMemo(() => {
+    if (!archive) return performanceSeries(c, p.playerId, period);
+    if (!detail) return [];
+    const season = level === 'farm' ? { ...detail, games: detail.farmGames ?? [] } : detail;
+    return performanceSeries({ ...c, season, archives: [] }, p.playerId, period);
+  }, [archive, c, detail, level, p.playerId, period]);
   const points = series.map((point) => {
     const value = metric.value(point.totals);
     const sample =
@@ -149,18 +176,22 @@ export function PlayerStatistics({
           ))}
         </select>
       </label>
-      <StatsChart
-        title={`${metric.label}推移`}
-        description={
-          period === 'career'
-            ? '各年度の成績。年度ごとの母数で計算しています。'
-            : `${period}年度・各出場試合後の累計成績。欠場試合の点は追加しません。`
-        }
-        points={points}
-        maximum={['avg', 'obp', 'fpct'].includes(metric.key) ? 1 : undefined}
-        unit={metric.unit}
-        decimals={metric.decimals ?? 0}
-      />
+      {archive && !detail ? (
+        <p role="status">{(loaded?.source === archive && loaded.error) || '読み込み中…'}</p>
+      ) : (
+        <StatsChart
+          title={`${metric.label}推移`}
+          description={
+            period === 'career'
+              ? '各年度の成績。年度ごとの母数で計算しています。'
+              : `${period}年度・各出場試合後の累計成績。欠場試合の点は追加しません。`
+          }
+          points={points}
+          maximum={['avg', 'obp', 'fpct'].includes(metric.key) ? 1 : undefined}
+          unit={metric.unit}
+          decimals={metric.decimals ?? 0}
+        />
+      )}
       <h3>年度別と通算</h3>
       <div
         className="r-table ra-scroll"

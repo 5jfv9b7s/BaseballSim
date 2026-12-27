@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Career, CareerClub } from '../types.ts';
-import { playerName as name, money } from './format.ts';
+import { playerName as name, money, salaryText, salaryToYen } from './format.ts';
 
 /** 独立したナビ項目ではなく、ホームの進行ボタンから開く年度更新の確認。 */
 export function OffseasonDialog({
@@ -31,10 +31,13 @@ export function OffseasonDialog({
     (p) => p.clubId === club.clubId && !p.retiredOn && !c.season.retiringIds.includes(p.playerId),
   );
   const contractSalaries = Object.fromEntries(
-    renew.map((p) => [p.playerId, salaries[p.playerId] ?? String(p.contracts.at(-1)!.salaryYen)]),
+    renew.map((p) => [
+      p.playerId,
+      salaries[p.playerId] ?? salaryText(p.contracts.at(-1)!.salaryYen),
+    ]),
   );
-  const salariesValid = Object.values(contractSalaries).every(
-    (value) => /^(0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value)),
+  const salariesValid = Object.values(contractSalaries).every((value) =>
+    Number.isSafeInteger(salaryToYen(value)),
   );
   return (
     <dialog
@@ -90,7 +93,7 @@ export function OffseasonDialog({
             <tr>
               <th>選手</th>
               <th>今季</th>
-              <th>来季（円）</th>
+              <th>来季（万円）</th>
             </tr>
           </thead>
           <tbody>
@@ -102,7 +105,7 @@ export function OffseasonDialog({
                   <label>
                     <span className="r-sr-only">{name(p)}の来季年俸</span>
                     <input
-                      inputMode="numeric"
+                      inputMode="decimal"
                       disabled={disabled}
                       value={contractSalaries[p.playerId]}
                       onChange={(e) => {
@@ -120,8 +123,8 @@ export function OffseasonDialog({
       <p>
         更新給与：
         {salariesValid
-          ? money(Object.values(contractSalaries).reduce((n, v) => n + Number(v), 0))
-          : '整数を入力してください'}{' '}
+          ? money(Object.values(contractSalaries).reduce((n, v) => n + salaryToYen(v), 0))
+          : '万円単位で小数4桁まで入力してください'}{' '}
         ＋ 新人給与 ／ 現金：{money(club.cashYen)}
       </p>
       <label className="r-check">
@@ -139,7 +142,7 @@ export function OffseasonDialog({
         onClick={() =>
           onConfirm(
             Object.fromEntries(
-              Object.entries(contractSalaries).map(([id, value]) => [id, Number(value)]),
+              Object.entries(contractSalaries).map(([id, value]) => [id, salaryToYen(value)]),
             ),
           )
         }

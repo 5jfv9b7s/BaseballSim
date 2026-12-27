@@ -1,0 +1,1982 @@
+{
+  "baseline": {
+    "seed": 20261227,
+    "games": 1578,
+    "advance": 226976.48909999983,
+    "compression": 60324.141000000185,
+    "save": 683.2825999999768,
+    "read": 656.3375999999698,
+    "aggregation": 174.68020000000251,
+    "hashing": 23042.892999999738,
+    "elapsed": 311980.3286,
+    "usage": {
+      "blocks": 1580,
+      "rawBytes": 2364646615,
+      "compressedBytes": 132608542,
+      "gameBytes": 130745650,
+      "snapshots": 1
+    },
+    "statsHash": "9000deb31c687fc5cd6a07a57d13839469084573b521977dd4bbf3ec7a0a6a56"
+  },
+  "packed": {
+    "seed": 20261227,
+    "games": 1578,
+    "advance": 129048.85459999999,
+    "compression": 23207.432299999942,
+    "save": 876.3046000000031,
+    "read": 662.9732000000076,
+    "aggregation": 71.68280000000959,
+    "hashing": 21888.08539999999,
+    "elapsed": 175896.5154,
+    "usage": {
+      "blocks": 1581,
+      "rawBytes": 274247897,
+      "compressedBytes": 55388211,
+      "gameBytes": 53504856,
+      "snapshots": 1
+    },
+    "statsHash": "9000deb31c687fc5cd6a07a57d13839469084573b521977dd4bbf3ec7a0a6a56",
+    "storageTiming": {
+      "writeMs": 52.070100000011735,
+      "readMs": 8.668999999994412
+    }
+  },
+  "components": {
+    "days": 7,
+    "games": 66,
+    "totals": {
+      "fixed": {
+        "raw": 422819,
+        "gzip": 18848
+      },
+      "game": {
+        "raw": 97877761,
+        "gzip": 5453841
+      },
+      "game.kind": {
+        "raw": 1980,
+        "gzip": 3300
+      },
+      "game.seed": {
+        "raw": 647,
+        "gzip": 1967
+      },
+      "game.fixture": {
+        "raw": 5616069,
+        "gzip": 503679
+      },
+      "game.state": {
+        "raw": 259995,
+        "gzip": 97147
+      },
+      "game.events": {
+        "raw": 85585557,
+        "gzip": 4321041
+      },
+      "game.result": {
+        "raw": 1090338,
+        "gzip": 85969
+      },
+      "game.selection": {
+        "raw": 642694,
+        "gzip": 116646
+      },
+      "game.performance": {
+        "raw": 354653,
+        "gzip": 47127
+      },
+      "game.fielders": {
+        "raw": 789454,
+        "gzip": 202743
+      },
+      "game.earnedRunEvaluation": {
+        "raw": 3527824,
+        "gzip": 129862
+      },
+      "players": {
+        "raw": 2364775,
+        "gzip": 222565
+      },
+      "pitches": {
+        "raw": 2172136,
+        "gzip": 111600
+      },
+      "settings": {
+        "raw": 391512,
+        "gzip": 104874
+      },
+      "columnJSON": {
+        "raw": 22195498,
+        "gzip": 2868073
+      },
+      "binaryNoShared": {
+        "raw": 10665957,
+        "gzip": 2353716
+      },
+      "binary": {
+        "raw": 10125570,
+        "gzip": 2226114
+      },
+      "game.competition": {
+        "raw": 180,
+        "gzip": 780
+      }
+    },
+    "activity": {
+      "gameMs": 2380.210400000002,
+      "dayMs": 2786.6286,
+      "compressionMs": 599.0876999999996,
+      "statsMs": 10.066000000000713,
+      "cachedMs": 0.0003570000000036089,
+      "saveMs": 211.13590000000113,
+      "dbWriteMs": 22.272100000000137,
+      "loadMs": 125.8814999999995,
+      "dbReadMs": 1.3040000000000873,
+      "exportMs": 7.302899999998772,
+      "importMs": 1169.9470000000001
+    },
+    "usage": {
+      "blocks": 69,
+      "rawBytes": 16924521,
+      "compressedBytes": 2698355,
+      "gameBytes": 2226114,
+      "snapshots": 1
+    },
+    "exportBytes": 2726319
+  },
+  "migration": {
+    "games": 1578,
+    "elapsed": 112389.85820000002,
+    "beforeMs": 600.4573000000091,
+    "lazyMs": 240.64919999998529,
+    "fullMs": 613.5739000000176,
+    "stats": [
+      {
+        "level": "first",
+        "aMs": 64.51369999995222,
+        "bMs": 2.4406000000308268
+      },
+      {
+        "level": "farm",
+        "aMs": 47.36179999995511,
+        "bMs": 1.7817999999970198
+      }
+    ],
+    "oldSize": {
+      "blocks": 1580,
+      "rawBytes": 2364648198,
+      "compressedBytes": 132608560,
+      "gameBytes": 130745650,
+      "snapshots": 1
+    },
+    "converted": {
+      "blocks": 1583,
+      "rawBytes": 278203697,
+      "compressedBytes": 55729413,
+      "gameBytes": 53506423,
+      "snapshots": 1
+    },
+    "year": 2027,
+    "day": 1
+  },
+  "trace-2028": [
+    {
+      "year": 2028,
+      "id": "draft-2027-051",
+      "club": "club-h",
+      "name": "高橋優也",
+      "age": 18,
+      "days": 0,
+      "injuries": [],
+      "decline": 0,
+      "terms": {
+        "base": 0.002,
+        "age": 0,
+        "decline": 0,
+        "injury": 0,
+        "inactivity": 0
+      },
+      "chance": 0.002,
+      "roll": 5.725189112126827e-5
+    }
+  ],
+  "devices": [
+    {
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "sizing": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "transfer": true,
+      "manual": true,
+      "rejectedDamaged": true,
+      "retentionConfirmed": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "sizing": {
+        "width": 390,
+        "scroll": 390
+      },
+      "transfer": true,
+      "manual": true,
+      "rejectedDamaged": true,
+      "errors": []
+    }
+  ],
+  "browser": {
+    "status": "passed",
+    "actualGames": 1578,
+    "nodeResultsIdentical": true,
+    "simulatedMs": 180531.77610000002,
+    "reloadMs": 2200.306899999967,
+    "storage": {
+      "blocks": 1584,
+      "compressedBytes": 56198049,
+      "gameBlocks": 1578,
+      "originEstimate": {
+        "quota": 10797142016,
+        "usage": 59723776,
+        "usageDetails": {
+          "indexedDB": 59723776
+        }
+      }
+    },
+    "progressPackets": 168,
+    "frameMs": {
+      "count": 168,
+      "median": 10.5,
+      "p95": 18.799999997019768
+    },
+    "endedAt2027": true,
+    "archivedRaw": true,
+    "draftReload": true,
+    "draftHistory": true,
+    "signed": 48,
+    "pageErrors": []
+  },
+  "retirement": [
+    {
+      "seed": 20261227,
+      "model": "061",
+      "year": 2026,
+      "seconds": 210.7969366,
+      "ages": [313, 204, 229, 94, 0],
+      "retired": 30,
+      "min": 32,
+      "max": 38,
+      "average": 35.766666666666666,
+      "youngRetirements": 0,
+      "release": 20,
+      "requests": 39,
+      "stayed": 9,
+      "reasons": [
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age"
+      ],
+      "signed": 48,
+      "pitchers": 14,
+      "origins": {
+        "highSchool": 20,
+        "university": 14,
+        "corporate": 9,
+        "independent": 5
+      },
+      "conflicts": 6,
+      "first": {
+        "year": 2026,
+        "total": {
+          "players": 840,
+          "pa": 69318,
+          "outs": 46727
+        },
+        "groups": {
+          "young": {
+            "players": 313,
+            "pa": 24637,
+            "outs": 19065
+          },
+          "prime": {
+            "players": 204,
+            "pa": 16382,
+            "outs": 11793
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 19522,
+            "outs": 10829
+          },
+          "senior": {
+            "players": 94,
+            "pa": 8777,
+            "outs": 5040
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 69318,
+            "outs": 46727
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2026,
+        "total": {
+          "players": 840,
+          "pa": 58166,
+          "outs": 39770
+        },
+        "groups": {
+          "young": {
+            "players": 313,
+            "pa": 21260,
+            "outs": 16125
+          },
+          "prime": {
+            "players": 204,
+            "pa": 16241,
+            "outs": 9431
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 13891,
+            "outs": 11153
+          },
+          "senior": {
+            "players": 94,
+            "pa": 6774,
+            "outs": 3061
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 58166,
+            "outs": 39770
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261227,
+      "model": "061",
+      "year": 2027,
+      "seconds": 215.6851079,
+      "ages": [307, 207, 212, 112, 0],
+      "retired": 39,
+      "min": 29,
+      "max": 39,
+      "average": 35.64102564102564,
+      "youngRetirements": 0,
+      "release": 15,
+      "requests": 55,
+      "stayed": 16,
+      "reasons": [
+        "age",
+        "usage",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "usage",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age"
+      ],
+      "signed": 50,
+      "pitchers": 20,
+      "origins": {
+        "highSchool": 28,
+        "university": 15,
+        "corporate": 4,
+        "independent": 3
+      },
+      "conflicts": 6,
+      "first": {
+        "year": 2027,
+        "total": {
+          "players": 838,
+          "pa": 69385,
+          "outs": 46982
+        },
+        "groups": {
+          "young": {
+            "players": 307,
+            "pa": 24249,
+            "outs": 19431
+          },
+          "prime": {
+            "players": 207,
+            "pa": 17811,
+            "outs": 13008
+          },
+          "veteran": {
+            "players": 212,
+            "pa": 17637,
+            "outs": 10697
+          },
+          "senior": {
+            "players": 112,
+            "pa": 9688,
+            "outs": 3846
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 790,
+            "pa": 68241,
+            "outs": 44504
+          },
+          "joined": {
+            "players": 48,
+            "pa": 1144,
+            "outs": 2478
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2027,
+        "total": {
+          "players": 838,
+          "pa": 57879,
+          "outs": 39738
+        },
+        "groups": {
+          "young": {
+            "players": 307,
+            "pa": 21383,
+            "outs": 14347
+          },
+          "prime": {
+            "players": 207,
+            "pa": 14195,
+            "outs": 9269
+          },
+          "veteran": {
+            "players": 212,
+            "pa": 12939,
+            "outs": 10160
+          },
+          "senior": {
+            "players": 112,
+            "pa": 9362,
+            "outs": 5962
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 790,
+            "pa": 52130,
+            "outs": 38823
+          },
+          "joined": {
+            "players": 48,
+            "pa": 5749,
+            "outs": 915
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261227,
+      "model": "061",
+      "year": 2028,
+      "seconds": 214.42579110000003,
+      "ages": [305, 212, 200, 117, 0],
+      "retired": 47,
+      "min": 27,
+      "max": 39,
+      "average": 36.57446808510638,
+      "youngRetirements": 0,
+      "release": 6,
+      "requests": 64,
+      "stayed": 16,
+      "reasons": [
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "usage",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age"
+      ],
+      "signed": 50,
+      "pitchers": 23,
+      "origins": {
+        "highSchool": 18,
+        "university": 17,
+        "corporate": 9,
+        "independent": 6
+      },
+      "conflicts": 5,
+      "first": {
+        "year": 2028,
+        "total": {
+          "players": 834,
+          "pa": 69831,
+          "outs": 47032
+        },
+        "groups": {
+          "young": {
+            "players": 305,
+            "pa": 23184,
+            "outs": 19468
+          },
+          "prime": {
+            "players": 212,
+            "pa": 19064,
+            "outs": 15564
+          },
+          "veteran": {
+            "players": 200,
+            "pa": 20732,
+            "outs": 9128
+          },
+          "senior": {
+            "players": 117,
+            "pa": 6851,
+            "outs": 2872
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 739,
+            "pa": 66898,
+            "outs": 41696
+          },
+          "joined": {
+            "players": 95,
+            "pa": 2933,
+            "outs": 5336
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2028,
+        "total": {
+          "players": 834,
+          "pa": 57667,
+          "outs": 39866
+        },
+        "groups": {
+          "young": {
+            "players": 305,
+            "pa": 22532,
+            "outs": 13311
+          },
+          "prime": {
+            "players": 212,
+            "pa": 13285,
+            "outs": 9607
+          },
+          "veteran": {
+            "players": 200,
+            "pa": 12324,
+            "outs": 9854
+          },
+          "senior": {
+            "players": 117,
+            "pa": 9526,
+            "outs": 7094
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 739,
+            "pa": 47233,
+            "outs": 37063
+          },
+          "joined": {
+            "players": 95,
+            "pa": 10434,
+            "outs": 2803
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261227,
+      "model": "060",
+      "year": 2026,
+      "seconds": 218.1427944,
+      "ages": [313, 204, 229, 94, 0],
+      "retired": 60,
+      "min": 21,
+      "max": 38,
+      "average": 34.28333333333333,
+      "youngRetirements": 2,
+      "release": 4,
+      "signed": 50,
+      "pitchers": 20,
+      "origins": {
+        "highSchool": 21,
+        "university": 15,
+        "corporate": 9,
+        "independent": 5
+      },
+      "conflicts": 6,
+      "first": {
+        "year": 2026,
+        "total": {
+          "players": 840,
+          "pa": 69318,
+          "outs": 46727
+        },
+        "groups": {
+          "young": {
+            "players": 313,
+            "pa": 24637,
+            "outs": 19065
+          },
+          "prime": {
+            "players": 204,
+            "pa": 16382,
+            "outs": 11793
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 19522,
+            "outs": 10829
+          },
+          "senior": {
+            "players": 94,
+            "pa": 8777,
+            "outs": 5040
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 69318,
+            "outs": 46727
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2026,
+        "total": {
+          "players": 840,
+          "pa": 58166,
+          "outs": 39770
+        },
+        "groups": {
+          "young": {
+            "players": 313,
+            "pa": 21260,
+            "outs": 16125
+          },
+          "prime": {
+            "players": 204,
+            "pa": 16241,
+            "outs": 9431
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 13891,
+            "outs": 11153
+          },
+          "senior": {
+            "players": 94,
+            "pa": 6774,
+            "outs": 3061
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 58166,
+            "outs": 39770
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261227,
+      "model": "060",
+      "year": 2027,
+      "seconds": 212.85097149999987,
+      "ages": [311, 205, 206, 104, 0],
+      "retired": 53,
+      "min": 27,
+      "max": 39,
+      "average": 35.39622641509434,
+      "youngRetirements": 0,
+      "release": 6,
+      "signed": 53,
+      "pitchers": 26,
+      "origins": {
+        "highSchool": 23,
+        "university": 19,
+        "corporate": 6,
+        "independent": 5
+      },
+      "conflicts": 7,
+      "first": {
+        "year": 2027,
+        "total": {
+          "players": 826,
+          "pa": 69335,
+          "outs": 46968
+        },
+        "groups": {
+          "young": {
+            "players": 311,
+            "pa": 25300,
+            "outs": 18975
+          },
+          "prime": {
+            "players": 205,
+            "pa": 17807,
+            "outs": 14082
+          },
+          "veteran": {
+            "players": 206,
+            "pa": 17561,
+            "outs": 10386
+          },
+          "senior": {
+            "players": 104,
+            "pa": 8667,
+            "outs": 3525
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 776,
+            "pa": 68133,
+            "outs": 43834
+          },
+          "joined": {
+            "players": 50,
+            "pa": 1202,
+            "outs": 3134
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2027,
+        "total": {
+          "players": 826,
+          "pa": 58393,
+          "outs": 40053
+        },
+        "groups": {
+          "young": {
+            "players": 311,
+            "pa": 21246,
+            "outs": 15445
+          },
+          "prime": {
+            "players": 205,
+            "pa": 14597,
+            "outs": 8837
+          },
+          "veteran": {
+            "players": 206,
+            "pa": 13778,
+            "outs": 10219
+          },
+          "senior": {
+            "players": 104,
+            "pa": 8772,
+            "outs": 5552
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 776,
+            "pa": 52910,
+            "outs": 38389
+          },
+          "joined": {
+            "players": 50,
+            "pa": 5483,
+            "outs": 1664
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261227,
+      "model": "060",
+      "year": 2028,
+      "seconds": 223.2557899999998,
+      "ages": [310, 214, 189, 107, 0],
+      "retired": 64,
+      "min": 18,
+      "max": 40,
+      "average": 35.171875,
+      "youngRetirements": 1,
+      "release": 0,
+      "signed": 61,
+      "pitchers": 38,
+      "origins": {
+        "highSchool": 28,
+        "university": 17,
+        "corporate": 11,
+        "independent": 5
+      },
+      "conflicts": 6,
+      "first": {
+        "year": 2028,
+        "total": {
+          "players": 820,
+          "pa": 69262,
+          "outs": 46648
+        },
+        "groups": {
+          "young": {
+            "players": 310,
+            "pa": 23097,
+            "outs": 19874
+          },
+          "prime": {
+            "players": 214,
+            "pa": 20476,
+            "outs": 15929
+          },
+          "veteran": {
+            "players": 189,
+            "pa": 19142,
+            "outs": 8259
+          },
+          "senior": {
+            "players": 107,
+            "pa": 6547,
+            "outs": 2586
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 719,
+            "pa": 65994,
+            "outs": 40509
+          },
+          "joined": {
+            "players": 101,
+            "pa": 3268,
+            "outs": 6139
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2028,
+        "total": {
+          "players": 820,
+          "pa": 57922,
+          "outs": 39806
+        },
+        "groups": {
+          "young": {
+            "players": 310,
+            "pa": 23410,
+            "outs": 13349
+          },
+          "prime": {
+            "players": 214,
+            "pa": 12129,
+            "outs": 10407
+          },
+          "veteran": {
+            "players": 189,
+            "pa": 13379,
+            "outs": 10351
+          },
+          "senior": {
+            "players": 107,
+            "pa": 9004,
+            "outs": 5699
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 719,
+            "pa": 47184,
+            "outs": 36701
+          },
+          "joined": {
+            "players": 101,
+            "pa": 10738,
+            "outs": 3105
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261228,
+      "model": "061",
+      "year": 2026,
+      "seconds": 212.17709100000002,
+      "ages": [313, 204, 229, 94, 0],
+      "retired": 32,
+      "min": 27,
+      "max": 38,
+      "average": 35.21875,
+      "youngRetirements": 0,
+      "release": 17,
+      "requests": 40,
+      "stayed": 8,
+      "reasons": [
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "injury",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age"
+      ],
+      "signed": 48,
+      "pitchers": 11,
+      "origins": {
+        "highSchool": 14,
+        "university": 19,
+        "corporate": 10,
+        "independent": 5
+      },
+      "conflicts": 5,
+      "first": {
+        "year": 2026,
+        "total": {
+          "players": 840,
+          "pa": 69667,
+          "outs": 46927
+        },
+        "groups": {
+          "young": {
+            "players": 313,
+            "pa": 23624,
+            "outs": 17853
+          },
+          "prime": {
+            "players": 204,
+            "pa": 18401,
+            "outs": 11765
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 19797,
+            "outs": 11895
+          },
+          "senior": {
+            "players": 94,
+            "pa": 7845,
+            "outs": 5414
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 69667,
+            "outs": 46927
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2026,
+        "total": {
+          "players": 840,
+          "pa": 58608,
+          "outs": 40114
+        },
+        "groups": {
+          "young": {
+            "players": 313,
+            "pa": 22676,
+            "outs": 16185
+          },
+          "prime": {
+            "players": 204,
+            "pa": 14392,
+            "outs": 9770
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 15270,
+            "outs": 10393
+          },
+          "senior": {
+            "players": 94,
+            "pa": 6270,
+            "outs": 3766
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 58608,
+            "outs": 40114
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261228,
+      "model": "061",
+      "year": 2027,
+      "seconds": 218.26601000000002,
+      "ages": [310, 204, 209, 116, 0],
+      "retired": 40,
+      "min": 27,
+      "max": 39,
+      "average": 35.3,
+      "youngRetirements": 0,
+      "release": 10,
+      "requests": 48,
+      "stayed": 8,
+      "reasons": [
+        "age",
+        "age",
+        "age",
+        "usage",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "usage",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "usage",
+        "age",
+        "usage",
+        "usage",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age"
+      ],
+      "signed": 48,
+      "pitchers": 19,
+      "origins": {
+        "highSchool": 23,
+        "university": 15,
+        "corporate": 4,
+        "independent": 6
+      },
+      "conflicts": 5,
+      "first": {
+        "year": 2027,
+        "total": {
+          "players": 839,
+          "pa": 69513,
+          "outs": 46912
+        },
+        "groups": {
+          "young": {
+            "players": 310,
+            "pa": 28084,
+            "outs": 17031
+          },
+          "prime": {
+            "players": 204,
+            "pa": 16564,
+            "outs": 14583
+          },
+          "veteran": {
+            "players": 209,
+            "pa": 16653,
+            "outs": 10726
+          },
+          "senior": {
+            "players": 116,
+            "pa": 8212,
+            "outs": 4572
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 791,
+            "pa": 65862,
+            "outs": 46058
+          },
+          "joined": {
+            "players": 48,
+            "pa": 3651,
+            "outs": 854
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2027,
+        "total": {
+          "players": 839,
+          "pa": 57614,
+          "outs": 39746
+        },
+        "groups": {
+          "young": {
+            "players": 310,
+            "pa": 21875,
+            "outs": 14278
+          },
+          "prime": {
+            "players": 204,
+            "pa": 12936,
+            "outs": 8109
+          },
+          "veteran": {
+            "players": 209,
+            "pa": 13952,
+            "outs": 11112
+          },
+          "senior": {
+            "players": 116,
+            "pa": 8851,
+            "outs": 6247
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 791,
+            "pa": 50288,
+            "outs": 38766
+          },
+          "joined": {
+            "players": 48,
+            "pa": 7326,
+            "outs": 980
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261228,
+      "model": "061",
+      "year": 2028,
+      "seconds": 216.24483189999998,
+      "ages": [307, 209, 199, 121, 1],
+      "retired": 41,
+      "min": 29,
+      "max": 40,
+      "average": 36.31707317073171,
+      "youngRetirements": 0,
+      "release": 12,
+      "requests": 49,
+      "stayed": 7,
+      "reasons": [
+        "age",
+        "usage",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "decline",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "usage",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age",
+        "age"
+      ],
+      "signed": 49,
+      "pitchers": 23,
+      "origins": {
+        "highSchool": 23,
+        "university": 17,
+        "corporate": 6,
+        "independent": 3
+      },
+      "conflicts": 5,
+      "first": {
+        "year": 2028,
+        "total": {
+          "players": 837,
+          "pa": 69320,
+          "outs": 46931
+        },
+        "groups": {
+          "young": {
+            "players": 307,
+            "pa": 23979,
+            "outs": 17367
+          },
+          "prime": {
+            "players": 209,
+            "pa": 21827,
+            "outs": 15976
+          },
+          "veteran": {
+            "players": 199,
+            "pa": 16494,
+            "outs": 10228
+          },
+          "senior": {
+            "players": 122,
+            "pa": 7020,
+            "outs": 3360
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 742,
+            "pa": 64992,
+            "outs": 43920
+          },
+          "joined": {
+            "players": 95,
+            "pa": 4328,
+            "outs": 3011
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2028,
+        "total": {
+          "players": 837,
+          "pa": 57480,
+          "outs": 39550
+        },
+        "groups": {
+          "young": {
+            "players": 307,
+            "pa": 22544,
+            "outs": 12497
+          },
+          "prime": {
+            "players": 209,
+            "pa": 12990,
+            "outs": 8537
+          },
+          "veteran": {
+            "players": 199,
+            "pa": 12307,
+            "outs": 9671
+          },
+          "senior": {
+            "players": 122,
+            "pa": 9639,
+            "outs": 8845
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 742,
+            "pa": 46337,
+            "outs": 37567
+          },
+          "joined": {
+            "players": 95,
+            "pa": 11143,
+            "outs": 1983
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261228,
+      "model": "060",
+      "year": 2026,
+      "seconds": 222.58276099999995,
+      "ages": [313, 204, 229, 94, 0],
+      "retired": 57,
+      "min": 27,
+      "max": 38,
+      "average": 34.64912280701754,
+      "youngRetirements": 0,
+      "release": 4,
+      "signed": 49,
+      "pitchers": 14,
+      "origins": {
+        "highSchool": 15,
+        "university": 20,
+        "corporate": 11,
+        "independent": 3
+      },
+      "conflicts": 4,
+      "first": {
+        "year": 2026,
+        "total": {
+          "players": 840,
+          "pa": 69667,
+          "outs": 46927
+        },
+        "groups": {
+          "young": {
+            "players": 313,
+            "pa": 23624,
+            "outs": 17853
+          },
+          "prime": {
+            "players": 204,
+            "pa": 18401,
+            "outs": 11765
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 19797,
+            "outs": 11895
+          },
+          "senior": {
+            "players": 94,
+            "pa": 7845,
+            "outs": 5414
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 69667,
+            "outs": 46927
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2026,
+        "total": {
+          "players": 840,
+          "pa": 58608,
+          "outs": 40114
+        },
+        "groups": {
+          "young": {
+            "players": 313,
+            "pa": 22676,
+            "outs": 16185
+          },
+          "prime": {
+            "players": 204,
+            "pa": 14392,
+            "outs": 9770
+          },
+          "veteran": {
+            "players": 229,
+            "pa": 15270,
+            "outs": 10393
+          },
+          "senior": {
+            "players": 94,
+            "pa": 6270,
+            "outs": 3766
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 840,
+            "pa": 58608,
+            "outs": 40114
+          },
+          "joined": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261228,
+      "model": "060",
+      "year": 2027,
+      "seconds": 218.23402729999995,
+      "ages": [312, 208, 204, 104, 0],
+      "retired": 61,
+      "min": 18,
+      "max": 39,
+      "average": 35.114754098360656,
+      "youngRetirements": 2,
+      "release": 1,
+      "signed": 52,
+      "pitchers": 31,
+      "origins": {
+        "highSchool": 20,
+        "university": 21,
+        "corporate": 9,
+        "independent": 2
+      },
+      "conflicts": 7,
+      "first": {
+        "year": 2027,
+        "total": {
+          "players": 828,
+          "pa": 69267,
+          "outs": 46704
+        },
+        "groups": {
+          "young": {
+            "players": 312,
+            "pa": 27838,
+            "outs": 18304
+          },
+          "prime": {
+            "players": 208,
+            "pa": 17169,
+            "outs": 13951
+          },
+          "veteran": {
+            "players": 204,
+            "pa": 16747,
+            "outs": 10384
+          },
+          "senior": {
+            "players": 104,
+            "pa": 7513,
+            "outs": 4065
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 779,
+            "pa": 66582,
+            "outs": 45526
+          },
+          "joined": {
+            "players": 49,
+            "pa": 2685,
+            "outs": 1178
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2027,
+        "total": {
+          "players": 828,
+          "pa": 57570,
+          "outs": 39687
+        },
+        "groups": {
+          "young": {
+            "players": 312,
+            "pa": 21955,
+            "outs": 14261
+          },
+          "prime": {
+            "players": 208,
+            "pa": 13882,
+            "outs": 8953
+          },
+          "veteran": {
+            "players": 204,
+            "pa": 13876,
+            "outs": 10656
+          },
+          "senior": {
+            "players": 104,
+            "pa": 7857,
+            "outs": 5817
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 779,
+            "pa": 50456,
+            "outs": 38576
+          },
+          "joined": {
+            "players": 49,
+            "pa": 7114,
+            "outs": 1111
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261228,
+      "model": "060",
+      "year": 2028,
+      "seconds": 221.0672882999999,
+      "ages": [308, 219, 188, 103, 0],
+      "retired": 62,
+      "min": 27,
+      "max": 40,
+      "average": 35.12903225806452,
+      "youngRetirements": 0,
+      "release": 1,
+      "signed": 59,
+      "pitchers": 29,
+      "origins": {
+        "highSchool": 31,
+        "university": 17,
+        "corporate": 7,
+        "independent": 4
+      },
+      "conflicts": 5,
+      "first": {
+        "year": 2028,
+        "total": {
+          "players": 818,
+          "pa": 69642,
+          "outs": 46981
+        },
+        "groups": {
+          "young": {
+            "players": 308,
+            "pa": 21909,
+            "outs": 18527
+          },
+          "prime": {
+            "players": 219,
+            "pa": 23666,
+            "outs": 16728
+          },
+          "veteran": {
+            "players": 188,
+            "pa": 17891,
+            "outs": 8963
+          },
+          "senior": {
+            "players": 103,
+            "pa": 6176,
+            "outs": 2763
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 718,
+            "pa": 66502,
+            "outs": 42403
+          },
+          "joined": {
+            "players": 100,
+            "pa": 3140,
+            "outs": 4578
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      },
+      "farm": {
+        "year": 2028,
+        "total": {
+          "players": 818,
+          "pa": 57614,
+          "outs": 39894
+        },
+        "groups": {
+          "young": {
+            "players": 308,
+            "pa": 23046,
+            "outs": 14876
+          },
+          "prime": {
+            "players": 219,
+            "pa": 14170,
+            "outs": 8921
+          },
+          "veteran": {
+            "players": 188,
+            "pa": 12013,
+            "outs": 8976
+          },
+          "senior": {
+            "players": 103,
+            "pa": 8385,
+            "outs": 7121
+          },
+          "unknownAge": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          },
+          "initial": {
+            "players": 718,
+            "pa": 46346,
+            "outs": 35937
+          },
+          "joined": {
+            "players": 100,
+            "pa": 11268,
+            "outs": 3957
+          },
+          "unknownOrigin": {
+            "players": 0,
+            "pa": 0,
+            "outs": 0
+          }
+        }
+      }
+    }
+  ]
+}

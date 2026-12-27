@@ -7,8 +7,12 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.6.1';
+export const REBOOT_VERSION = 'reboot-prototype-0.7.0';
 export interface CareerPlayer {
+  foreign?: boolean;
+  exemptYear?: number;
+  service?: { days: number; thisYear: number; exercises: number; loyalty: number };
+  deal?: import('./market-types.ts').Deal;
   playerId: string;
   familyName: string;
   givenName: string;
@@ -29,7 +33,12 @@ export interface CareerPlayer {
   draft: {
     year: number | null;
     round: number | null;
-    origin: 'legacy-fictional' | 'prototype-replacement' | 'prototype-roster-extension' | 'draft';
+    origin:
+      | 'legacy-fictional'
+      | 'prototype-replacement'
+      | 'prototype-roster-extension'
+      | 'draft'
+      | 'international';
     templateId: string | null;
   };
   memberships: { clubId: string; fromYear: number; untilYear: number | null }[];
@@ -37,7 +46,12 @@ export interface CareerPlayer {
     year: number;
     clubId: string;
     salaryYen: number;
-    origin: 'prototype-initial' | 'prototype-renewal' | 'prototype-rookie';
+    // 当年の所属先ごとの契約内容。契約金は支払い発生時だけ記録する。
+    effectiveOn?: string;
+    throughYear?: number;
+    bonusYen?: number;
+    origin:
+      'prototype-initial' | 'prototype-renewal' | 'prototype-rookie' | 'transfer' | 'negotiated';
   }[];
   history: {
     year: number;
@@ -66,6 +80,8 @@ export interface CareerGame {
   recordRef: string | null;
 }
 export interface CareerSeason {
+  transfers?: import('./market-types.ts').Movement[];
+  winter?: import('./market-types.ts').Winter;
   /** 過年度の表示用。原本は別の年度ブロックから取得する。 */
   summary?: {
     fullRef: string;
@@ -87,6 +103,7 @@ export interface CareerSeason {
   draft?: import('./draft-types.ts').DraftState;
 }
 export interface Career {
+  market?: import('./market-types.ts').Market;
   format: 'reboot-career-v1';
   retirementRules?: typeof import('../../config/reboot/retirement.ts').retirementRules;
   draftConfig?: import('../../config/reboot/draft.ts').DraftRules;
@@ -121,7 +138,7 @@ export interface Career {
   transactions: {
     year: number;
     clubId: string;
-    kind: 'initial' | 'income' | 'payroll';
+    kind: 'initial' | 'income' | 'payroll' | 'settlement' | 'trade' | 'bonus' | 'compensation';
     amountYen: number;
   }[];
 }
@@ -143,6 +160,7 @@ export interface CareerView {
   storageRevision: number;
 }
 export type RebootCommand =
+  | { kind: 'market'; action: import('./market-types.ts').MarketCommand }
   | { kind: 'query' }
   | { kind: 'export' | 'convert'; careerId: string; slot: SaveSlot }
   | { kind: 'import'; file: Blob }

@@ -1,11 +1,14 @@
 import type { Career, CareerPlayer } from './types.ts';
+import { applyRights } from './winter.ts';
+import { logMove } from './transfers.ts';
 import { ensure } from '../engine/validation.ts';
+import { countsForeign } from './service.ts';
 import { canField, playingStrength } from './draft.ts';
 import { usagePlayer } from './management.ts';
 import { assignRoles, fielderValue } from './selection.ts';
 
 // 年度末の登録を土台に、退団で空いた枠を補う。手動の固定・投手の役割は残す。
-function repair(c: Career, club: Career['clubs'][number]) {
+export function repair(c: Career, club: Career['clubs'][number], date?: string) {
   const m = c.management!,
     plan = m.clubs[club.clubId]!,
     cfg = c.pennant!.config;
@@ -20,11 +23,22 @@ function repair(c: Career, club: Career['clubs'][number]) {
     bats = players.filter((p) => !p.pitches.length && first(p));
   const fill = (list: CareerPlayer[], arms: boolean, target: number) => {
     const pool = players.filter(
-      (p) => !!p.pitches.length === arms && !first(p) && m.players[p.playerId]!.pin !== 'farm',
+      (p) =>
+        !!p.pitches.length === arms &&
+        !first(p) &&
+        m.players[p.playerId]!.pin !== 'farm' &&
+        (!date || !m.players[p.playerId]!.eligibleOn || m.players[p.playerId]!.eligibleOn! <= date),
     );
     pool.sort((a, b) => playingStrength(c, b) - playingStrength(c, a));
     for (const p of pool) {
       if (list.length >= target || bats.length + staff.length >= m.config.firstLimit) break;
+      if (
+        c.market &&
+        countsForeign(c, p) &&
+        [...staff, ...bats].filter((v) => countsForeign(c, v)).length >=
+          c.market.rules.registration.foreign
+      )
+        continue;
       const u = m.players[p.playerId]!;
       u.level = 'first';
       u.eligibleOn = null;
@@ -32,7 +46,7 @@ function repair(c: Career, club: Career['clubs'][number]) {
       m.registrationLog.push({
         playerId: p.playerId,
         level: 'first',
-        date: c.season.year + 1 + '-04-01',
+        date: date ?? c.season.year + 1 + '-04-01',
         eligibleOn: null,
         clubId: club.clubId,
         reason: 'vacancy',
@@ -81,7 +95,7 @@ function repair(c: Career, club: Career['clubs'][number]) {
       conditions: structuredClone(m.reliefConfig.templates.relief),
     });
   }
-  plan.rotationCursor = 0;
+  plan.rotationCursor = date ? plan.rotationCursor % plan.rotation.length : 0;
 }
 export function applyDraft(c: Career) {
   const d = c.season.draft!,
@@ -90,6 +104,17 @@ export function applyDraft(c: Career) {
   for (const id of [...c.season.retiringIds, ...d.releases]) {
     const p = c.players.find((p) => p.playerId === id)!;
     ensure(p?.clubId, '退団者が重複しています。');
+    if (c.market) {
+      logMove(
+        c,
+        p,
+        p.clubId,
+        null,
+        d.releases.includes(id) ? 'release' : 'retire',
+        year + '-11-30',
+      );
+      delete p.deal;
+    }
     p.memberships.at(-1)!.untilYear = year;
     p.clubId = null;
     if (d.releases.includes(id)) p.releasedOn = year + '-11-30';
@@ -120,6 +145,7 @@ export function applyDraft(c: Career) {
       false,
     );
   }
+  if (c.market) applyRights(c);
   for (const club of c.clubs) repair(c, club);
 }
 export function validateDraft(c: Career) {

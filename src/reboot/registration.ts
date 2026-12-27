@@ -38,6 +38,7 @@ export function sustainedSlump(c: Career, p: CareerPlayer, cfg: SelectionConfig)
 }
 
 /** 登録の見直し。単日の体力・疲労・調子・対戦相手は評価に入れない。 */
+import { countsForeign } from './service.ts';
 export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
   const m = c.management!,
     plan = m.clubs[clubId]!;
@@ -45,7 +46,7 @@ export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
   if (own && !plan.autoRegister) return;
   const date = currentDate(c);
   const regular = c.season.dayIndex % cfg.reviewDays === 0;
-  const eligible = c.players.filter((p) => {
+  let eligible = c.players.filter((p) => {
     if (p.retiredOn || p.clubId !== clubId) return false;
     const u = m.players[p.playerId]!;
     return (
@@ -58,6 +59,15 @@ export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
   const longInjury = (p: CareerPlayer) =>
     unavailable(p) &&
     daysBetween(date, m.players[p.playerId]!.injury!.recoverOn) >= m.config.reentryDays;
+  if (c.market) {
+    const foreign = eligible
+      .filter((p) => countsForeign(c, p))
+      .sort((a, b) => Number(first(b)) - Number(first(a)));
+    if (foreign.length > c.market.rules.registration.foreign) {
+      const skip = new Set(foreign.slice(c.market.rules.registration.foreign));
+      eligible = eligible.filter((p) => !skip.has(p));
+    }
+  }
   const registered = eligible.filter(first);
   const batters = registered.filter((p) => !p.pitches.length);
   const pitchers = registered.filter((p) => p.pitches.length);

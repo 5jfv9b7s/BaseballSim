@@ -1,3 +1,7 @@
+import { resetMarket, onDate, closeMarketDay } from './market.ts';
+import { registrationDay } from './service.ts';
+import { validateMarket } from './transfers.ts';
+import { honor } from './winter.ts';
 import {
   initializeFielders,
   positionFactor,
@@ -589,16 +593,42 @@ export async function playDay(
   const c: Career = {
     ...current,
     players: current.players.map((p) =>
-      p.retiredOn || p.releasedOn
+      p.retiredOn || (p.releasedOn && !current.market)
         ? p
         : {
             ...p,
+            ...(current.market
+              ? {
+                  memberships: structuredClone(p.memberships),
+                  contracts: [...p.contracts],
+                  profile: { ...p.profile },
+                  ...(p.service ? { service: { ...p.service } } : {}),
+                }
+              : {}),
             abilities: structuredClone(p.abilities),
             development: structuredClone(p.development),
             pitches: structuredClone(p.pitches),
             history: [...p.history],
           },
     ),
+    ...(current.market
+      ? {
+          market: {
+            ...current.market,
+            overseas: current.market.overseas.map((p) => ({
+              ...p,
+              profile: { ...p.profile },
+              memberships: [],
+              contracts: [],
+              history: [],
+            })),
+            flags: { ...current.market.flags },
+            attempts: [...current.market.attempts],
+            history: [...current.market.history],
+            log: [...current.market.log],
+          },
+        }
+      : {}),
     clubs: structuredClone(current.clubs),
     ...(current.management
       ? {
@@ -617,6 +647,7 @@ export async function playDay(
       : {}),
     season: {
       ...current.season,
+      ...(current.market ? { transfers: [...(current.season.transfers ?? [])] } : {}),
       games: current.season.games.map((g) => (g.result ? g : { ...g })),
       ...(current.season.farmGames
         ? { farmGames: current.season.farmGames.map((g) => (g.result ? g : { ...g })) }
@@ -628,6 +659,7 @@ export async function playDay(
   const date = careerDate(c),
     blocks: GameBlock[] = [];
   preparePennantDay(c);
+  if (c.market) registrationDay(c);
   for (const game of allGames(c.season).filter((g) => g.date === date)) {
     const start = timing ? performance.now() : 0;
     const block = await playGame(c, game, yieldNow);
@@ -647,7 +679,9 @@ export async function playDay(
   growDaily(c, date, blocks, loads);
   finishPennantDay(c, date, blocks, loads);
   if (c.management) advanceUsageConditions(c, dateAfter(date, 1));
+  if (c.market) closeMarketDay(c);
   c.season.dayIndex++;
+  onDate(c);
   if (c.season.dayIndex === c.season.dates.length) closeSeason(c);
   validateCareer(c);
   return { career: c, blocks };
@@ -716,8 +750,10 @@ export function rollover(current: Career, year: number, salaries: Record<string,
       !old.draft?.releases.includes(p.playerId),
   );
   ensure(
-    Object.keys(salaries).length === renew.length &&
-      renew.every((p) => Object.hasOwn(salaries, p.playerId)),
+    c.market
+      ? !!old.winter?.done
+      : Object.keys(salaries).length === renew.length &&
+          renew.every((p) => Object.hasOwn(salaries, p.playerId)),
     '更新対象全員の年俸を確認してください。',
   );
   for (const value of Object.values(salaries))
@@ -762,7 +798,8 @@ export function rollover(current: Career, year: number, salaries: Record<string,
       history(p, year + 1, `${year + 1}-${c.rules.startMonthDay}`, 'joined');
       continue;
     }
-    if (!p.contracts.some((v) => v.year === year + 1))
+    if (c.market) honor(c, p, year + 1);
+    else if (!p.contracts.some((v) => v.year === year + 1))
       p.contracts.push({
         year: year + 1,
         clubId: p.clubId!,
@@ -799,6 +836,7 @@ export function rollover(current: Career, year: number, salaries: Record<string,
     history(p, year + 1, `${year + 1}-${c.rules.startMonthDay}`, 'aging');
   }
   c.season = season(c, year + 1);
+  if (c.market) resetMarket(c);
   if (c.management && usesSelection(c.pennant?.config))
     for (const u of Object.values(c.management.players)) delete u.formWindow;
   if (c.management) advanceUsageConditions(c, c.season.dates[0]!);
@@ -961,5 +999,6 @@ export function validateCareer(c: Career): void {
     '試合IDが重複しています。',
   );
   validateDraft(c);
+  validateMarket(c);
   validateManagement(c);
 }

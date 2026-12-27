@@ -25,6 +25,7 @@ import {
   type PlayerInfoTab,
 } from './PlayerPanels.tsx';
 
+import { History, ContractHistory } from './FrontOffice.tsx';
 export function PlayerDetail({
   c,
   p,
@@ -169,6 +170,8 @@ export function PlayerDetail({
               </select>
             </label>
           )}
+          <History c={c} id={p.playerId} />
+          <ContractHistory c={c} p={p} />
           {reports.length > 0 && (
             <section aria-label="引退と残留交渉の履歴">
               <h3>引退申し出・残留交渉</h3>

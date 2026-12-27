@@ -25,10 +25,10 @@ export function teamRecords(c: Career, period: RecordPeriod) {
   );
   for (const season of [...c.archives, c.season]) {
     if (period !== 'career' && period !== season.year) continue;
-    const clubs = new Map(season.rosterAtStart.map((p) => [p.playerId, p.clubId]));
-    if (season.summary) {
-      for (const { playerId, totals } of seasonRecords(season).rows.values()) {
-        const row = rows.get(clubs.get(playerId)!);
+    for (const player of seasonRecords(season).rows.values()) {
+      for (const clubId of player.clubIds) {
+        const totals = player.byClub?.[clubId] ?? player.totals;
+        const row = rows.get(clubId);
         if (!row) continue;
         const b = totals.batting,
           p = totals.pitching;
@@ -56,18 +56,6 @@ export function teamRecords(c: Career, period: RecordPeriod) {
           row.earned += team.earnedRuns;
           row.errors += team.errors;
         } else row.complete = false;
-      }
-      for (const b of result.batting) {
-        const row = rows.get(clubs.get(b.playerId)!)!;
-        row.ab += b.atBats;
-        row.hits += b.hits;
-        row.hr += b.homeRuns;
-      }
-      for (const p of result.pitching) {
-        const row = rows.get(clubs.get(p.playerId)!)!;
-        row.outs += p.outsRecorded;
-        row.k += p.strikeouts;
-        row.walks += p.walks;
       }
     }
   }

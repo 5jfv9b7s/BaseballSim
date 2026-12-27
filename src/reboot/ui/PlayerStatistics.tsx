@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Competition } from '../types.ts';
 import { competitionView } from '../competition.ts';
 import { competitionNames, CompetitionSwitch } from './CompetitionSwitch.tsx';
@@ -216,24 +217,42 @@ export function PlayerStatistics({
           </thead>
           <tbody>
             {years.map((row) => (
-              <tr key={row.year} data-own={period === row.year}>
-                <th className="ra-sticky">
-                  <button onClick={() => setPeriod(row.year)}>{row.year}年度</button>
-                  <small>
-                    {row.clubIds
-                      .map((id) => c.clubs.find((v) => v.clubId === id)?.name ?? id)
-                      .join(' / ')}
-                  </small>
-                </th>
-                {metrics.map((m) => (
-                  <td key={m.key}>{metricText(m, row.totals)}</td>
-                ))}
-                <td>
-                  {p.contracts.find((v) => v.year === row.year)
-                    ? money(p.contracts.find((v) => v.year === row.year)!.salaryYen)
-                    : '未記録'}
-                </td>
-              </tr>
+              <Fragment key={row.year}>
+                <tr data-own={period === row.year}>
+                  <th className="ra-sticky">
+                    <button onClick={() => setPeriod(row.year)}>{row.year}年度</button>
+                    <small>
+                      {row.clubIds
+                        .map((id) => c.clubs.find((v) => v.clubId === id)?.name ?? id)
+                        .join(' / ')}
+                    </small>
+                  </th>
+                  {metrics.map((m) => (
+                    <td key={m.key}>{metricText(m, row.totals)}</td>
+                  ))}
+                  <td>
+                    {p.contracts.some((v) => v.year === row.year)
+                      ? money(p.contracts.filter((v) => v.year === row.year).at(-1)!.salaryYen)
+                      : '未記録'}
+                  </td>
+                </tr>
+                {row.byClub &&
+                  row.clubIds.length > 1 &&
+                  Object.entries(row.byClub).map(([id, t]) => (
+                    <tr key={id}>
+                      <th className="ra-sticky">↳ {c.clubs.find((v) => v.clubId === id)?.name}</th>
+                      {metrics.map((m) => (
+                        <td key={m.key}>{metricText(m, t)}</td>
+                      ))}
+                      <td>
+                        {p.contracts
+                          .filter((v) => v.year === row.year && v.clubId === id)
+                          .map((v) => money(v.salaryYen))
+                          .join(' → ') || '―'}
+                      </td>
+                    </tr>
+                  ))}
+              </Fragment>
             ))}
             <tr className="r-total" data-own={period === 'career'}>
               <th className="ra-sticky">

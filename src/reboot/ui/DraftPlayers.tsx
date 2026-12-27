@@ -23,7 +23,17 @@ import './draft.css';
 export const yearAge = (p: CareerPlayer, year: number) => ageOn(p, year + 1 + '-04-01');
 const score = (n: number) => (n / 1000).toFixed(1);
 const labels = { skills: '能力', defense: '適性・習熟', growth: '成長', pitches: '持ち球' };
-export function ScoutCard({ p, compare, year }: { p: Prospect; compare?: Prospect; year: number }) {
+export function ScoutCard({
+  p,
+  compare,
+  year,
+  market,
+}: {
+  market?: boolean;
+  p: Prospect;
+  compare?: Prospect;
+  year: number;
+}) {
   const [tab, setTab] = useState<keyof typeof labels>('skills');
   const players = compare && compare !== p ? [p, compare] : [p];
   const value = (n: number, limit?: number) => (
@@ -52,7 +62,9 @@ export function ScoutCard({ p, compare, year }: { p: Prospect; compare?: Prospec
               {BACKGROUND_NAMES[q.profile.background]} · {yearAge(q, year)}歳　
               {throwingHandLabel(q.throwingHand)}投{battingHandLabel(q.battingHand)}打
             </span>
-            <small>希望年俸　{money(q.askingYen)}</small>
+            <small>
+              {market && q.clubId ? '現年俸' : '希望年俸'}　{money(q.askingYen)}
+            </small>
           </div>
         ))}
       </div>

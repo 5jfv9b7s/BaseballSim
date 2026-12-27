@@ -17,6 +17,7 @@ export interface PlayerRecord {
   name: string;
   clubIds: string[];
   totals: PlayerTotals;
+  byClub?: Record<string, PlayerTotals>;
 }
 export interface SeasonRecords {
   year: number;
@@ -167,6 +168,23 @@ export function seasonRecords(season: CareerSeason): SeasonRecords {
       },
     ]),
   );
+  // 同年の移籍を日付でたどる。開幕後に加入した選手も年度内の所属ごとに集計。
+  const dates = new Map<string, { date: string; club: string | null }[]>();
+  for (const x of season.transfers ?? []) {
+    const row = rows.get(x.playerId) ?? {
+      playerId: x.playerId,
+      name: x.name ?? x.playerId,
+      clubIds: [] as string[],
+      totals: emptyTotals(),
+      byClub: {} as Record<string, PlayerTotals>,
+    };
+    rows.set(x.playerId, row);
+    const changes = dates.get(x.playerId) ?? [{ date: '', club: row.clubIds[0] ?? null }];
+    changes.push({ date: x.date, club: x.to });
+    dates.set(x.playerId, changes);
+    if (x.to && !row.clubIds.includes(x.to)) row.clubIds.push(x.to);
+    row.byClub = Object.fromEntries(row.clubIds.map((id) => [id, emptyTotals()]));
+  }
   // 各成績行は一度だけ走査する。Mapの挿入順は当時の名簿、打撃、投球、守備の順。
   function get(id: string) {
     let row = rows.get(id);
@@ -178,6 +196,19 @@ export function seasonRecords(season: CareerSeason): SeasonRecords {
   }
   for (const game of games) {
     const result = game.result!;
+    if (dates.size) {
+      const ids = new Set(
+        [...result.batting, ...result.pitching, ...(result.fielding ?? [])].map((l) => l.playerId),
+      );
+      for (const id of ids) {
+        const changes = dates.get(id);
+        if (!changes) continue;
+        const club = changes.filter((x) => x.date <= game.date).at(-1)?.club;
+        if (!club || (club !== game.homeClubId && club !== game.awayClubId))
+          throw new Error('移籍履歴と試合時点の所属が一致しません。');
+        addGame(rows.get(id)!.byClub![club]!, id, result);
+      }
+    }
     for (const b of result.batting) {
       const total = get(b.playerId);
       if (b.starts !== undefined || b.plateAppearances > 0)
@@ -226,6 +257,9 @@ export function recordIndex(c: Career): RecordIndex {
       career.name = row.name;
       for (const id of row.clubIds) if (!career.clubIds.includes(id)) career.clubIds.push(id);
       merge(career.totals, row.totals);
+      const breakdown = (career.byClub ??= {});
+      for (const club of row.clubIds)
+        merge((breakdown[club] ??= emptyTotals()), row.byClub?.[club] ?? row.totals);
     }
     index.seasons.set(season.year, annual);
   }

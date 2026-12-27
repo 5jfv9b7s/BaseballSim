@@ -58,13 +58,14 @@ export function generationReports(c: Career, clubId: string) {
       if (clubId !== 'all' && !row.clubIds.includes(clubId)) continue;
       const p = players.get(row.playerId);
       const age = p && p.profile.birthDate ? byAge(ageOn(p, date)) : 'unknownAge';
-      const member = members.has(row.playerId);
+      const member = members.has(row.playerId) || !!row.byClub;
+      const split = clubId === 'all' ? row.totals : (row.byClub?.[clubId] ?? row.totals);
       const entry: Cohort =
         !first || !member ? 'unknownOrigin' : initial.has(row.playerId) ? 'initial' : 'joined';
       const counts = {
         players: Number(member),
-        pa: row.totals.batting?.plateAppearances ?? 0,
-        outs: row.totals.pitching?.outsRecorded ?? 0,
+        pa: split.batting?.plateAppearances ?? 0,
+        outs: split.pitching?.outsRecorded ?? 0,
       };
       for (const report of [annual, career]) {
         add(report.total, counts);

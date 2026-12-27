@@ -15,11 +15,13 @@ import statsIcon from '../../ui/icons/stats.svg';
 import settingsIcon from '../../ui/icons/settings.svg';
 import './home-dashboard.css';
 
-type Destination = 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
+import { budget } from '../transfers.ts';
+type Destination = 'market' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 const menu: { page: Destination; label: string; detail: string; icon: string }[] = [
   { page: 'schedule', label: '日程', detail: 'カレンダー・結果', icon: scheduleIcon },
   { page: 'lineup', label: '編成', detail: 'オーダー', icon: lineupIcon },
   { page: 'players', label: 'チーム', detail: '選手・育成', icon: teamIcon },
+  { page: 'market', label: '補強', detail: '移籍・契約', icon: '' },
   { page: 'records', label: '成績', detail: '年度記録', icon: statsIcon },
   { page: 'saves', label: 'システム', detail: 'セーブ・読込', icon: settingsIcon },
 ];
@@ -388,7 +390,11 @@ export function HomeDashboard({
                 <div className="rh-cash">
                   <span>球団残高</span>
                   <strong>{money(club.cashYen)}</strong>
-                  <small>現在の現金</small>
+                  <small>
+                    {c.market
+                      ? '補強可能 ' + money(budget(c, club.clubId).available)
+                      : '現在の現金'}
+                  </small>
                 </div>
                 <dl className="rh-finances">
                   <div>
@@ -412,7 +418,14 @@ export function HomeDashboard({
                     </div>
                   )}
                 </dl>
-                <p className="rh-note">試作の簡易会計。収入はシーズン終了時に一括入金。</p>
+                <p className="rh-note">
+                  {c.market
+                    ? '支払済 ' +
+                      money(budget(c, club.clubId).paid) +
+                      '　来季以降確約 ' +
+                      money(budget(c, club.clubId).locked)
+                    : '試作の簡易会計。収入はシーズン終了時に一括入金。'}
+                </p>
               </>
             )}
             {(card === 3 || card === 4) && (
@@ -488,18 +501,26 @@ export function HomeDashboard({
       </div>
 
       <nav className="rh-menu" aria-label="メインメニュー">
-        {menu.map((item) => (
-          <button key={item.page} aria-label={item.label} onClick={() => onNavigate(item.page)}>
-            <img src={item.icon} alt="" />
-            <span>
-              {item.label}
-              <small>{item.detail}</small>
-            </span>
-            <span className="rh-menu-arrow" aria-hidden="true">
-              ›
-            </span>
-          </button>
-        ))}
+        {menu
+          .filter((item) => item.page !== 'market' || c.market)
+          .map((item) => (
+            <button key={item.page} aria-label={item.label} onClick={() => onNavigate(item.page)}>
+              {item.icon ? (
+                <img src={item.icon} alt="" />
+              ) : (
+                <span className="fm-glyph" aria-hidden="true">
+                  ⇄
+                </span>
+              )}
+              <span>
+                {item.label}
+                <small>{item.detail}</small>
+              </span>
+              <span className="rh-menu-arrow" aria-hidden="true">
+                ›
+              </span>
+            </button>
+          ))}
       </nav>
     </div>
   );

@@ -1,3 +1,4 @@
+import { newMarket, command } from './market.ts';
 import { draftStep } from './draft.ts';
 import { competitionView } from './competition.ts';
 import {
@@ -158,6 +159,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         request.controlledClubId,
         request.mode ?? 'managed',
       );
+      if (career.draftConfig) newMarket(career);
       storageRevision = 0;
       pendingGames.clear();
       unsaved = true;
@@ -179,7 +181,11 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         return;
       } else {
         ensure(!unsaved, '保存が完了していません。保存だけを再試行してください。');
-        if (request.kind === 'advance') {
+        if (request.kind === 'market') {
+          career = command(career, request.action);
+          unsaved = true;
+        } else if (request.kind === 'advance') {
+          ensure(!career.market?.interrupt, '補強のお知らせを確認してください。');
           integer(request.days, 1, 366, '進行日数');
           ensure(
             career.season.phase === 'regular',
@@ -214,7 +220,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
                 matches: dayMatches(competitionView(career, level), date),
               };
               publishProgress();
-              if (paused) break;
+              if (paused || career.market?.interrupt) break;
               await new Promise((resolve) => setTimeout(resolve, 0));
             }
           } catch (failure) {

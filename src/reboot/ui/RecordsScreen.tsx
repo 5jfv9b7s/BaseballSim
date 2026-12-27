@@ -101,6 +101,11 @@ export function RecordsScreen({
       return [];
     const q = search.normalize('NFKC').trim().toLowerCase();
     return data
+      .map((row) =>
+        clubId !== 'all' && row.byClub?.[clubId]
+          ? { ...row, clubIds: [clubId], totals: row.byClub[clubId]! }
+          : row,
+      )
       .filter((row) => {
         const p = currentPlayers.get(row.playerId);
         const hasRecord =

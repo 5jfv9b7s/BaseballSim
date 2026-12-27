@@ -30,12 +30,14 @@ import {
   type RebootMessage,
 } from '../schedule.ts';
 
-type Page = 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
+import { FrontOffice, WinterOffice } from './FrontOffice.tsx';
+type Page = 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 const pages: [Page, string][] = [
   ['home', 'ホーム'],
   ['schedule', '日程'],
   ['lineup', '編成'],
   ['players', '選手'],
+  ['market', '補強'],
   ['records', '年度記録'],
   ['saves', 'セーブ'],
 ];
@@ -231,18 +233,20 @@ export default function RebootApp() {
           </small>
         </div>
         <nav aria-label="メインメニュー">
-          {pages.map(([value, label], index) => (
-            <button
-              key={value}
-              onClick={() => void navigate(value)}
-              aria-current={page === value ? 'page' : undefined}
-            >
-              <span className="r-nav-index" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span>{label}</span>
-            </button>
-          ))}
+          {pages
+            .filter(([v]) => v !== 'market' || c?.market)
+            .map(([value, label], index) => (
+              <button
+                key={value}
+                onClick={() => void navigate(value)}
+                aria-current={page === value ? 'page' : undefined}
+              >
+                <span className="r-nav-index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>{label}</span>
+              </button>
+            ))}
         </nav>
         <p>
           短いシーズンから、
@@ -284,6 +288,35 @@ export default function RebootApp() {
             {error}
           </div>
         )}
+        {c?.market?.interrupt && (
+          <div className="fm-notice" role="status">
+            <strong>{c.market.interrupt}</strong>
+            <div>
+              <button
+                disabled={disabled}
+                onClick={() => {
+                  void navigate('market');
+                }}
+              >
+                補強を開く
+              </button>
+              <button
+                disabled={disabled}
+                onClick={() => void send({ kind: 'market', action: { kind: 'ack' } })}
+              >
+                確認して進行制限を解除
+              </button>
+            </div>
+          </div>
+        )}
+        {c?.market && page === 'market' && (
+          <FrontOffice
+            key={c.careerId}
+            c={c}
+            act={(action) => void send({ kind: 'market', action })}
+            disabled={disabled}
+          />
+        )}
         {unsaved && (
           <div className="r-error" role="alert">
             変更はメモリーに保持しています。進行をやり直さず保存だけを再試行してください。
@@ -307,7 +340,7 @@ export default function RebootApp() {
             <p>
               編成を変え、若手を育て、年度を越えて記録を振り返る。
               <br />
-              通常日程は12球団のドラフト、入団・契約更新まで。
+              通常日程 0.7.0　12球団・補強交渉・ドラフト・FAに対応。
             </p>
             <div className="r-start-fields">
               <label>
@@ -591,7 +624,7 @@ export default function RebootApp() {
         )}
         <footer>
           REBOOT {REBOOT_VERSION.replace('reboot-prototype-', '')} ·
-          未校正の架空データです。試合中の手動采配・PS・正式表彰・本格的な交渉は工事中。
+          未校正の架空データです。試合中の手動采配・PS・正式表彰は工事中。
         </footer>
       </main>
       {target !== null && (
@@ -712,7 +745,16 @@ export default function RebootApp() {
           </section>
         </div>
       )}
-      {c && c.season.draft && seasonFlow && (
+      {c?.market && c.season.draft?.stage === 'ready' && seasonFlow && (
+        <WinterOffice
+          c={c}
+          act={(action) => void send({ kind: 'market', action })}
+          disabled={disabled}
+          error={error}
+          close={() => setSeasonFlow(false)}
+        />
+      )}
+      {c && c.season.draft && (!c.market || c.season.draft.stage !== 'ready') && seasonFlow && (
         <DraftRoom
           c={c}
           disabled={disabled}

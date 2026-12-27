@@ -132,6 +132,7 @@ export function formationDraft(c: Career, clubId = c.controlledClubId): Formatio
       : {}),
   });
 }
+import { countsForeign } from './service.ts';
 export function validateFormation(c: Career, clubId: string, d: FormationDraft) {
   const club = c.clubs.find((v) => v.clubId === clubId)!;
   const m = c.management!;
@@ -143,6 +144,12 @@ export function validateFormation(c: Career, clubId: string, d: FormationDraft) 
       d.firstIds.every((id) => owned.has(id)),
     '一軍登録に重複・他球団選手があります。',
   );
+  if (c.market)
+    ensure(
+      own.filter((p) => d.firstIds.includes(p.playerId) && countsForeign(c, p)).length <=
+        c.market.rules.registration.foreign,
+      '外国人の一軍登録は5人までです。',
+    );
   ensure(d.firstIds.length <= m.config.firstLimit, `一軍登録は${m.config.firstLimit}人までです。`);
   ensure(
     Object.keys(d.pins).length === own.length &&
@@ -493,6 +500,33 @@ export function selectTeam(
   });
   for (const id of plan.rotation.filter((id) => id !== starterId && firstIds.has(id)))
     excluded.push({ playerId: id, reason: '先発ローテーションの休養日' });
+  // 登録5人のうち当日4人まで。先発を残し、必要なら同じ打順の控えと交代する。
+  const limited = (id: string) => !farm && !!c.market && countsForeign(c, get(id));
+  const cap = c.market?.rules.registration.bench ?? Infinity;
+  if (!farm && c.market) {
+    let count = Number(limited(starterId));
+    for (const [i, slot] of lineup.entries()) {
+      if (!limited(slot.playerId) || ++count <= cap) continue;
+      const replacement = first
+        .filter(
+          (p) =>
+            !p.pitches.length &&
+            !limited(p.playerId) &&
+            !injured(c, p.playerId, date) &&
+            !lineup.some((x) => x.playerId === p.playerId),
+        )
+        .sort((a, b) => score(b, slot.position) - score(a, slot.position))[0];
+      ensure(replacement, '外国人ベンチ枠のため野手の入れ替えが必要です。');
+      changes.push({
+        slot: i,
+        idealId: slot.playerId,
+        actualId: replacement.playerId,
+        reason: '外国人ベンチ枠',
+      });
+      slot.playerId = replacement.playerId;
+    }
+  }
+  let usedForeign = 0;
   const benchIds = [
     ...new Set([
       ...lineup.map((s) => s.playerId),
@@ -502,7 +536,9 @@ export function selectTeam(
         .filter((p) => !club.pitcherIds.includes(p.playerId) && !injured(c, p.playerId, date))
         .map((p) => p.playerId),
     ]),
-  ].slice(0, cfg.benchLimit);
+  ]
+    .filter((id) => !limited(id) || ++usedForeign <= cap)
+    .slice(0, cfg.benchLimit);
   for (const p of first)
     if (!benchIds.includes(p.playerId) && !excluded.some((x) => x.playerId === p.playerId))
       excluded.push({ playerId: p.playerId, reason: 'ベンチ枠外' });

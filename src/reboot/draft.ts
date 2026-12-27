@@ -1,3 +1,4 @@
+import { guaranteed, vacancyTarget } from './transfers.ts';
 import { review, negotiate, requestStay } from './retirement.ts';
 import type { Career, CareerPlayer } from './types.ts';
 import type { DraftAction, DraftState, Prospect } from './draft-types.ts';
@@ -138,14 +139,16 @@ export function startOffseason(c: Career) {
       remove(p, c.season.retiringIds);
       if (!c.season.retiringIds.includes(p.playerId)) request.outcome = 'protected';
     }
+    const vacancies = c.market ? vacancyTarget(c, roster, club.clubId) : e.reviewCount;
     const value = (p: CareerPlayer) =>
       playingStrength(c, p) +
       activity(p) * e.cutActivity -
       Math.max(0, age(p) - e.cutAge) * e.cutAgePenalty;
     // 自軍分は提案。確定前に入れ替えられる。
     for (const p of [...roster].sort((a, b) => value(a) - value(b))) {
-      if (roster.length <= rules.limits.roster - e.reviewCount) break;
+      if (roster.length <= rules.limits.roster - vacancies) break;
       if (
+        (!c.market || !guaranteed(p, year + 1)) &&
         c.management!.players[p.playerId]!.pin === 'auto' &&
         !c.season.exitLog?.requests.some((r) => r.playerId === p.playerId)
       )
@@ -199,7 +202,8 @@ function cpuChoice(c: Career, club: string, pool: Prospect[]) {
   if (
     d.round > 1 &&
     (squad.length >= rules.limits.roster ||
-      (squad.length >= s.preferredSize && picks.length >= s.minPicks))
+      (squad.length >= s.preferredSize && picks.length >= s.minPicks) ||
+      (c.market && squad.length >= rules.limits.roster - 1 && picks.length >= 1))
   )
     return null;
   const date = d.year + 1 + '-04-01';
@@ -344,7 +348,16 @@ export function draftStep(current: Career, year: number, input: DraftAction): Ca
     const ids = new Set(c.players.filter((p) => p.clubId === own).map((p) => p.playerId));
     ensure(
       new Set(input.releases).size === input.releases.length &&
-        input.releases.every((id) => ids.has(id) && !c.season.retiringIds.includes(id)),
+        input.releases.every(
+          (id) =>
+            ids.has(id) &&
+            !c.season.retiringIds.includes(id) &&
+            (!c.market ||
+              !guaranteed(
+                c.players.find((p) => p.playerId === id)!,
+                year + 1,
+              )),
+        ),
       '自由契約の対象が不正です。',
     );
     d.releases = [...d.releases.filter((id) => !ids.has(id)), ...input.releases];

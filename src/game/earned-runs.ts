@@ -41,6 +41,14 @@ function startContext(event: GameEvent, pitcherId: string | null): Reconstructio
 
 /** 実際の打球と打席結果を保ち、失策だけを一塁アウトへ置き換える限定再構成。 */
 function reconstruct(context: Reconstruction, event: GameEvent, record: GameRecord): void {
+  if (event.steal && context.outs < 3) {
+    const runner = context.bases[0];
+    if (runner?.runInstanceId === event.steal.runInstanceId && !context.bases[1]) {
+      context.bases[0] = null;
+      if (event.steal.safe) context.bases[1] = runner;
+      else context.outs++;
+    }
+  }
   if (!event.outcome) return;
   if (context.outs < 3) {
     // 失策を除いた仮想塁では塁が異なる場合も、同じ出塁の代走だけを引き継ぐ。

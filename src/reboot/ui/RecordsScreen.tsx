@@ -1,3 +1,5 @@
+import { gamesFor, qualify } from '../awards.ts';
+import { standings } from '../stats.ts';
 import { DraftResults } from './DraftResults.tsx';
 import type { Competition } from '../types.ts';
 import { competitionView } from '../competition.ts';
@@ -35,9 +37,9 @@ export function RecordLimitations() {
         守備の失策はゴロ捕球失策のみ。守備機会・守備率もその範囲に限定します。守備記録のない旧試合が混ざる場合は完全な率を出しません。
       </p>
       <ul>
-        <li>未取得：投手の勝敗・セーブ・ホールド、盗塁・盗塁死・犠打・敬遠・暴投・捕逸。</li>
+        <li>投手の勝敗・セーブ・ホールド、盗塁・盗塁死は0.8.0以降の新規通常プレイで記録します。</li>
         <li>
-          今後の集計・実装：投手の先発/完投/完封・投打合算の出場数、PSの成績、規定打席/投球回、送球等の失策・捕手指標、球種/左右/ゾーン別の詳細集計、FIP・WAR・UZR等。
+          今後の集計対象は犠打・敬遠・暴投・捕逸、投打合算の出場数、送球等の失策・捕手指標、球種/左右/ゾーン別の詳細集計、FIP・WAR・UZR等。
         </li>
         <li>能力履歴は記録済みの22能力。過去の守備習熟度・上限・調子の日別推移は未保存です。</li>
       </ul>
@@ -80,6 +82,12 @@ export function RecordsScreen({
   const [clubId, setClubId] = useState('all');
   const [status, setStatus] = useState('all');
   const [recordedOnly, setRecordedOnly] = useState(false);
+  const [qualOnly, setQualOnly] = useState(false);
+  const games = useMemo(() => {
+    const s = [...c.archives, c.season].find((s) => s.year === period);
+    return new Map(s ? standings(c, s).map((r) => [r.clubId, r.games]) : []);
+  }, [c, period]);
+  const byQuota = !!c.annual && period !== 'career' && (tab === 'batting' || tab === 'pitching');
   const [minimum, setMinimum] = useState(0);
   const [sort, setSort] = useState({ key: 'avg', ascending: false });
   const [page, setPage] = useState(0);
@@ -107,6 +115,17 @@ export function RecordsScreen({
           : row,
       )
       .filter((row) => {
+        if (byQuota && qualOnly) {
+          const n = gamesFor(row, games),
+            q = qualify(c, n, level);
+          if (
+            !n ||
+            (tab === 'batting'
+              ? (row.totals.batting?.plateAppearances ?? 0) < q.pa
+              : (row.totals.pitching?.outsRecorded ?? 0) < q.outs)
+          )
+            return false;
+        }
         const p = currentPlayers.get(row.playerId);
         const hasRecord =
           tab === 'batting'
@@ -150,6 +169,11 @@ export function RecordsScreen({
     status,
     recordedOnly,
     minimum,
+    byQuota,
+    level,
+    qualOnly,
+    c,
+    games,
     metric,
     sort.ascending,
   ]);
@@ -204,7 +228,7 @@ export function RecordsScreen({
                 : seasonInfo?.confirmedDate
                   ? `${seasonInfo.confirmedDate} 全試合終了時点`
                   : `${period}年度・記録なし`}{' '}
-              {(tab === 'batting' || tab === 'pitching') && '· 規定未判定'}
+              {byQuota && '· 規定は所属球団の消化試合数から算定'}
             </p>
           )}
         </div>
@@ -350,6 +374,19 @@ export function RecordsScreen({
                   />
                   記録のある選手のみ
                 </label>
+                {byQuota && (
+                  <label className="r-check">
+                    <input
+                      type="checkbox"
+                      checked={qualOnly}
+                      onChange={(e) => {
+                        setQualOnly(e.target.checked);
+                        setPage(0);
+                      }}
+                    />
+                    {tab === 'batting' ? '規定打席' : '規定投球回'}到達のみ
+                  </label>
+                )}
               </>
             )}
           </div>

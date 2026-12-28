@@ -273,6 +273,7 @@ export async function saveCareer(
       ? {
           ...season,
           games: copyGames(season.games),
+          ...(season.post ? { post: { ...season.post, games: copyGames(season.post.games) } } : {}),
           ...(season.farmGames ? { farmGames: copyGames(season.farmGames) } : {}),
         }
       : season;

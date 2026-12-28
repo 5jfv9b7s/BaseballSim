@@ -78,6 +78,7 @@ export interface Situation {
 }
 
 export interface GameState extends Situation {
+  extraRule?: 'csDrawAdvances' | 'decisive';
   /** pitcher-usage-v1のみの回頭判定。旧試合には追加しない。 */
   usageHalf?: Record<TeamSide, string>;
   bullpen?: import('./bullpen-types.ts').BullpenState;
@@ -187,6 +188,7 @@ export interface PitchDecision {
   hitByPitch: boolean;
 }
 export interface GameEvent {
+  steal?: { playerId: string; runInstanceId: string; safe: boolean; chance: number };
   bullpenActions?: import('./bullpen-types.ts').BullpenAction[];
   reliefDecision?: import('./relief-types.ts').ReliefDecision;
   /** v3以降の投球だけ。判断過程を保存し、調査・再現で確認できる。 */
@@ -210,7 +212,7 @@ export interface GameEvent {
   outDecisions: {
     playerId: string;
     creditedPitcherId: string;
-    kind: 'strikeout' | 'battedOut' | 'forceOut';
+    kind: 'strikeout' | 'battedOut' | 'forceOut' | 'caughtStealing';
     runInstanceId?: string;
     orderInPlay?: number;
     atBase?: 1 | 2;
@@ -244,6 +246,8 @@ export interface GameEvent {
 }
 
 export interface BattingLine {
+  steals?: number;
+  caughtStealing?: number;
   /** 野手交代対応の通常v5だけで記録する。代打は登場時の1打席、代走は引き継いだ走者に限定。 */
   starts?: number;
   substitutions?: number;
@@ -273,6 +277,19 @@ export interface BattingLine {
   strikeouts: number;
 }
 export interface PitchingLine {
+  beforeRunOuts?: number;
+  afterRunOuts?: number;
+  longestClean?: number;
+  reliefWins?: number;
+  wins?: number;
+  losses?: number;
+  saves?: number;
+  holds?: number;
+  starts?: number;
+  completeGames?: number;
+  shutouts?: number;
+  noHitters?: number;
+  perfectGames?: number;
   playerId: string;
   pitches: number;
   battersFaced: number;

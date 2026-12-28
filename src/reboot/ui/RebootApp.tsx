@@ -31,7 +31,9 @@ import {
 } from '../schedule.ts';
 
 import { FrontOffice, WinterOffice } from './FrontOffice.tsx';
-type Page = 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
+import { AnnualScreen } from './AnnualScreen.tsx';
+import { stageName } from './TournamentPanel.tsx';
+type Page = 'annual' | 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 const pages: [Page, string][] = [
   ['home', 'ホーム'],
   ['schedule', '日程'],
@@ -39,6 +41,7 @@ const pages: [Page, string][] = [
   ['players', '選手'],
   ['market', '補強'],
   ['records', '年度記録'],
+  ['annual', '大会・表彰'],
   ['saves', 'セーブ'],
 ];
 const clubOptions = pennantClubs.map((club) => [club.clubId, club.name]);
@@ -234,7 +237,7 @@ export default function RebootApp() {
         </div>
         <nav aria-label="メインメニュー">
           {pages
-            .filter(([v]) => v !== 'market' || c?.market)
+            .filter(([v]) => (v !== 'market' || c?.market) && (v !== 'annual' || c?.annual))
             .map(([value, label], index) => (
               <button
                 key={value}
@@ -340,7 +343,7 @@ export default function RebootApp() {
             <p>
               編成を変え、若手を育て、年度を越えて記録を振り返る。
               <br />
-              通常日程 0.7.0　12球団・補強交渉・ドラフト・FAに対応。
+              通常日程 0.8.0　12球団・ポストシーズン・年間表彰・メモリアル
             </p>
             <div className="r-start-fields">
               <label>
@@ -437,19 +440,33 @@ export default function RebootApp() {
                 activeYear === c.season.year &&
                 c.season.phase === 'regular' && (
                   <div className="r-actions">
+                    {c.annual && !c.season.post && (
+                      <button
+                        disabled={disabled}
+                        onClick={() => setTarget(c.season.dates.length - c.season.dayIndex)}
+                      >
+                        公式戦終了まで
+                      </button>
+                    )}
                     <button disabled={disabled} onClick={() => setTarget(7)}>
-                      1週間進める
+                      {c.season.post ? '7日進める' : '1週間進める'}
                     </button>
                     <button
                       className="r-primary"
                       disabled={disabled}
                       onClick={() => setTarget(366)}
                     >
-                      今季終了まで
+                      {c.season.post ? '日本一決定まで' : '今季終了まで'}
                     </button>
                   </div>
                 )}
             </div>
+            {c.annual && (
+              <div className="an-call">
+                <b>{c.season.post ? stageName[c.season.post.stage] : '年間行事'}</b>
+                <button onClick={() => void navigate('annual')}>大会表・表彰・歴代記録へ ›</button>
+              </div>
+            )}
             {board && <RankBoard board={board} ownId={c.controlledClubId} />}
             {page === 'schedule' &&
               activeYear === c.season.year &&
@@ -517,6 +534,17 @@ export default function RebootApp() {
               </div>
             )}
           </>
+        )}
+        {c?.annual && page === 'annual' && (
+          <AnnualScreen
+            key={c.careerId + '-' + c.season.year}
+            c={c}
+            busy={disabled}
+            advance={setTarget}
+            openPlayer={(id) => void openPlayer(id, 'stats')}
+            openGame={openGame}
+            winter={advance}
+          />
         )}
         {c && page === 'records' && (
           <RecordsScreen
@@ -624,7 +652,7 @@ export default function RebootApp() {
         )}
         <footer>
           REBOOT {REBOOT_VERSION.replace('reboot-prototype-', '')} ·
-          未校正の架空データです。試合中の手動采配・PS・正式表彰は工事中。
+          未校正の架空データです。試合中の手動采配は工事中。
         </footer>
       </main>
       {target !== null && (
@@ -633,9 +661,11 @@ export default function RebootApp() {
             <h2 id="r-target">日程を進めますか？</h2>
             <p>
               {target === 366
-                ? '今季の終了まで進めます。'
+                ? c?.annual
+                  ? '日本シリーズの終了まで進めます。'
+                  : '今季の終了まで進めます。'
                 : `最大${target}日、指定日を含めて進めます。`}
-              {c?.season.farmGames && '一軍・二軍を同時に進めます。'}
+              {c?.season.farmGames && !c.season.post && '一軍・二軍を同時に進めます。'}
               進行の終了・一時停止時に自動保存します。
             </p>
             <div className="r-actions">
@@ -669,7 +699,16 @@ export default function RebootApp() {
             aria-labelledby="r-game"
           >
             <div className="r-heading">
-              <h2 id="r-game">{game.competition === 'farm' ? '二軍' : '一軍'} · 試合記録</h2>
+              <h2 id="r-game">
+                {game.state.gameId.includes('-PS-japan-')
+                  ? '日本シリーズ'
+                  : game.state.gameId.includes('-PS-')
+                    ? 'クライマックスシリーズ'
+                    : game.competition === 'farm'
+                      ? '二軍'
+                      : '一軍'}{' '}
+                · 試合記録
+              </h2>
               <button autoFocus onClick={() => setGame(null)}>
                 閉じる
               </button>
@@ -703,6 +742,36 @@ export default function RebootApp() {
                 </tbody>
               </table>
             </div>
+            {game.result?.pitching.some((p) => p.wins !== undefined) && (
+              <>
+                <div className="an-tools">
+                  {game.result.pitching
+                    .filter((p) => p.wins || p.losses || p.saves || p.holds)
+                    .map((p) => (
+                      <span key={p.playerId}>
+                        <b>{p.wins ? '勝' : p.losses ? '敗' : p.saves ? 'S' : 'H'}</b>{' '}
+                        {name(game.fixture.players.find((q) => q.playerId === p.playerId)!)}
+                      </span>
+                    ))}
+                </div>
+                {game.events.some((e) => e.steal) && (
+                  <details>
+                    <summary>盗塁・盗塁死</summary>
+                    {game.events
+                      .filter((e) => e.steal)
+                      .map((e) => (
+                        <p key={e.eventSeq}>
+                          {e.before.inning}回{e.before.half === 'top' ? '表' : '裏'}　
+                          {name(
+                            game.fixture.players.find((q) => q.playerId === e.steal!.playerId)!,
+                          )}
+                          　{e.steal!.safe ? '二盗成功' : '盗塁死'}
+                        </p>
+                      ))}
+                  </details>
+                )}
+              </>
+            )}
             <FielderLog key={game.state.gameId} game={game} />
             <GameUsagePanel record={game} />
             {game.fielders ? (

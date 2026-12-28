@@ -1,0 +1,20 @@
+{
+  "saved": {
+    "played": 2,
+    "date": "2026-09-17",
+    "year": 2026,
+    "phase": "regular",
+    "known": 0,
+    "negotiated": 0
+  },
+  "final": {
+    "date": "2027-04-01",
+    "year": 2027,
+    "phase": "regular",
+    "known": 0,
+    "negotiated": 0
+  },
+  "count": 70,
+  "width": 390,
+  "errors": []
+}

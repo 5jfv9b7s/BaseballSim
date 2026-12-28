@@ -1,3 +1,4 @@
+import { decisions } from './decisions.ts';
 import { usesErrors } from './model-registry.ts';
 import { settleEarnedRuns } from './earned-runs.ts';
 import {
@@ -50,7 +51,11 @@ function pitchingLine(playerId: string): PitchingLine {
   };
 }
 
-export function aggregateResult(record: GameRecord): GameResult {
+// 新規確定時は球団史の採用ルールを渡す。再集計時は保存された判定項目の有無を引き継ぐ。
+export function aggregateResult(
+  record: GameRecord,
+  official = record.result?.pitching.some((p) => p.wins !== undefined) ?? false,
+): GameResult {
   ensure(record.state.phase === 'gameComplete', '正常終了していない試合は成績確定できません');
   const fixture = record.fixture;
   const batting = ['away', 'home'].flatMap((side) =>
@@ -249,7 +254,7 @@ export function aggregateResult(record: GameRecord): GameResult {
       }
     }
   }
-  return {
+  const result: GameResult = {
     gameId: record.state.gameId,
     resultRevision: 1,
     winner:
@@ -268,10 +273,12 @@ export function aggregateResult(record: GameRecord): GameResult {
     completedAppearances: appearanceCount,
     contributionKey: `${record.state.gameId}:attempt:1:result:1`,
   };
+  if (official) decisions({ ...record, result });
+  return result;
 }
 
 /** 確定結果は一度だけ作る。再呼出しでカウンタへ再加算しない。 */
-export function finalizeGame(record: GameRecord): GameResult {
+export function finalizeGame(record: GameRecord, official = false): GameResult {
   if (record.result) return record.result;
   if (usesErrors(record.state.simulationVersion)) {
     // 交代対応の試合では、判定が書き換える得点と記録点だけを分離する。
@@ -292,7 +299,7 @@ export function finalizeGame(record: GameRecord): GameResult {
           }
         : structuredClone(record);
     settleEarnedRuns(completed);
-    const result = aggregateResult(completed);
+    const result = aggregateResult(completed, official);
     record.events = completed.events;
     record.earnedRunEvaluation = completed.earnedRunEvaluation!;
     record.result = result;
@@ -302,7 +309,7 @@ export function finalizeGame(record: GameRecord): GameResult {
         : 'completed-game-prototype-v10';
     return result;
   }
-  const result = aggregateResult(record);
+  const result = aggregateResult(record, official);
   record.result = result;
   record.kind = `completed-${record.state.simulationVersion ?? 'game-prototype-v1'}`;
   return result;

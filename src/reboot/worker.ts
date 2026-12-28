@@ -1,3 +1,4 @@
+import { annualRules } from '../../config/reboot/annual.ts';
 import { newMarket, command } from './market.ts';
 import { draftStep } from './draft.ts';
 import { competitionView } from './competition.ts';
@@ -159,7 +160,10 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         request.controlledClubId,
         request.mode ?? 'managed',
       );
-      if (career.draftConfig) newMarket(career);
+      if (career.draftConfig) {
+        newMarket(career);
+        career.annual = structuredClone(annualRules);
+      }
       storageRevision = 0;
       pendingGames.clear();
       unsaved = true;
@@ -207,6 +211,16 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
                 publishProgress();
               }
               const next = await playDay(career, yieldIfNeeded);
+              // 進行中の対戦は勝敗に応じて次の日程を追加する。
+              if (next.career.season.post) {
+                const s = next.career.season;
+                const remaining = Math.min(request.days - day - 1, s.dates.length - s.dayIndex);
+                progress = {
+                  ...progress,
+                  totalDays: day + 1 + remaining,
+                  targetDate: s.dates[s.dayIndex + remaining - 1]!,
+                };
+              }
               // 圧縮失敗時も、未採用の日を世界へ反映しない。
               const prepared = await prepareGames(career.careerId, next.blocks, career);
               career = next.career;

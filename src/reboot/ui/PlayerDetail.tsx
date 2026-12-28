@@ -25,6 +25,7 @@ import {
   type PlayerInfoTab,
 } from './PlayerPanels.tsx';
 
+import { PersonalHonors } from './AnnualScreen.tsx';
 import { History, ContractHistory } from './FrontOffice.tsx';
 export function PlayerDetail({
   c,
@@ -136,14 +137,17 @@ export function PlayerDetail({
         </div>
       )}
       {tab === 'stats' && (
-        <PlayerStatistics
-          key={p.playerId}
-          c={c}
-          p={p}
-          initialPeriod={initialPeriod}
-          initialKind={initialKind}
-          initialLevel={initialLevel}
-        />
+        <>
+          {c.annual && <PersonalHonors c={c} p={p} />}
+          <PlayerStatistics
+            key={p.playerId}
+            c={c}
+            p={p}
+            initialPeriod={initialPeriod}
+            initialKind={initialKind}
+            initialLevel={initialLevel}
+          />
+        </>
       )}
       {tab === 'development' && (
         <div className="rp-detail-content">

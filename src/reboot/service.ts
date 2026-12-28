@@ -24,7 +24,7 @@ export function rights(c: Career, p: CareerPlayer) {
 export function winterDates(c: Career) {
   const year = c.season.year;
   const cfg = c.market!.rules.calendar;
-  const cursor = new Date(year + '-' + cfg.seriesEnd);
+  const cursor = new Date(c.season.post?.endedOn ?? year + '-' + cfg.seriesEnd);
   const nextDay = () => {
     cursor.setUTCDate(cursor.getUTCDate() + 1);
     return cursor.toISOString().slice(0, 10);

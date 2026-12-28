@@ -1,7 +1,7 @@
 import type { Career, CareerSeason, Competition } from './types.ts';
 
 export function allGames(s: CareerSeason) {
-  return s.farmGames ? [...s.games, ...s.farmGames] : s.games;
+  return s.farmGames ? [...s.games, ...s.farmGames, ...(s.post?.games ?? [])] : s.games;
 }
 
 // 読み取り専用の表示用。両軍の年度・通算を同じ集計関数で別々に計算する。

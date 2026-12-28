@@ -1,3 +1,7 @@
+import { awardSeason } from './awards.ts';
+import { memorial } from './memorial.ts';
+import { progressTournament, validateTournament } from './postseason.ts';
+import { trySteal } from './official.ts';
 import { resetMarket, onDate, closeMarketDay } from './market.ts';
 import { registrationDay } from './service.ts';
 import { validateMarket } from './transfers.ts';
@@ -374,6 +378,7 @@ export async function playGame(
     c.matchConfig,
     c.errorConfig,
   );
+  if (scheduled.extraRule) record.state.extraRule = scheduled.extraRule;
   if (scheduled.competition) record.competition = scheduled.competition;
   if (selections) record.selection = { version: 'pregame-selection-v1', teams: selections };
   record.state.gameId = scheduled.gameId;
@@ -404,13 +409,14 @@ export async function playGame(
       '試合の処理上限に達しました。結果には集計していません。',
     );
     stepRecord(record);
+    if (c.annual) trySteal(c, record);
     if (record.events.length % 100 === 0) await yieldNow();
   }
   ensure(
     record.state.phase === 'gameComplete',
     '試合が異常停止しました。結果には集計していません。',
   );
-  finalizeGame(record);
+  finalizeGame(record, !!c.annual);
   return { gameId: scheduled.gameId, record };
 }
 function growDaily(
@@ -452,7 +458,7 @@ function growDaily(
       Math.min(100000, p.fatigueMilli + Math.floor(used / 3) - c.rules.dailyFatigueRecoveryMilli),
     );
     const farm = c.pennant?.config.version === 'reboot-pennant-v6' ? c.pennant.config.farm : null;
-    if (p.training === 'rest' || (farm && injured(c, p.playerId, date))) continue;
+    if (c.season.post || p.training === 'rest' || (farm && injured(c, p.playerId, date))) continue;
     // 出場した日は実戦量で日次予算を調整し、練習分の再抽選はしない。
     const growth =
       dailyBudget *
@@ -647,6 +653,16 @@ export async function playDay(
       : {}),
     season: {
       ...current.season,
+      ...(current.annual ? { dates: [...current.season.dates] } : {}),
+      ...(current.season.post
+        ? {
+            post: {
+              ...current.season.post,
+              series: structuredClone(current.season.post.series),
+              games: current.season.post.games.map((g) => (g.result ? g : { ...g })),
+            },
+          }
+        : {}),
       ...(current.market ? { transfers: [...(current.season.transfers ?? [])] } : {}),
       games: current.season.games.map((g) => (g.result ? g : { ...g })),
       ...(current.season.farmGames
@@ -659,7 +675,7 @@ export async function playDay(
   const date = careerDate(c),
     blocks: GameBlock[] = [];
   preparePennantDay(c);
-  if (c.market) registrationDay(c);
+  if (c.market && !c.season.post) registrationDay(c);
   for (const game of allGames(c.season).filter((g) => g.date === date)) {
     const start = timing ? performance.now() : 0;
     const block = await playGame(c, game, yieldNow);
@@ -679,17 +695,21 @@ export async function playDay(
   growDaily(c, date, blocks, loads);
   finishPennantDay(c, date, blocks, loads);
   if (c.management) advanceUsageConditions(c, dateAfter(date, 1));
-  if (c.market) closeMarketDay(c);
+  if (c.market && !c.season.post) closeMarketDay(c);
   c.season.dayIndex++;
-  onDate(c);
-  if (c.season.dayIndex === c.season.dates.length) closeSeason(c);
+  if (!c.season.post) onDate(c);
+  if (c.season.dayIndex === c.season.dates.length) {
+    if (c.annual) progressTournament(c);
+    if (!c.annual || c.season.post?.champion) closeSeason(c);
+  }
   validateCareer(c);
   return { career: c, blocks };
 }
 /** 完了した通常・短縮日程を一度だけ年次確定する。原記録は削除しない。 */
 export function closeSeason(c: Career): void {
   ensure(
-    c.season.phase === 'regular' &&
+    (!c.annual || !!c.season.post?.champion) &&
+      c.season.phase === 'regular' &&
       c.season.dayIndex === c.season.dates.length &&
       allGames(c.season).every((g) => g.result),
     '年度確定の前提が一致しません。',
@@ -716,7 +736,13 @@ export function closeSeason(c: Career): void {
         i + 1,
       ),
     );
-  } else startOffseason(c);
+  } else {
+    if (c.annual) {
+      c.season.awards = awardSeason(c);
+      c.season.memory = memorial(c, c.season);
+    }
+    startOffseason(c);
+  }
   for (const club of c.clubs) {
     const amount =
       c.rules.annualBaseRevenueYen +
@@ -862,6 +888,7 @@ export function changeLineup(current: Career, slot: number, playerId: string): C
   return c;
 }
 export function validateCareer(c: Career): void {
+  if (c.annual) validateTournament(c.season);
   ensure(
     c?.format === 'reboot-career-v1' &&
       ['reboot-rules-v1', 'reboot-rules-v2'].includes(c.rules?.version),

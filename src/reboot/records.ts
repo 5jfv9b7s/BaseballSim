@@ -51,6 +51,8 @@ const battingKeys = [
   'strikeouts',
 ] as const;
 const optionalBattingKeys = [
+  'steals',
+  'caughtStealing',
   'sacrificeFlies',
   'groundedIntoDoublePlays',
   'fieldersChoices',
@@ -96,9 +98,30 @@ function addBatting(a: BattingLine | null, b: BattingLine): BattingLine {
   return next;
 }
 function addPitching(a: PitchingLine | null, b: PitchingLine): PitchingLine {
-  if (!a) return { ...b };
+  if (!a) {
+    const line = { ...b };
+    delete line.beforeRunOuts;
+    delete line.afterRunOuts;
+    delete line.longestClean;
+    return line;
+  }
   const next = { ...a };
   for (const key of pitchingKeys) next[key] += b[key];
+  for (const k of [
+    'wins',
+    'reliefWins',
+    'losses',
+    'saves',
+    'holds',
+    'starts',
+    'completeGames',
+    'shutouts',
+    'noHitters',
+    'perfectGames',
+  ] as const) {
+    if (a.wins === undefined || b.wins === undefined) delete next[k];
+    else next[k] = (a[k] ?? 0) + (b[k] ?? 0);
+  }
   return next;
 }
 function addFielding(rows: FieldingLine[], line: FieldingLine) {
@@ -127,7 +150,7 @@ function addGame(totals: PlayerTotals, playerId: string, result: GameResult) {
   if (lines.length) totals.fieldingGames++;
   for (const line of lines) addFielding(totals.fielding, line);
 }
-function merge(a: PlayerTotals, b: PlayerTotals) {
+export function merge(a: PlayerTotals, b: PlayerTotals) {
   if (b.batting) a.batting = addBatting(a.batting, b.batting);
   if (b.pitching) a.pitching = addPitching(a.pitching, b.pitching);
   a.pitchingGames += b.pitchingGames;

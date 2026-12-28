@@ -485,6 +485,14 @@ export function resolveAppearance(
   ) {
     state.phase = 'gameComplete';
     state.endReason = 'walkOff';
+  } else if (
+    state.extraRule === 'csDrawAdvances' &&
+    offense === 'home' &&
+    state.inning >= m.maximumInnings &&
+    state.score.home === state.score.away
+  ) {
+    state.phase = 'gameComplete';
+    state.endReason = 'draw';
   } else if (state.outs === 3) state.phase = 'halfComplete';
 }
 
@@ -509,8 +517,12 @@ export function advanceGameEvent(
     if (
       state.inning >= m.regulationInnings &&
       (state.half === 'top'
-        ? state.score.home > state.score.away
-        : state.score.home !== state.score.away || state.inning >= m.maximumInnings)
+        ? state.score.home > state.score.away ||
+          (state.extraRule === 'csDrawAdvances' &&
+            state.inning >= m.maximumInnings &&
+            state.score.home === state.score.away)
+        : state.score.home !== state.score.away ||
+          (state.extraRule !== 'decisive' && state.inning >= m.maximumInnings))
     ) {
       state.phase = 'gameComplete';
       state.endReason = state.score.home === state.score.away ? 'draw' : 'regulation';

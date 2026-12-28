@@ -95,7 +95,7 @@ export function scheduleBoard(c: Career, season: CareerSeason = c.season): Sched
   };
 }
 export function dayMatches(c: Career, date: string): DayMatch[] {
-  return c.season.games
+  return (c.season.post?.games.some((g) => g.date === date) ? c.season.post.games : c.season.games)
     .filter((g) => g.date === date)
     .map((g) => ({
       gameId: g.gameId,

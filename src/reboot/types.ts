@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.7.0';
+export const REBOOT_VERSION = 'reboot-prototype-0.8.0';
 export interface CareerPlayer {
   foreign?: boolean;
   exemptYear?: number;
@@ -71,6 +71,8 @@ export interface CareerClub {
 }
 export type Competition = 'first' | 'farm';
 export interface CareerGame {
+  series?: string;
+  extraRule?: 'csDrawAdvances' | 'decisive';
   competition?: Competition;
   gameId: string;
   date: string;
@@ -80,6 +82,9 @@ export interface CareerGame {
   recordRef: string | null;
 }
 export interface CareerSeason {
+  awards?: import('./awards.ts').Award[];
+  memory?: import('./memorial.ts').Memory;
+  post?: import('./postseason.ts').Tournament;
   transfers?: import('./market-types.ts').Movement[];
   winter?: import('./market-types.ts').Winter;
   /** 過年度の表示用。原本は別の年度ブロックから取得する。 */
@@ -103,6 +108,7 @@ export interface CareerSeason {
   draft?: import('./draft-types.ts').DraftState;
 }
 export interface Career {
+  annual?: import('../../config/reboot/annual.ts').AnnualRules;
   market?: import('./market-types.ts').Market;
   format: 'reboot-career-v1';
   retirementRules?: typeof import('../../config/reboot/retirement.ts').retirementRules;

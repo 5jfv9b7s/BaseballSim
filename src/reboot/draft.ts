@@ -55,7 +55,14 @@ function seasonUsage(c: Career) {
   const cfg = c.draftConfig!.exits;
   const use = new Map<string, number>();
   const add = (id: string, n: number) => use.set(id, (use.get(id) ?? 0) + n);
-  const regular = c.season.dates.slice(0, c.season.post?.regularDays ?? c.season.dates.length);
+  const regular = c.season.dates
+    .slice(0, c.season.post?.regularDays ?? c.season.dates.length)
+    .filter(
+      (d) =>
+        !c.season.calendar ||
+        (d >= c.season.calendar.opening &&
+          (d < c.season.calendar.breakStart || d > c.season.calendar.breakEnd)),
+    );
   const recent = new Set(regular.slice(-Math.ceil(regular.length / 2)));
   for (const games of [c.season.games, c.season.farmGames!]) {
     for (const g of games)

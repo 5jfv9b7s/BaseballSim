@@ -20,7 +20,7 @@ export function rights(c: Career, p: CareerPlayer) {
     overseas: days >= (s?.exercises ? r.again : r.overseas) * r.days,
   };
 }
-/** 日本シリーズ未実装のため、年度締めを基準日とする。土日は宣言期間に含めない。 */
+/** 日本シリーズ終了日を基準にする。大会のない旧日程は設定日を使い、土日は宣言期間に含めない。 */
 export function winterDates(c: Career) {
   const year = c.season.year;
   const cfg = c.market!.rules.calendar;

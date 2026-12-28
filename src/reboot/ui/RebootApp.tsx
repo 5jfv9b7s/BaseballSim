@@ -31,9 +31,12 @@ import {
 } from '../schedule.ts';
 
 import { FrontOffice, WinterOffice } from './FrontOffice.tsx';
+import { CycleHub, EventStops, cycleLabels, latestNews } from './CycleHub.tsx';
+import { stage } from '../cycle.ts';
 import { AnnualScreen } from './AnnualScreen.tsx';
 import { stageName } from './TournamentPanel.tsx';
-type Page = 'annual' | 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
+type Page =
+  'events' | 'annual' | 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 const pages: [Page, string][] = [
   ['home', 'ホーム'],
   ['schedule', '日程'],
@@ -41,6 +44,7 @@ const pages: [Page, string][] = [
   ['players', '選手'],
   ['market', '補強'],
   ['records', '年度記録'],
+  ['events', '年間行事'],
   ['annual', '大会・表彰'],
   ['saves', 'セーブ'],
 ];
@@ -74,6 +78,7 @@ export default function RebootApp() {
   const [seasonFlow, setSeasonFlow] = useState(false);
   const [progress, setProgress] = useState<AdvanceProgress | null>(null);
   const [pauseRequested, setPauseRequested] = useState(false);
+  const [showNews, setShowNews] = useState(false);
   const [target, setTarget] = useState<number | null>(null);
   const c = reply?.view?.career,
     unsaved = !!reply?.view?.unsaved,
@@ -201,6 +206,7 @@ export default function RebootApp() {
     if (page === 'lineup' && formationDirty && !(await applyFormation())) return false;
     if (destination === 'lineup' && c?.management) setFormation(formationDraft(c));
     else setFormation(null);
+    setShowNews(false);
     setPage(destination);
     return true;
   }
@@ -237,7 +243,12 @@ export default function RebootApp() {
         </div>
         <nav aria-label="メインメニュー">
           {pages
-            .filter(([v]) => (v !== 'market' || c?.market) && (v !== 'annual' || c?.annual))
+            .filter(
+              ([v]) =>
+                (v !== 'market' || c?.market) &&
+                (v !== 'annual' || c?.annual) &&
+                (v !== 'events' || c?.cycle),
+            )
             .map(([value, label], index) => (
               <button
                 key={value}
@@ -291,6 +302,18 @@ export default function RebootApp() {
             {error}
           </div>
         )}
+        {c?.cycle && page !== 'home' && page !== 'events' && latestNews(c) && (
+          <button
+            className="cy-toast"
+            onClick={() =>
+              void navigate('events').then((ok) => {
+                if (ok) setShowNews(true);
+              })
+            }
+          >
+            ★ {latestNews(c)}　覚醒履歴 ›
+          </button>
+        )}
         {c?.market?.interrupt && (
           <div className="fm-notice" role="status">
             <strong>{c.market.interrupt}</strong>
@@ -343,7 +366,7 @@ export default function RebootApp() {
             <p>
               編成を変え、若手を育て、年度を越えて記録を振り返る。
               <br />
-              通常日程 0.8.0　12球団・ポストシーズン・年間表彰・メモリアル
+              通常日程 0.8.1　12球団・春季キャンプから日本一へ
             </p>
             <div className="r-start-fields">
               <label>
@@ -411,6 +434,9 @@ export default function RebootApp() {
             busy={busy}
             onNavigate={(destination) => void navigate(destination)}
             onAdvance={advance}
+            onNews={() => {
+              void navigate('events').then(() => setShowNews(true));
+            }}
             onAdvanceTo={setTarget}
             onOpenGame={openGame}
             onOpenPlayer={openPlayer}
@@ -440,6 +466,7 @@ export default function RebootApp() {
                 activeYear === c.season.year &&
                 c.season.phase === 'regular' && (
                   <div className="r-actions">
+                    {c.cycle && <EventStops c={c} busy={disabled} advance={setTarget} />}
                     {c.annual && !c.season.post && (
                       <button
                         disabled={disabled}
@@ -463,7 +490,16 @@ export default function RebootApp() {
             </div>
             {c.annual && (
               <div className="an-call">
-                <b>{c.season.post ? stageName[c.season.post.stage] : '年間行事'}</b>
+                <b>
+                  {c.season.post
+                    ? stageName[c.season.post.stage]
+                    : c.cycle
+                      ? cycleLabels[stage(c.season)]
+                      : '年間行事'}
+                  {c.cycle && (
+                    <button onClick={() => void navigate('events')}>年間行事・成績 ›</button>
+                  )}
+                </b>
                 <button onClick={() => void navigate('annual')}>大会表・表彰・歴代記録へ ›</button>
               </div>
             )}
@@ -534,6 +570,19 @@ export default function RebootApp() {
               </div>
             )}
           </>
+        )}
+        {c?.cycle && page === 'events' && (
+          <CycleHub
+            c={c}
+            key={c.careerId + c.season.year}
+            busy={disabled}
+            advance={setTarget}
+            save={(action) => void send({ kind: 'camp', action })}
+            openGame={openGame}
+            openPlayer={(id) => void openPlayer(id, 'stats')}
+            annual={() => void navigate('annual')}
+            news={showNews}
+          />
         )}
         {c?.annual && page === 'annual' && (
           <AnnualScreen
@@ -665,7 +714,9 @@ export default function RebootApp() {
                   ? '日本シリーズの終了まで進めます。'
                   : '今季の終了まで進めます。'
                 : `最大${target}日、指定日を含めて進めます。`}
-              {c?.season.farmGames && !c.season.post && '一軍・二軍を同時に進めます。'}
+              {c?.season.farmGames &&
+                !c.season.post &&
+                (c.cycle ? '年間行事も日程に沿って進みます。' : '一軍・二軍を同時に進めます。')}
               進行の終了・一時停止時に自動保存します。
             </p>
             <div className="r-actions">
@@ -700,13 +751,17 @@ export default function RebootApp() {
           >
             <div className="r-heading">
               <h2 id="r-game">
-                {game.state.gameId.includes('-PS-japan-')
-                  ? '日本シリーズ'
-                  : game.state.gameId.includes('-PS-')
-                    ? 'クライマックスシリーズ'
-                    : game.competition === 'farm'
-                      ? '二軍'
-                      : '一軍'}{' '}
+                {game.state.gameId.includes('-AS-')
+                  ? 'オールスター'
+                  : game.state.gameId.includes('-EX-')
+                    ? 'オープン戦'
+                    : game.state.gameId.includes('-PS-japan-')
+                      ? '日本シリーズ'
+                      : game.state.gameId.includes('-PS-')
+                        ? 'クライマックスシリーズ'
+                        : game.competition === 'farm'
+                          ? '二軍'
+                          : '一軍'}{' '}
                 · 試合記録
               </h2>
               <button autoFocus onClick={() => setGame(null)}>

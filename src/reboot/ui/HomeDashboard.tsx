@@ -18,13 +18,17 @@ import './home-dashboard.css';
 
 import { budget } from '../transfers.ts';
 import { stageName, team as findTeam } from './TournamentPanel.tsx';
-type Destination = 'annual' | 'market' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
+import { HomeEvent, HomeTimeline, latestNews, cycleLabels } from './CycleHub.tsx';
+import { stage } from '../cycle.ts';
+type Destination =
+  'events' | 'annual' | 'market' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 const menu: { page: Destination; label: string; detail: string; icon: string }[] = [
   { page: 'schedule', label: '日程', detail: 'カレンダー・結果', icon: scheduleIcon },
   { page: 'lineup', label: '編成', detail: 'オーダー', icon: lineupIcon },
   { page: 'players', label: 'チーム', detail: '選手・育成', icon: teamIcon },
   { page: 'market', label: '補強', detail: '移籍・契約', icon: '' },
   { page: 'records', label: '成績', detail: '年度記録', icon: statsIcon },
+  { page: 'events', label: '年間行事', detail: 'キャンプ・球宴', icon: scheduleIcon },
   { page: 'annual', label: '大会・表彰', detail: '歴代記録', icon: '' },
   { page: 'saves', label: 'システム', detail: 'セーブ・読込', icon: settingsIcon },
 ];
@@ -45,6 +49,7 @@ export function HomeDashboard({
   onNavigate,
   onAdvance,
   onAdvanceTo,
+  onNews,
   onOpenGame,
   onOpenPlayer,
 }: {
@@ -54,6 +59,7 @@ export function HomeDashboard({
   busy: boolean;
   onNavigate: (page: Destination) => void;
   onAdvance: () => void;
+  onNews: () => void;
   onAdvanceTo: (days: number) => void;
   onOpenGame: (id: string) => void;
   onOpenPlayer: (id: string) => void;
@@ -71,18 +77,25 @@ export function HomeDashboard({
   const lead = rows[0]!;
   const race = lead.clubId === club.clubId ? rows[1]! : lead;
   const gap = Math.abs((race.wins - race.losses - own.wins + own.losses) / 2);
-  const first = post?.champion
-    ? findTeam(c, post.champion).name + '　日本一'
-    : live
-      ? stageName[post.stage]
-      : own.games
-        ? rows.indexOf(own) +
-          1 +
-          '位　' +
-          (lead === own ? '2位と' : '首位まで') +
-          gap.toFixed(1) +
-          '差'
-        : '開幕戦';
+  const phase = stage(c.season);
+  const event = phase === 'camp' || phase === 'open' || phase === 'stars';
+  const news = latestNews(c);
+  const bursts =
+    c.season.calendar?.awakenings.filter((x) => x.club === c.controlledClubId).length ?? 0;
+  const first = event
+    ? cycleLabels[phase]
+    : post?.champion
+      ? findTeam(c, post.champion).name + '　日本一'
+      : live
+        ? stageName[post.stage]
+        : own.games
+          ? rows.indexOf(own) +
+            1 +
+            '位　' +
+            (lead === own ? '2位と' : '首位まで') +
+            gap.toFixed(1) +
+            '差'
+          : '開幕戦';
   const recent = c.season.awards ?? c.archives.at(-1)?.awards;
   const mvp = recent?.find((a) => a.title === 'MVP' && a.league === club.leagueId);
   const mark = useMemo(() => (c.annual ? feats(c.season).at(-1) : undefined), [c]);
@@ -144,10 +157,17 @@ export function HomeDashboard({
     <div className="rh-home">
       <div className="rh-mode">
         {c.annual ? (
-          <button className="an-ticker" onClick={() => onNavigate('annual')}>
+          <button
+            className="an-ticker"
+            onClick={() => (news ? onNews() : onNavigate(event ? 'events' : 'annual'))}
+          >
             <b>{first}</b>
             <span>
-              {mark ? (
+              {news ? (
+                '★ ' + news
+              ) : event ? (
+                '年間行事・成績'
+              ) : mark ? (
                 <>
                   {mark.kind}　{playerName(c.players.find((p) => p.playerId === mark.id)!)}
                   {mvp && post?.champion
@@ -207,13 +227,15 @@ export function HomeDashboard({
         <section className="rh-fixture" aria-labelledby="rh-fixture-title">
           <div className="rh-fixture-bar">
             <h2 id="rh-fixture-title">
-              {live
-                ? stageName[post.stage]
-                : today
-                  ? '今日の試合'
-                  : c.season.phase === 'offseason'
-                    ? 'オフシーズン'
-                    : '今日の予定'}
+              {event
+                ? cycleLabels[phase]
+                : live
+                  ? stageName[post.stage]
+                  : today
+                    ? '今日の試合'
+                    : c.season.phase === 'offseason'
+                      ? 'オフシーズン'
+                      : '今日の予定'}
             </h2>
             <span>
               {live
@@ -223,7 +245,15 @@ export function HomeDashboard({
                   : `${c.season.year} SEASON`}
             </span>
           </div>
-          {today ? (
+          {event ? (
+            <HomeEvent
+              c={c}
+              busy={disabled}
+              advance={onAdvanceTo}
+              next={onAdvance}
+              show={() => onNavigate('events')}
+            />
+          ) : today ? (
             <>
               <div className="rh-versus">
                 {teams.map((team, i) => {
@@ -358,7 +388,7 @@ export function HomeDashboard({
 
         <section className="rh-info" aria-label="球団情報カード">
           <div className="rh-info-heading">
-            <h2 id="rh-info-title">{cards[card]}</h2>
+            <h2 id="rh-info-title">{card === 0 && event ? '年間行事' : cards[card]}</h2>
             <span>{String(card + 1).padStart(2, '0')} / 05</span>
           </div>
           <div
@@ -370,7 +400,15 @@ export function HomeDashboard({
             <p className="rh-asof">
               {c.season.year}年度・一軍 / {completed ? `${completed}試合終了時点` : '開幕前'}
             </p>
-            {card === 0 && (
+            {card === 0 && event && (
+              <HomeTimeline
+                c={c}
+                busy={disabled}
+                advance={onAdvanceTo}
+                show={() => onNavigate('events')}
+              />
+            )}
+            {card === 0 && !event && (
               <>
                 <div className="rh-schedule">
                   {games.slice(start, start + size).map((g) => {
@@ -586,12 +624,17 @@ export function HomeDashboard({
       <nav className="rh-menu" aria-label="メインメニュー">
         {menu
           .filter(
-            (item) => (item.page !== 'market' || c.market) && (item.page !== 'annual' || c.annual),
+            (item) =>
+              (item.page !== 'market' || c.market) &&
+              (item.page !== 'annual' || c.annual) &&
+              (item.page !== 'events' || c.cycle),
           )
           .map((item) => (
             <button
               key={item.page}
-              className={item.page === 'annual' ? 'an-menu' : undefined}
+              className={
+                item.page === 'events' ? 'cy-menu' : item.page === 'annual' ? 'an-menu' : undefined
+              }
               aria-label={item.label}
               onClick={() => onNavigate(item.page)}
             >
@@ -604,7 +647,9 @@ export function HomeDashboard({
               )}
               <span>
                 {item.label}
-                <small>{item.detail}</small>
+                <small>
+                  {item.page === 'events' && bursts ? '覚醒履歴 ' + bursts + '件' : item.detail}
+                </small>
               </span>
               <span className="rh-menu-arrow" aria-hidden="true">
                 ›

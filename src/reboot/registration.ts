@@ -1,3 +1,5 @@
+import { countsForeign } from './service.ts';
+import { springBonus } from './events.ts';
 import { farmLines, promotionBonus } from './farm.ts';
 import { usesSelection } from '../../config/reboot/pennant.ts';
 import { applyFormation, currentDate, daysBetween, formationDraft, injured } from './management.ts';
@@ -38,14 +40,13 @@ export function sustainedSlump(c: Career, p: CareerPlayer, cfg: SelectionConfig)
 }
 
 /** 登録の見直し。単日の体力・疲労・調子・対戦相手は評価に入れない。 */
-import { countsForeign } from './service.ts';
 export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
   const m = c.management!,
     plan = m.clubs[clubId]!;
   const own = clubId === c.controlledClubId;
   if (own && !plan.autoRegister) return;
   const date = currentDate(c);
-  const regular = c.season.dayIndex % cfg.reviewDays === 0;
+  const regular = date === c.season.calendar?.opening || c.season.dayIndex % cfg.reviewDays === 0;
   let eligible = c.players.filter((p) => {
     if (p.retiredOn || p.clubId !== clubId) return false;
     const u = m.players[p.playerId]!;
@@ -89,6 +90,7 @@ export function reviewRoster(c: Career, clubId: string, cfg: SelectionConfig) {
   const farm = cfg.version === 'reboot-pennant-v6' ? farmLines(c.season, cfg.farm).season : null;
   const rating = (p: CareerPlayer, role: Role) =>
     roleValue(p, role, cfg) +
+    springBonus(c, p) +
     (!first(p) && farm && cfg.version === 'reboot-pennant-v6'
       ? promotionBonus(farm.get(p.playerId), !!p.pitches.length, cfg.farm)
       : 0);

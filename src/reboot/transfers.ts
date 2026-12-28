@@ -125,8 +125,10 @@ export function logMove(
   reason: Reason,
   date: string,
   shareYen = 0,
+  lastLevel = c.management?.players[p.playerId]?.level,
 ) {
   const x: Movement = {
+    ...(c.cycle && lastLevel && from && !to ? { lastLevel } : {}),
     playerId: p.playerId,
     name: p.familyName + ' ' + p.givenName,
     from,
@@ -161,6 +163,7 @@ export function move(c: Career, p: CareerPlayer, to: string | null, reason: Reas
         reason: 'vacancy',
       });
   }
+  const previousLevel = u.level;
   p.clubId = to;
   u.level = 'farm';
   u.pin = 'auto';
@@ -190,7 +193,7 @@ export function move(c: Career, p: CareerPlayer, to: string | null, reason: Reas
     p.releasedOn = date;
     delete p.deal;
   }
-  logMove(c, p, from, to, reason, date, due);
+  logMove(c, p, from, to, reason, date, due, previousLevel);
 }
 export function fix(c: Career, ids: string[]) {
   for (const id of new Set(ids)) {

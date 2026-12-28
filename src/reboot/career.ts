@@ -1,3 +1,6 @@
+import { addEvents, stage, copyCalendar, validateCycle } from './cycle.ts';
+import { trainCamp, seasonAwakenings } from './camp.ts';
+import { eventContext, selectStars, recordCalendarGame } from './events.ts';
 import { awardSeason } from './awards.ts';
 import { memorial } from './memorial.ts';
 import { progressTournament, validateTournament } from './postseason.ts';
@@ -370,10 +373,12 @@ export async function playGame(
     '二軍の試合日程が一致しません。',
   );
   ensure(!scheduled.result, '終了した試合を再実行できません。');
-  const selections = matchSelection(c, scheduled);
+  const special = scheduled.event ? eventContext(c, scheduled) : undefined;
+  const selections = special?.selection ?? matchSelection(c, scheduled);
+  const context = special?.context ?? c;
   const record = createGame(
     scheduledSeed(c.seed, scheduled.gameId),
-    fixtureFor(c, scheduled, selections),
+    fixtureFor(context, scheduled, selections),
     'game-prototype-v11',
     c.matchConfig,
     c.errorConfig,
@@ -402,7 +407,7 @@ export async function playGame(
       }),
     ),
   };
-  initializeFielders(c, record);
+  initializeFielders(context, record);
   while (record.state.phase !== 'gameComplete' && record.state.phase !== 'aborted') {
     ensure(
       record.events.length < c.rules.maxGameEvents,
@@ -426,8 +431,10 @@ function growDaily(
   loads: ReadonlyMap<string, number>,
 ) {
   const annual = usesAnnualGrowth(c.pennant?.config);
+  const mode = stage(c.season, date);
+  const days = c.season.calendar?.seasonDays ?? c.season.dates.length;
   const dailyBudget = annual
-    ? c.pennant!.config.annualGrowthBudgetMilli / c.season.dates.length
+    ? (c.pennant!.config.annualGrowthBudgetMilli * (1 - (c.cycle?.camp.share ?? 0))) / days
     : c.rules.dailyGrowthMilli;
   const pitches = new Map(
     blocks.flatMap((b) => b.record.result!.pitching.map((p) => [p.playerId, p.pitches] as const)),
@@ -437,10 +444,15 @@ function growDaily(
       usesFielderWorkload(c.pennant?.config) && !p.pitches.length
         ? c.pennant.config.batterEnergyUseMilli
         : c.rules.energyUseMilli;
-    const used = loads.has(p.playerId)
-      ? Math.round((baseUse * (loads.get(p.playerId) ?? 1000)) / 1000) +
-        (pitches.get(p.playerId) ?? 0) * c.rules.pitchEnergyUseMilli
-      : 0;
+    const used =
+      mode === 'camp'
+        ? Math.round(
+            (c.cycle!.camp.cost * (loads.get(p.playerId) ?? 0)) / (1000 * c.cycle!.camp.load),
+          )
+        : loads.has(p.playerId)
+          ? Math.round((baseUse * (loads.get(p.playerId) ?? 1000)) / 1000) +
+            (pitches.get(p.playerId) ?? 0) * c.rules.pitchEnergyUseMilli
+          : 0;
     p.energyMilli = Math.max(
       0,
       Math.min(
@@ -458,7 +470,8 @@ function growDaily(
       Math.min(100000, p.fatigueMilli + Math.floor(used / 3) - c.rules.dailyFatigueRecoveryMilli),
     );
     const farm = c.pennant?.config.version === 'reboot-pennant-v6' ? c.pennant.config.farm : null;
-    if (c.season.post || p.training === 'rest' || (farm && injured(c, p.playerId, date))) continue;
+    if (mode !== 'regular' || p.training === 'rest' || (farm && injured(c, p.playerId, date)))
+      continue;
     // 出場した日は実戦量で日次予算を調整し、練習分の再抽選はしない。
     const growth =
       dailyBudget *
@@ -653,6 +666,7 @@ export async function playDay(
       : {}),
     season: {
       ...current.season,
+      ...(current.season.calendar ? { calendar: copyCalendar(current.season.calendar) } : {}),
       ...(current.annual ? { dates: [...current.season.dates] } : {}),
       ...(current.season.post
         ? {
@@ -674,24 +688,41 @@ export async function playDay(
   };
   const date = careerDate(c),
     blocks: GameBlock[] = [];
-  preparePennantDay(c);
-  if (c.market && !c.season.post) registrationDay(c);
+  const mode = stage(c.season, date);
+  if (mode === 'regular' || mode === 'post') preparePennantDay(c);
+  if (c.market && mode === 'regular') registrationDay(c);
+  if (c.cycle && mode === 'regular') seasonAwakenings(c, date);
+  if (mode === 'stars' && date !== c.season.calendar!.breakEnd) selectStars(c);
   for (const game of allGames(c.season).filter((g) => g.date === date)) {
     const start = timing ? performance.now() : 0;
     const block = await playGame(c, game, yieldNow);
     if (timing) timing.gameMs += performance.now() - start;
     game.result = structuredClone(block.record.result!);
+    if (c.cycle) recordCalendarGame(c, game, block);
     blocks.push(block);
   }
   const loads = workload(blocks);
+  if (mode === 'camp') trainCamp(c, loads);
   if (c.pennant?.config.version === 'reboot-pennant-v6') {
-    checkAppearances(c, blocks);
+    if (mode === 'stars' || mode === 'open') {
+      const used = new Set<string>();
+      for (const b of blocks)
+        for (const t of Object.values(b.record.fixture.clubs))
+          for (const id of t.playerIds) {
+            ensure(
+              !used.has(id) && !injured(c, id, date),
+              '行事で重複出場または負傷中の出場があります。',
+            );
+            used.add(id);
+          }
+    } else checkAppearances(c, blocks);
     for (const { record } of blocks) {
       for (const id of Object.values(record.state.usedPitcherIds!).flat())
         loads.set(id, pitchLoad(record.state.pitcherPitchCounts[id] ?? 0, c.pennant.config.farm));
     }
   }
-  if (c.management) for (const b of blocks) recordUsage(c, b.record);
+  if (c.management)
+    for (const b of blocks) recordUsage(c, b.record, mode === 'open' || mode === 'stars');
   growDaily(c, date, blocks, loads);
   finishPennantDay(c, date, blocks, loads);
   if (c.management) advanceUsageConditions(c, dateAfter(date, 1));
@@ -738,6 +769,10 @@ export function closeSeason(c: Career): void {
     );
   } else {
     if (c.annual) {
+      if (c.season.calendar)
+        c.season.calendar.finalLevels = Object.fromEntries(
+          Object.entries(c.management!.players).map(([id, u]) => [id, u.level]),
+        );
       c.season.awards = awardSeason(c);
       c.season.memory = memorial(c, c.season);
     }
@@ -862,6 +897,7 @@ export function rollover(current: Career, year: number, salaries: Record<string,
     history(p, year + 1, `${year + 1}-${c.rules.startMonthDay}`, 'aging');
   }
   c.season = season(c, year + 1);
+  if (c.cycle) addEvents(c);
   if (c.market) resetMarket(c);
   if (c.management && usesSelection(c.pennant?.config))
     for (const u of Object.values(c.management.players)) delete u.formWindow;
@@ -889,6 +925,7 @@ export function changeLineup(current: Career, slot: number, playerId: string): C
 }
 export function validateCareer(c: Career): void {
   if (c.annual) validateTournament(c.season);
+  validateCycle(c);
   ensure(
     c?.format === 'reboot-career-v1' &&
       ['reboot-rules-v1', 'reboot-rules-v2'].includes(c.rules?.version),

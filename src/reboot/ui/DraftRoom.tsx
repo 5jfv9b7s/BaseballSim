@@ -1,3 +1,4 @@
+import { ExitStats, lastLevel } from './EventGames.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
 import type { DraftAction } from '../draft-types.ts';
@@ -361,6 +362,7 @@ export function DraftRoom({
                       <th>選手</th>
                       <th>年齢</th>
                       <th>現年俸</th>
+                      <th>最終所属・成績</th>
                       <th>{depart ? '退団区分' : '来季年俸（万円）'}</th>
                     </tr>
                   </thead>
@@ -376,6 +378,9 @@ export function DraftRoom({
                           </th>
                           <td>{ageOn(p, d.year + '-11-30')}歳</td>
                           <td>{money(p.contracts.at(-1)!.salaryYen)}</td>
+                          <td>
+                            <ExitStats c={c} p={p} />
+                          </td>
                           <td>
                             {depart ? (
                               request ? (
@@ -449,7 +454,8 @@ export function DraftRoom({
                 )
                 .map((p) => (
                   <p key={p.playerId}>
-                    <PositionBadge position={p.profile.primaryPosition} /> {playerName(p)}
+                    <PositionBadge position={p.profile.primaryPosition} /> {playerName(p)}　
+                    {lastLevel(c, p)}
                     {release.includes(p.playerId) ? ' ／ 自由契約' : ' ／ 引退'}
                     {c.season.exitLog?.requests
                       .filter((r) => r.playerId === p.playerId)

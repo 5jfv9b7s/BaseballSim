@@ -1,3 +1,4 @@
+import { springBonus } from './events.ts';
 import { farmPlan, farmRelief, farmLines, experiencePriority, pitchLoad } from './farm.ts';
 import type { Competition } from './types.ts';
 import { defaultTactics } from '../game/fielder-types.ts';
@@ -402,6 +403,7 @@ export function selectTeam(
   const score = (p: CareerPlayer, pos: CareerClub['lineup'][number]['position']) =>
     current
       ? fielderValue(p, pos, hand) +
+        (farm ? 0 : springBonus(c, p)) +
         dailyAdjustment(p, m.players[p.playerId]!, current) +
         (priorities.get(p.playerId) ?? 0)
       : fieldingFit(p, pos, c);
@@ -631,16 +633,17 @@ export function attachUsageFixture(
     ) as NonNullable<GameFixture['reliefPolicy']>['teams'],
   };
 }
-export function recordUsage(c: Career, record: GameRecord) {
+export function recordUsage(c: Career, record: GameRecord, special = false) {
   const m = c.management!;
   const date = record.performance!.date;
   for (const side of ['away', 'home'] as const) {
     const selection = record.selection!.teams[side],
       clubId = selection.clubId;
-    if (record.competition !== 'farm') m.clubs[clubId]!.rotationCursor = selection.rotationNext;
+    if (!special && record.competition !== 'farm')
+      m.clubs[clubId]!.rotationCursor = selection.rotationNext;
     for (const p of c.players.filter((p) => p.clubId === clubId && !p.retiredOn)) {
       const u = m.players[p.playerId]!;
-      if (u.level === (record.competition ?? 'first'))
+      if (!special && u.level === (record.competition ?? 'first'))
         u.conditionSamples = [
           ...u.conditionSamples,
           { gameId: record.state.gameId, date, valueMilli: u.condition.conditionMilli },

@@ -1,3 +1,4 @@
+import { stage } from './cycle.ts';
 import { workload } from './substitutions.ts';
 import { usesSelection } from '../../config/reboot/pennant.ts';
 import {
@@ -167,7 +168,7 @@ export function finishPennantDay(
   const cfg = c.pennant.config;
   for (const p of c.players.filter((p) => !p.retiredOn && p.clubId)) {
     const u = c.management.players[p.playerId]!;
-    if (usesSelection(cfg)) {
+    if ((!c.cycle || stage(c.season, date) === 'regular') && usesSelection(cfg)) {
       u.formWindow = [...(u.formWindow ?? []), u.condition.conditionMilli].slice(
         -cfg.slumpWindowDays,
       );
@@ -190,7 +191,11 @@ export function finishPennantDay(
         c.pennant.injuries.push({ playerId: p.playerId, ...u.injury });
       }
     }
-    if (c.season.post || (cfg.version === 'reboot-pennant-v6' && loads.has(p.playerId))) continue;
+    if (
+      (c.cycle && stage(c.season, date) !== 'regular') ||
+      (cfg.version === 'reboot-pennant-v6' && loads.has(p.playerId))
+    )
+      continue;
     // 非出場日の練習だけを加算する。実戦経験との二重計上や架空の守備記録は作らない。
     const pos = p.profile.primaryPosition;
     if (pos === 'DH' || injured(c, p.playerId, date) || p.training === 'rest') continue;

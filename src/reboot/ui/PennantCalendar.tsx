@@ -30,8 +30,15 @@ export function PennantCalendar({
   const first = new Date(`${month}-01T00:00:00Z`);
   const offset = (first.getUTCDay() + 6) % 7;
   const days = new Date(Date.UTC(year, m, 0)).getUTCDate();
-  const ownGames = season.games.filter(
-    (g) => g.homeClubId === c.controlledClubId || g.awayClubId === c.controlledClubId,
+  const firstTeam = season.farmGames !== season.games;
+  const ownGames = [
+    ...season.games,
+    ...(firstTeam ? [...(season.calendar?.games ?? []), ...(season.post?.games ?? [])] : []),
+  ].filter(
+    (g) =>
+      g.event === 'stars' ||
+      g.homeClubId === c.controlledClubId ||
+      g.awayClubId === c.controlledClubId,
   );
   return (
     <section className="rc-calendar" aria-label="自球団の月間日程">
@@ -79,12 +86,27 @@ export function PennantCalendar({
           const date = `${month}-${String(i + 1).padStart(2, '0')}`;
           const day = season.dates.indexOf(date),
             game = ownGames.find((g) => g.date === date);
-          const side = game?.homeClubId === c.controlledClubId ? 'home' : 'away';
-          const opponent = game
-            ? c.clubs.find(
-                (v) => v.clubId === (side === 'home' ? game.awayClubId : game.homeClubId),
-              )!
-            : null;
+          const stars = game?.event === 'stars';
+          const own = stars
+            ? 'stars-' + c.clubs.find((t) => t.clubId === c.controlledClubId)!.leagueId
+            : c.controlledClubId;
+          const side = game?.homeClubId === own ? 'home' : 'away';
+          const camp =
+            season.calendar && date >= season.calendar.start && date <= season.calendar.end;
+          const label = camp
+            ? '春季キャンプ'
+            : date === season.calendar?.breakStart
+              ? '球宴選考'
+              : day >= 0
+                ? '休養日'
+                : '日程外';
+          const opponent = stars
+            ? { name: '球宴' }
+            : game
+              ? c.clubs.find(
+                  (v) => v.clubId === (side === 'home' ? game.awayClubId : game.homeClubId),
+                )!
+              : null;
           const done =
             !!game?.result || (day >= 0 && (season.phase === 'offseason' || day < season.dayIndex));
           const symbol = game?.result
@@ -101,17 +123,29 @@ export function PennantCalendar({
               disabled={busy || (!game?.result && !canAdvance)}
               data-done={done}
               data-today={date === today}
-              aria-label={`${date} ${opponent?.name ?? (day >= 0 ? '休養日' : '日程外')} ${symbol ?? ''}`}
+              aria-label={`${date} ${opponent?.name ?? label} ${symbol ?? ''}`}
               onClick={() =>
                 game?.result ? onOpenGame(game.gameId) : onAdvanceTo(day - c.season.dayIndex + 1)
               }
             >
               <time dateTime={date}>{i + 1}</time>
               <span title={opponent?.name}>
-                {opponent?.name.slice(0, 2) ?? (day >= 0 ? '休養' : '—')}
+                {opponent?.name.slice(0, 2) ?? (day >= 0 ? label.slice(0, 2) : '—')}
               </span>
               <strong>{symbol ?? (game ? '－' : '')}</strong>
-              <small>{game ? (side === 'home' ? '主催' : '遠征') : ''}</small>
+              <small>
+                {game?.event === 'open'
+                  ? 'ＯＰ'
+                  : stars
+                    ? '選抜'
+                    : camp
+                      ? '練習'
+                      : game
+                        ? side === 'home'
+                          ? '主催'
+                          : '遠征'
+                        : ''}
+              </small>
             </button>
           );
         })}

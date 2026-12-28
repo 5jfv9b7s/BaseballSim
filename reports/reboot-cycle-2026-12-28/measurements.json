@@ -1,0 +1,1086 @@
+{
+  "baseline": {
+    "811": {
+      "growth": 14.204561904761905,
+      "year": 2026,
+      "games": 1599,
+      "ps": 21,
+      "series": [
+        "club-a",
+        "sakura",
+        "kohaku",
+        "nanpu",
+        "kohaku"
+      ],
+      "champion": "kohaku",
+      "inter": "hokuto",
+      "last": "2026-10-06",
+      "fa": "2026-10-15",
+      "draws": 93,
+      "steals": 513,
+      "caught": 243,
+      "saves": 979,
+      "holds": 3412,
+      "awards": 64,
+      "achievements": [],
+      "hall": 0,
+      "slot": 56801289,
+      "bytes": 60710746,
+      "seconds": 94.18724889999999
+    },
+    "812": {
+      "growth": 14.248784523809523,
+      "year": 2026,
+      "games": 1598,
+      "ps": 20,
+      "series": [
+        "yamato",
+        "hokuto",
+        "kohaku",
+        "takamine",
+        "takamine"
+      ],
+      "champion": "takamine",
+      "inter": "nanpu",
+      "last": "2026-10-03",
+      "fa": "2026-10-13",
+      "draws": 107,
+      "steals": 525,
+      "caught": 254,
+      "saves": 937,
+      "holds": 3433,
+      "awards": 64,
+      "achievements": [],
+      "hall": 0,
+      "slot": 56819992,
+      "bytes": 60732777,
+      "seconds": 93.835625
+    }
+  },
+  "cycle": {
+    "811": [
+      {
+        "growth": 13.776465476190477,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 840,
+        "campGrowth": 1.0931071428571428,
+        "stars": 53,
+        "withdrawn": 1,
+        "bursts": {
+          "camp": {
+            "eligible": 836,
+            "hits": 14
+          },
+          "rookie": {
+            "eligible": 80,
+            "hits": 3
+          },
+          "transfer": {
+            "eligible": 6,
+            "hits": 0
+          }
+        },
+        "year": 2026,
+        "games": 1696,
+        "ps": 20,
+        "series": [
+          "minato",
+          "sakura",
+          "minato",
+          "nanpu",
+          "nanpu"
+        ],
+        "champion": "nanpu",
+        "inter": "minato",
+        "last": "2026-10-09",
+        "fa": "2026-10-20",
+        "draws": 126,
+        "steals": 528,
+        "caught": 281,
+        "saves": 988,
+        "holds": 3820,
+        "awards": 68,
+        "achievements": [],
+        "hall": 0,
+        "slot": 60376919,
+        "bytes": 66734428,
+        "seconds": 100.28478700000001
+      },
+      {
+        "growth": 13.154298919567827,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 833,
+        "campGrowth": 0.8797118847539016,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 834,
+            "hits": 8
+          },
+          "rookie": {
+            "eligible": 24,
+            "hits": 1
+          },
+          "transfer": {
+            "eligible": 8,
+            "hits": 0
+          }
+        },
+        "year": 2027,
+        "games": 1695,
+        "ps": 19,
+        "series": [
+          "minato",
+          "nanpu",
+          "yamato",
+          "takamine",
+          "yamato"
+        ],
+        "champion": "yamato",
+        "inter": "takamine",
+        "last": "2027-10-08",
+        "fa": "2027-10-19",
+        "draws": 98,
+        "steals": 547,
+        "caught": 294,
+        "saves": 998,
+        "holds": 3673,
+        "awards": 65,
+        "achievements": [],
+        "hall": 0,
+        "slot": 120612431,
+        "bytes": 134891964,
+        "seconds": 106.02752770000001
+      },
+      {
+        "growth": 13.693052311435524,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 822,
+        "campGrowth": 0.8934647201946472,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 822,
+            "hits": 13
+          },
+          "rookie": {
+            "eligible": 46,
+            "hits": 0
+          },
+          "transfer": {
+            "eligible": 13,
+            "hits": 0
+          }
+        },
+        "year": 2028,
+        "games": 1697,
+        "ps": 21,
+        "series": [
+          "kohaku",
+          "seiran",
+          "kohaku",
+          "takamine",
+          "takamine"
+        ],
+        "champion": "takamine",
+        "inter": "asagiri",
+        "last": "2028-10-11",
+        "fa": "2028-10-20",
+        "draws": 98,
+        "steals": 529,
+        "caught": 307,
+        "saves": 990,
+        "holds": 3450,
+        "awards": 63,
+        "achievements": [],
+        "hall": 0,
+        "slot": 181306567,
+        "bytes": 204502965,
+        "seconds": 107.92607830000003
+      },
+      {
+        "growth": 13.89851703163017,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 822,
+        "campGrowth": 0.9228296836982969,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 820,
+            "hits": 10
+          },
+          "rookie": {
+            "eligible": 41,
+            "hits": 0
+          },
+          "transfer": {
+            "eligible": 14,
+            "hits": 1
+          }
+        },
+        "year": 2029,
+        "games": 1694,
+        "ps": 18,
+        "series": [
+          "kohaku",
+          "nishino",
+          "yamato",
+          "hokuto",
+          "yamato"
+        ],
+        "champion": "yamato",
+        "inter": "club-h",
+        "last": "2029-10-07",
+        "fa": "2029-10-16",
+        "draws": 92,
+        "steals": 534,
+        "caught": 286,
+        "saves": 977,
+        "holds": 3159,
+        "awards": 64,
+        "achievements": [],
+        "hall": 0,
+        "slot": 242147597,
+        "bytes": 275185552,
+        "seconds": 112.9652133
+      },
+      {
+        "growth": 14.23729268292683,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 820,
+        "campGrowth": 0.9734524390243903,
+        "stars": 53,
+        "withdrawn": 1,
+        "bursts": {
+          "camp": {
+            "eligible": 821,
+            "hits": 8
+          },
+          "rookie": {
+            "eligible": 47,
+            "hits": 0
+          },
+          "transfer": {
+            "eligible": 16,
+            "hits": 0
+          }
+        },
+        "year": 2030,
+        "games": 1696,
+        "ps": 20,
+        "series": [
+          "club-h",
+          "sakura",
+          "minato",
+          "sakura",
+          "minato"
+        ],
+        "champion": "minato",
+        "inter": "hokuto",
+        "last": "2030-10-10",
+        "fa": "2030-10-21",
+        "draws": 96,
+        "steals": 515,
+        "caught": 293,
+        "saves": 968,
+        "holds": 3299,
+        "awards": 69,
+        "achievements": [],
+        "hall": 0,
+        "slot": 303718747,
+        "bytes": 347680173,
+        "seconds": 117.41547739999992
+      },
+      {
+        "growth": 14.777859241126071,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 817,
+        "campGrowth": 0.9685924112607099,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 817,
+            "hits": 3
+          },
+          "rookie": {
+            "eligible": 49,
+            "hits": 4
+          },
+          "transfer": {
+            "eligible": 12,
+            "hits": 0
+          }
+        },
+        "year": 2031,
+        "games": 1697,
+        "ps": 21,
+        "series": [
+          "club-a",
+          "sakura",
+          "yamato",
+          "nishino",
+          "nishino"
+        ],
+        "champion": "nishino",
+        "inter": "yamato",
+        "last": "2031-10-11",
+        "fa": "2031-10-21",
+        "draws": 103,
+        "steals": 501,
+        "caught": 315,
+        "saves": 965,
+        "holds": 3364,
+        "awards": 68,
+        "achievements": [],
+        "hall": 0,
+        "slot": 365436585,
+        "bytes": 421290115,
+        "seconds": 119.8119902
+      },
+      {
+        "growth": 15.234597323600974,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 822,
+        "campGrowth": 1.1316630170316302,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 823,
+            "hits": 10
+          },
+          "rookie": {
+            "eligible": 44,
+            "hits": 0
+          },
+          "transfer": {
+            "eligible": 9,
+            "hits": 0
+          }
+        },
+        "year": 2032,
+        "games": 1695,
+        "ps": 19,
+        "series": [
+          "yamato",
+          "sakura",
+          "yamato",
+          "takamine",
+          "yamato"
+        ],
+        "champion": "yamato",
+        "inter": "minato",
+        "last": "2032-10-06",
+        "fa": "2032-10-15",
+        "draws": 88,
+        "steals": 482,
+        "caught": 274,
+        "saves": 998,
+        "holds": 3203,
+        "awards": 67,
+        "achievements": [],
+        "hall": 0,
+        "slot": 427402168,
+        "bytes": 496048911,
+        "seconds": 121.88264380000008
+      },
+      {
+        "growth": 15.641379901960786,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 816,
+        "campGrowth": 1.260563725490196,
+        "stars": 53,
+        "withdrawn": 1,
+        "bursts": {
+          "camp": {
+            "eligible": 816,
+            "hits": 12
+          },
+          "rookie": {
+            "eligible": 49,
+            "hits": 3
+          },
+          "transfer": {
+            "eligible": 8,
+            "hits": 1
+          }
+        },
+        "year": 2033,
+        "games": 1695,
+        "ps": 19,
+        "series": [
+          "kohaku",
+          "hokuto",
+          "yamato",
+          "hokuto",
+          "yamato"
+        ],
+        "champion": "yamato",
+        "inter": "yamato",
+        "last": "2033-10-07",
+        "fa": "2033-10-18",
+        "draws": 94,
+        "steals": 525,
+        "caught": 268,
+        "saves": 900,
+        "holds": 3202,
+        "awards": 67,
+        "achievements": [],
+        "hall": 0,
+        "slot": 489663850,
+        "bytes": 572041867,
+        "seconds": 133.82772010000002
+      },
+      {
+        "growth": 15.359663017031629,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 822,
+        "campGrowth": 1.2794695863746959,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 822,
+            "hits": 4
+          },
+          "rookie": {
+            "eligible": 43,
+            "hits": 0
+          },
+          "transfer": {
+            "eligible": 21,
+            "hits": 2
+          }
+        },
+        "year": 2034,
+        "games": 1697,
+        "ps": 21,
+        "series": [
+          "club-h",
+          "sakura",
+          "minato",
+          "sakura",
+          "minato"
+        ],
+        "champion": "minato",
+        "inter": "hokuto",
+        "last": "2034-10-09",
+        "fa": "2034-10-18",
+        "draws": 73,
+        "steals": 536,
+        "caught": 275,
+        "saves": 924,
+        "holds": 2910,
+        "awards": 66,
+        "achievements": [],
+        "hall": 1,
+        "slot": 552180186,
+        "bytes": 649275505,
+        "seconds": 150.36342060000007
+      },
+      {
+        "growth": 15.100889696969697,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 825,
+        "campGrowth": 1.3671066666666665,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 826,
+            "hits": 13
+          },
+          "rookie": {
+            "eligible": 39,
+            "hits": 0
+          },
+          "transfer": {
+            "eligible": 26,
+            "hits": 0
+          }
+        },
+        "year": 2035,
+        "games": 1697,
+        "ps": 21,
+        "series": [
+          "club-a",
+          "nanpu",
+          "yamato",
+          "hokuto",
+          "hokuto"
+        ],
+        "champion": "hokuto",
+        "inter": "yamato",
+        "last": "2035-10-10",
+        "fa": "2035-10-19",
+        "draws": 82,
+        "steals": 461,
+        "caught": 298,
+        "saves": 911,
+        "holds": 2970,
+        "awards": 65,
+        "achievements": [],
+        "hall": 1,
+        "slot": 614713780,
+        "bytes": 727465161,
+        "seconds": 157.3040060999999
+      }
+    ],
+    "812": [
+      {
+        "growth": 13.680957142857144,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 840,
+        "campGrowth": 0.9952047619047619,
+        "stars": 53,
+        "withdrawn": 1,
+        "bursts": {
+          "camp": {
+            "eligible": 840,
+            "hits": 9
+          },
+          "rookie": {
+            "eligible": 80,
+            "hits": 3
+          },
+          "transfer": {
+            "eligible": 14,
+            "hits": 0
+          }
+        },
+        "year": 2026,
+        "games": 1699,
+        "ps": 23,
+        "series": [
+          "minato",
+          "seiran",
+          "minato",
+          "nishino",
+          "minato"
+        ],
+        "champion": "minato",
+        "inter": "minato",
+        "last": "2026-10-10",
+        "fa": "2026-10-20",
+        "draws": 131,
+        "steals": 512,
+        "caught": 279,
+        "saves": 1001,
+        "holds": 3703,
+        "awards": 67,
+        "achievements": [],
+        "hall": 0,
+        "slot": 60644466,
+        "bytes": 67017687,
+        "seconds": 103.1356227
+      },
+      {
+        "growth": 13.128041013269,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 829,
+        "campGrowth": 0.8294173703256936,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 828,
+            "hits": 5
+          },
+          "rookie": {
+            "eligible": 21,
+            "hits": 0
+          },
+          "transfer": {
+            "eligible": 12,
+            "hits": 0
+          }
+        },
+        "year": 2027,
+        "games": 1698,
+        "ps": 22,
+        "series": [
+          "minato",
+          "takamine",
+          "club-a",
+          "seiran",
+          "club-a"
+        ],
+        "champion": "club-a",
+        "inter": "nanpu",
+        "last": "2027-10-11",
+        "fa": "2027-10-20",
+        "draws": 113,
+        "steals": 484,
+        "caught": 281,
+        "saves": 959,
+        "holds": 3588,
+        "awards": 64,
+        "achievements": [],
+        "hall": 0,
+        "slot": 121087362,
+        "bytes": 135396572,
+        "seconds": 108.58143869999999
+      },
+      {
+        "growth": 13.423421307506052,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 826,
+        "campGrowth": 0.887095641646489,
+        "stars": 53,
+        "withdrawn": 1,
+        "bursts": {
+          "camp": {
+            "eligible": 827,
+            "hits": 2
+          },
+          "rookie": {
+            "eligible": 35,
+            "hits": 1
+          },
+          "transfer": {
+            "eligible": 10,
+            "hits": 0
+          }
+        },
+        "year": 2028,
+        "games": 1693,
+        "ps": 17,
+        "series": [
+          "kohaku",
+          "takamine",
+          "club-a",
+          "seiran",
+          "club-a"
+        ],
+        "champion": "club-a",
+        "inter": "club-a",
+        "last": "2028-10-06",
+        "fa": "2028-10-17",
+        "draws": 117,
+        "steals": 573,
+        "caught": 265,
+        "saves": 998,
+        "holds": 3456,
+        "awards": 73,
+        "achievements": [],
+        "hall": 0,
+        "slot": 181650036,
+        "bytes": 204862503,
+        "seconds": 108.8975607
+      },
+      {
+        "growth": 13.677345498783456,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 822,
+        "campGrowth": 0.9197579075425791,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 820,
+            "hits": 9
+          },
+          "rookie": {
+            "eligible": 42,
+            "hits": 1
+          },
+          "transfer": {
+            "eligible": 14,
+            "hits": 1
+          }
+        },
+        "year": 2029,
+        "games": 1699,
+        "ps": 23,
+        "series": [
+          "yamato",
+          "nishino",
+          "yamato",
+          "takamine",
+          "takamine"
+        ],
+        "champion": "takamine",
+        "inter": "club-a",
+        "last": "2029-10-11",
+        "fa": "2029-10-22",
+        "draws": 102,
+        "steals": 487,
+        "caught": 305,
+        "saves": 990,
+        "holds": 3522,
+        "awards": 65,
+        "achievements": [],
+        "hall": 0,
+        "slot": 242676846,
+        "bytes": 275725277,
+        "seconds": 116.36145380000002
+      },
+      {
+        "growth": 14.007112058465285,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 821,
+        "campGrowth": 1.0356492082825823,
+        "stars": 53,
+        "withdrawn": 1,
+        "bursts": {
+          "camp": {
+            "eligible": 821,
+            "hits": 10
+          },
+          "rookie": {
+            "eligible": 42,
+            "hits": 1
+          },
+          "transfer": {
+            "eligible": 6,
+            "hits": 0
+          }
+        },
+        "year": 2030,
+        "games": 1698,
+        "ps": 22,
+        "series": [
+          "club-h",
+          "nishino",
+          "yamato",
+          "takamine",
+          "takamine"
+        ],
+        "champion": "takamine",
+        "inter": "nishino",
+        "last": "2030-10-10",
+        "fa": "2030-10-21",
+        "draws": 92,
+        "steals": 517,
+        "caught": 305,
+        "saves": 947,
+        "holds": 3225,
+        "awards": 64,
+        "achievements": [],
+        "hall": 0,
+        "slot": 304147362,
+        "bytes": 348054425,
+        "seconds": 119.23095160000003
+      },
+      {
+        "growth": 14.525444579780755,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 821,
+        "campGrowth": 1.1544336175395857,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 821,
+            "hits": 18
+          },
+          "rookie": {
+            "eligible": 49,
+            "hits": 0
+          },
+          "transfer": {
+            "eligible": 6,
+            "hits": 0
+          }
+        },
+        "year": 2031,
+        "games": 1696,
+        "ps": 20,
+        "series": [
+          "minato",
+          "nishino",
+          "yamato",
+          "nishino",
+          "yamato"
+        ],
+        "champion": "yamato",
+        "inter": "nanpu",
+        "last": "2031-10-08",
+        "fa": "2031-10-17",
+        "draws": 96,
+        "steals": 520,
+        "caught": 311,
+        "saves": 950,
+        "holds": 3240,
+        "awards": 69,
+        "achievements": [],
+        "hall": 0,
+        "slot": 365908978,
+        "bytes": 421639003,
+        "seconds": 118.99656279999995
+      },
+      {
+        "growth": 14.81665291262136,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 824,
+        "campGrowth": 1.0657075242718448,
+        "stars": 54,
+        "withdrawn": 2,
+        "bursts": {
+          "camp": {
+            "eligible": 826,
+            "hits": 5
+          },
+          "rookie": {
+            "eligible": 46,
+            "hits": 5
+          },
+          "transfer": {
+            "eligible": 12,
+            "hits": 0
+          }
+        },
+        "year": 2032,
+        "games": 1696,
+        "ps": 20,
+        "series": [
+          "minato",
+          "sakura",
+          "yamato",
+          "nishino",
+          "yamato"
+        ],
+        "champion": "yamato",
+        "inter": "sakura",
+        "last": "2032-10-10",
+        "fa": "2032-10-19",
+        "draws": 90,
+        "steals": 507,
+        "caught": 286,
+        "saves": 940,
+        "holds": 3153,
+        "awards": 68,
+        "achievements": [],
+        "hall": 0,
+        "slot": 427725575,
+        "bytes": 496192474,
+        "seconds": 127.4350536000001
+      },
+      {
+        "growth": 15.272265529841656,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 821,
+        "campGrowth": 1.2550389768574908,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 817,
+            "hits": 14
+          },
+          "rookie": {
+            "eligible": 47,
+            "hits": 8
+          },
+          "transfer": {
+            "eligible": 12,
+            "hits": 0
+          }
+        },
+        "year": 2033,
+        "games": 1693,
+        "ps": 17,
+        "series": [
+          "club-h",
+          "takamine",
+          "club-h",
+          "hokuto",
+          "hokuto"
+        ],
+        "champion": "hokuto",
+        "inter": "hokuto",
+        "last": "2033-10-05",
+        "fa": "2033-10-14",
+        "draws": 97,
+        "steals": 491,
+        "caught": 309,
+        "saves": 923,
+        "holds": 3201,
+        "awards": 66,
+        "achievements": [],
+        "hall": 0,
+        "slot": 489720796,
+        "bytes": 571835512,
+        "seconds": 143.3623301
+      },
+      {
+        "growth": 15.389217338217339,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 819,
+        "campGrowth": 1.2354114774114773,
+        "stars": 52,
+        "withdrawn": 0,
+        "bursts": {
+          "camp": {
+            "eligible": 819,
+            "hits": 6
+          },
+          "rookie": {
+            "eligible": 47,
+            "hits": 2
+          },
+          "transfer": {
+            "eligible": 15,
+            "hits": 1
+          }
+        },
+        "year": 2034,
+        "games": 1700,
+        "ps": 24,
+        "series": [
+          "club-a",
+          "takamine",
+          "club-a",
+          "hokuto",
+          "hokuto"
+        ],
+        "champion": "hokuto",
+        "inter": "takamine",
+        "last": "2034-10-11",
+        "fa": "2034-10-20",
+        "draws": 76,
+        "steals": 505,
+        "caught": 266,
+        "saves": 945,
+        "holds": 2929,
+        "awards": 70,
+        "achievements": [],
+        "hall": 0,
+        "slot": 552196350,
+        "bytes": 648982076,
+        "seconds": 145.0997927
+      },
+      {
+        "growth": 15.529626993865032,
+        "stages": [
+          "camp",
+          "open",
+          "stars"
+        ],
+        "registered": 815,
+        "campGrowth": 1.3394503067484664,
+        "stars": 53,
+        "withdrawn": 1,
+        "bursts": {
+          "camp": {
+            "eligible": 817,
+            "hits": 6
+          },
+          "rookie": {
+            "eligible": 50,
+            "hits": 1
+          },
+          "transfer": {
+            "eligible": 38,
+            "hits": 0
+          }
+        },
+        "year": 2035,
+        "games": 1695,
+        "ps": 19,
+        "series": [
+          "club-h",
+          "nishino",
+          "yamato",
+          "takamine",
+          "takamine"
+        ],
+        "champion": "takamine",
+        "inter": "nanpu",
+        "last": "2035-10-07",
+        "fa": "2035-10-16",
+        "draws": 79,
+        "steals": 503,
+        "caught": 257,
+        "saves": 950,
+        "holds": 2971,
+        "awards": 66,
+        "achievements": [],
+        "hall": 0,
+        "slot": 614767042,
+        "bytes": 727184281,
+        "seconds": 152.65301340000005
+      }
+    ]
+  }
+}

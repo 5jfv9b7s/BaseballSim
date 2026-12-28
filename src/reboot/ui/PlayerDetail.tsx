@@ -25,6 +25,7 @@ import {
   type PlayerInfoTab,
 } from './PlayerPanels.tsx';
 
+import { PlayerGrowth, PlayerEvents } from './EventGames.tsx';
 import { PersonalHonors } from './AnnualScreen.tsx';
 import { History, ContractHistory } from './FrontOffice.tsx';
 export function PlayerDetail({
@@ -139,6 +140,7 @@ export function PlayerDetail({
       {tab === 'stats' && (
         <>
           {c.annual && <PersonalHonors c={c} p={p} />}
+          {c.cycle && <PlayerEvents c={c} p={p} />}
           <PlayerStatistics
             key={p.playerId}
             c={c}
@@ -215,6 +217,7 @@ export function PlayerDetail({
             </section>
           )}
           <AbilityHistory p={p} date={date} />
+          {c.cycle && <PlayerGrowth c={c} p={p} />}
           <div className="r-table">
             <table>
               <thead>

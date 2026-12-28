@@ -244,6 +244,25 @@ export function awardSeason(c: Career): Award[] {
         );
         if (id) used.add(id);
       }
+      if (title === 'ベストナイン' && s.calendar && c.cycle) {
+        const counts = (r: Row) =>
+          Object.entries(s.calendar!.dh).reduce(
+            (n, [club, rows]) =>
+              n +
+              (c.clubs.find((t) => t.clubId === club)?.leagueId === league ? (rows[r.id] ?? 0) : 0),
+            0,
+          );
+        const dh = pool.filter((r) => !used.has(r.id) && counts(r) > 0);
+        const eligible = dh.filter((r) => counts(r) >= r.games * c.cycle!.dhMinShare);
+        const id = pick(title, (r) => r.offense, 'DH先発・打撃実績', {
+          position: 'DH',
+          single: true,
+          pool: eligible.length ? eligible : dh,
+        });
+        if (id)
+          awards.at(-1)!.detail =
+            'DH先発' + counts(pool.find((r) => r.id === id)!) + '試合・打撃実績';
+      }
     }
   }
   return awards;

@@ -1,3 +1,5 @@
+import { startCycle } from './cycle.ts';
+import { changeCamp } from './camp.ts';
 import { annualRules } from '../../config/reboot/annual.ts';
 import { newMarket, command } from './market.ts';
 import { draftStep } from './draft.ts';
@@ -163,6 +165,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       if (career.draftConfig) {
         newMarket(career);
         career.annual = structuredClone(annualRules);
+        startCycle(career);
       }
       storageRevision = 0;
       pendingGames.clear();
@@ -185,7 +188,10 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         return;
       } else {
         ensure(!unsaved, '保存が完了していません。保存だけを再試行してください。');
-        if (request.kind === 'market') {
+        if (request.kind === 'camp') {
+          career = changeCamp(career, request.action);
+          unsaved = true;
+        } else if (request.kind === 'market') {
           career = command(career, request.action);
           unsaved = true;
         } else if (request.kind === 'advance') {

@@ -1,3 +1,4 @@
+import { ExitStats, lastLevel } from './EventGames.tsx';
 import { useState, type ReactNode } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
 import type {
@@ -516,7 +517,13 @@ function Roster({ c, act, disabled, tab }: Props & { tab: string }) {
           selected={p?.playerId ?? ''}
           items={items}
           select={select}
-          extra={(q) => (own ? <small>FAまで {rights(c, q).left}日</small> : null)}
+          extra={(q) =>
+            own || tab === '自由契約' ? (
+              <small>
+                最終所属 {lastLevel(c, q)}　{own ? 'FAまで ' + rights(c, q).left + '日' : ''}
+              </small>
+            ) : null
+          }
         />
         {p ? (
           <section>
@@ -534,6 +541,7 @@ function Roster({ c, act, disabled, tab }: Props & { tab: string }) {
                 </select>
               </label>
             </div>
+            {(own || tab === '自由契約') && <ExitStats c={c} p={p} />}
             {own ? (
               <>
                 <div className="fm-row">
@@ -939,25 +947,29 @@ export function WinterOffice({
                     items={items}
                     selected={p?.playerId ?? ''}
                     select={select}
-                    extra={(q) =>
-                      f ? (
-                        <b>
-                          {ds.find((x) => x.id === q.playerId)?.rank}　{name(c, q.clubId)}{' '}
-                          {w.bids.some((b) => b.id === q.playerId) ? '提示済' : ''}
-                        </b>
-                      ) : (
-                        <small>
-                          {w.terms[q.playerId]
-                            ? '合意済'
-                            : guaranteed(q, c.season.year + 1)
-                              ? '複数年契約'
-                              : '未更改'}
-                        </small>
-                      )
-                    }
+                    extra={(q) => (
+                      <>
+                        <small>最終所属 {lastLevel(c, q)}</small>
+                        {f ? (
+                          <b>
+                            {ds.find((x) => x.id === q.playerId)?.rank}　{name(c, q.clubId)}{' '}
+                            {w.bids.some((b) => b.id === q.playerId) ? '提示済' : ''}
+                          </b>
+                        ) : (
+                          <small>
+                            {w.terms[q.playerId]
+                              ? '合意済'
+                              : guaranteed(q, c.season.year + 1)
+                                ? '複数年契約'
+                                : '未更改'}
+                          </small>
+                        )}
+                      </>
+                    )}
                   />
                   {p && a ? (
                     <section>
+                      <ExitStats c={c} p={p} />
                       <h3>
                         {playerName(p)}　／　
                         {f ? (p.clubId === own ? '残留交渉' : '獲得交渉') : a.reason}

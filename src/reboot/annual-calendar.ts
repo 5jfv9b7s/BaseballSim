@@ -13,7 +13,22 @@ export function annualCalendar(c: Career, s: CareerSeason, extras: readonly Opti
   const firstGame = (stage: string) =>
     s.post?.games.find((g) => g.series?.startsWith(stage + '-'))?.date;
   const entries: CalendarEntry[] = [
-    { label: '開幕', date: s.dates[0] },
+    ...(s.calendar
+      ? [
+          { label: '春季キャンプ開始', date: s.calendar.start },
+          { label: 'キャンプ終了', date: s.calendar.end },
+          { label: 'オープン戦開幕', date: s.calendar.games[0]?.date },
+          {
+            label: 'オープン戦最終戦',
+            date: s.calendar.games.filter((x) => x.event === 'open').at(-1)?.date,
+          },
+          { label: '球宴選考', date: s.calendar.breakStart },
+          ...s.calendar.games
+            .filter((x) => x.event === 'stars')
+            .map((g, i) => ({ label: 'オールスター第' + (i + 1) + '戦', date: g.date })),
+        ]
+      : []),
+    { label: '開幕', date: s.calendar?.opening ?? s.dates[0] },
     { label: '交流戦開幕', date: inter[0]?.date },
     { label: '交流戦最終戦', date: inter.at(-1)?.date },
     { label: '公式戦終了', date: s.dates[(s.post?.regularDays ?? s.dates.length) - 1] },

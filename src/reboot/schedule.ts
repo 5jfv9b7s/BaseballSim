@@ -95,7 +95,14 @@ export function scheduleBoard(c: Career, season: CareerSeason = c.season): Sched
   };
 }
 export function dayMatches(c: Career, date: string): DayMatch[] {
-  return (c.season.post?.games.some((g) => g.date === date) ? c.season.post.games : c.season.games)
+  const first = c.season.games !== c.season.farmGames;
+  return (
+    first && c.season.calendar?.games.some((g) => g.date === date)
+      ? c.season.calendar.games
+      : first && c.season.post?.games.some((g) => g.date === date)
+        ? c.season.post.games
+        : c.season.games
+  )
     .filter((g) => g.date === date)
     .map((g) => ({
       gameId: g.gameId,

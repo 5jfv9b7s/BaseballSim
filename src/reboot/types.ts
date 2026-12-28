@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.8.0';
+export const REBOOT_VERSION = 'reboot-prototype-0.8.1';
 export interface CareerPlayer {
   foreign?: boolean;
   exemptYear?: number;
@@ -71,6 +71,7 @@ export interface CareerClub {
 }
 export type Competition = 'first' | 'farm';
 export interface CareerGame {
+  event?: 'open' | 'stars';
   series?: string;
   extraRule?: 'csDrawAdvances' | 'decisive';
   competition?: Competition;
@@ -82,6 +83,7 @@ export interface CareerGame {
   recordRef: string | null;
 }
 export interface CareerSeason {
+  calendar?: import('./cycle.ts').Calendar;
   awards?: import('./awards.ts').Award[];
   memory?: import('./memorial.ts').Memory;
   post?: import('./postseason.ts').Tournament;
@@ -108,6 +110,7 @@ export interface CareerSeason {
   draft?: import('./draft-types.ts').DraftState;
 }
 export interface Career {
+  cycle?: import('../../config/reboot/cycle.ts').CycleRules;
   annual?: import('../../config/reboot/annual.ts').AnnualRules;
   market?: import('./market-types.ts').Market;
   format: 'reboot-career-v1';
@@ -166,6 +169,7 @@ export interface CareerView {
   storageRevision: number;
 }
 export type RebootCommand =
+  | { kind: 'camp'; action: import('./camp.ts').CampAction }
   | { kind: 'market'; action: import('./market-types.ts').MarketCommand }
   | { kind: 'query' }
   | { kind: 'export' | 'convert'; careerId: string; slot: SaveSlot }

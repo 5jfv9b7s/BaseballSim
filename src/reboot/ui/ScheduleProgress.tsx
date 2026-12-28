@@ -284,10 +284,10 @@ export function ScheduleProgress({
     dialog.current?.showModal();
   }, []);
   const own = progress.board.rows.find((r) => r.clubId === c.controlledClubId)!;
-  const match = progress.matches.find(
-    (g) => g.homeClubId === own.clubId || g.awayClubId === own.clubId,
-  );
-  const ownSide = match?.homeClubId === own.clubId ? 'home' : 'away';
+  const stars = progress.matches.some((g) => g.homeClubId.startsWith('stars-'));
+  const asId = stars ? 'stars-' + own.leagueId : own.clubId;
+  const match = progress.matches.find((g) => g.homeClubId === asId || g.awayClubId === asId);
+  const ownSide = match?.homeClubId === asId ? 'home' : 'away';
   const result = match?.result;
   const outcome = result
     ? result.winner === 'draw'
@@ -363,9 +363,15 @@ export function ScheduleProgress({
             <>
               <div className="rs-match-teams">
                 {(['away', 'home'] as const).map((side) => {
-                  const club = c.clubs.find(
-                    (v) => v.clubId === (side === 'home' ? match.homeClubId : match.awayClubId),
-                  )!;
+                  const id = side === 'home' ? match.homeClubId : match.awayClubId;
+                  const club = stars
+                    ? {
+                        ...c.clubs[0]!,
+                        clubId: id,
+                        name: id === 'stars-east' ? '東選抜' : '西選抜',
+                        color: id === 'stars-east' ? '#147797' : '#974629',
+                      }
+                    : c.clubs.find((v) => v.clubId === id)!;
                   return (
                     <div key={side}>
                       <TeamMark club={club} />
@@ -383,11 +389,15 @@ export function ScheduleProgress({
               </div>
             </>
           ) : (
-            <p>今日は試合がありません</p>
+            <p>
+              {c.season.calendar && progress.date <= c.season.calendar.end
+                ? '春季キャンプ'
+                : '今日は試合がありません'}
+            </p>
           )}
         </section>
         <section className="rs-result" aria-label="自球団の状況">
-          <span>{own.name}</span>
+          <span>{stars ? 'オールスター' : own.name}</span>
           <strong>{outcome ?? (progress.stage === 'saving' ? '終了' : '進行中')}</strong>
           <p>
             {result

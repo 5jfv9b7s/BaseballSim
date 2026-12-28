@@ -4,6 +4,7 @@ export type Deal = Terms & { year: number };
 export type Policy = 'block' | 'normal' | 'list';
 export type Reason = 'trade' | 'free' | 'foreign' | 'fa' | 'compensation' | 'release' | 'retire';
 export type Movement = {
+  lastLevel?: 'first' | 'farm';
   name?: string;
   playerId: string;
   date: string;

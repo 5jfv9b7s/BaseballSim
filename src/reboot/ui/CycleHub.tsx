@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Career, CareerSeason } from '../types.ts';
 import { playerName } from './format.ts';
 import { daysBetween } from '../management.ts';
-import { stage, starName } from '../cycle.ts';
+import { springBatch, stage, starName } from '../cycle.ts';
 import { annualCalendar } from '../annual-calendar.ts';
 import { campRoster, growthTotal, type CampAction } from '../camp.ts';
 import { CampPanel, BurstLog, burstLabel, points } from './CampPanel.tsx';
@@ -20,7 +20,6 @@ const labels = {
   camp: cycleLabels.camp,
   open: cycleLabels.open,
   stars: cycleLabels.stars,
-  news: '覚醒履歴',
 };
 type Mode = keyof typeof labels;
 type Shared = { c: Career; busy: boolean; advance: (days: number) => void };
@@ -35,13 +34,10 @@ export function latestNews(c: Career) {
 }
 function stops(s: CareerSeason) {
   const a = s.calendar!;
-  const open = a.games.filter((g) => g.event === 'open'),
-    stars = a.games.filter((g) => g.event === 'stars');
+  const spring = springBatch(s);
+  if (spring) return [spring];
+  const stars = a.games.filter((g) => g.event === 'stars');
   return [
-    { label: 'キャンプ終了まで', date: a.end },
-    { label: 'オープン戦初戦まで', date: open[0]!.date },
-    { label: 'オープン戦終了まで', date: open.at(-1)!.date },
-    { label: '開幕前日まで', date: s.dates[s.dates.indexOf(a.opening) - 1]! },
     { label: '球宴選考日まで', date: a.breakStart },
     { label: '球宴第1戦まで', date: stars[0]!.date },
     { label: '球宴終了まで', date: stars[1]!.date },
@@ -92,14 +88,16 @@ export function HomeEvent({
   const name = (id: string) => (stars ? starName(id) : c.clubs.find((t) => t.clubId === id)!.name);
   const total = training.reduce((n, [, v]) => n + growthTotal(v.changes), 0);
   const title = camp
-    ? '第 ' + (s.dayIndex + 1) + ' 日'
+    ? s.dayIndex === 0
+      ? 'キャンプ開始前'
+      : 'キャンプ再開'
     : today
       ? name(today.awayClubId) + '　対　' + name(today.homeClubId)
       : stars
         ? s.dates[s.dayIndex] === a.breakStart
           ? '選抜発表日'
           : '休養日'
-        : '開幕に向けて調整中';
+        : 'オープン戦　全試合自動';
   return (
     <div className="cy-hero">
       <small>
@@ -119,13 +117,13 @@ export function HomeEvent({
             : '公式戦開幕　' + md(a.opening)}
       </p>
       <button className="rh-play" disabled={busy} onClick={next}>
-        {camp ? '練習を進める' : today ? '今日の試合へ' : '次の日へ'} ▶
+        {!stars ? stop?.label : today ? '今日の試合へ' : '次の日へ'} ▶
       </button>
       <div>
         <button className="rh-edit" onClick={show}>
           {camp ? '重点練習を設定' : stars ? '選出・試合結果' : '順位・個人成績'} ›
         </button>
-        {stop && stop.days > 1 && (
+        {stars && stop && stop.days > 1 && (
           <button className="rh-edit" disabled={busy} onClick={() => advance(stop.days)}>
             {stop.label} ›
           </button>
@@ -139,6 +137,7 @@ export function HomeTimeline({ c, show, advance, busy }: Shared & { show: () => 
   const s = c.season,
     a = s.calendar!,
     date = s.dates[s.dayIndex]!;
+  const spring = springBatch(s);
   const rows = annualCalendar(c, s)
     .filter((x) => x.date && x.date >= date)
     .slice(0, 5);
@@ -147,13 +146,13 @@ export function HomeTimeline({ c, show, advance, busy }: Shared & { show: () => 
       {rows.map((x, i) => (
         <button
           key={x.label}
-          disabled={busy}
+          disabled={busy || !!spring}
           data-next={i === 0}
           onClick={() => advance(s.dates.indexOf(x.date!) - s.dayIndex + 1)}
         >
           <time>{md(x.date!)}</time>
           <strong>{x.label}</strong>
-          <small>進行 ›</small>
+          {!spring && <small>進行 ›</small>}
         </button>
       ))}
       <button onClick={show}>
@@ -185,13 +184,11 @@ export function CycleHub({
 }) {
   const phase = stage(c.season);
   const [mode, setMode] = useState<Mode>(
-    news
-      ? 'news'
-      : phase === 'stars' || phase === 'open'
-        ? phase
-        : phase === 'camp'
-          ? 'camp'
-          : 'stars',
+    phase === 'camp' || phase === 'open'
+      ? 'camp'
+      : c.season.dates[c.season.dayIndex] === c.season.calendar!.opening
+        ? 'open'
+        : 'stars',
   );
   const [year, setYear] = useState(c.season.year);
   const [own, setOwn] = useState(true);
@@ -225,41 +222,48 @@ export function CycleHub({
         <b>{live ? cycleLabels[phase] : '今季終了'}</b>
         {live && <EventStops c={c} busy={busy} advance={advance} />}
       </div>
+      {!!a.awakenings.length && (
+        <details className="an-personal" open={news || undefined}>
+          <summary>
+            成長爆発・覚醒　自球団{' '}
+            {a.awakenings.filter((x) => x.club === c.controlledClubId).length}件
+          </summary>
+          <>
+            <div className="an-tools">
+              <button aria-pressed={own} onClick={() => setOwn(true)}>
+                自球団
+              </button>
+              <button aria-pressed={!own} onClick={() => setOwn(false)}>
+                全球団
+              </button>
+              <b>{list.length}件</b>
+            </div>
+            <div className="cy-news">
+              {list
+                .slice()
+                .reverse()
+                .map((x) => {
+                  const p = c.players.find((p) => p.playerId === x.id)!,
+                    club = c.clubs.find((t) => t.clubId === x.club)!;
+                  return (
+                    <article key={x.id + x.kind}>
+                      <button
+                        style={{ borderLeftColor: club.color }}
+                        onClick={() => openPlayer(x.id)}
+                      >
+                        {playerName(p)}　<small>{club.name} ›</small>
+                      </button>
+                      <BurstLog p={p} x={x} />
+                    </article>
+                  );
+                })}
+            </div>
+            {!list.length && <p className="an-hint">発生した覚醒はありません。</p>}
+          </>
+        </details>
+      )}
       {mode === 'camp' ? (
         <CampPanel c={c} s={s} busy={busy} save={save} openPlayer={openPlayer} />
-      ) : mode === 'news' ? (
-        <>
-          <div className="an-tools">
-            <button aria-pressed={own} onClick={() => setOwn(true)}>
-              自球団
-            </button>
-            <button aria-pressed={!own} onClick={() => setOwn(false)}>
-              全球団
-            </button>
-            <b>{list.length}件</b>
-          </div>
-          <div className="cy-news">
-            {list
-              .slice()
-              .reverse()
-              .map((x) => {
-                const p = c.players.find((p) => p.playerId === x.id)!,
-                  club = c.clubs.find((t) => t.clubId === x.club)!;
-                return (
-                  <article key={x.id + x.kind}>
-                    <button
-                      style={{ borderLeftColor: club.color }}
-                      onClick={() => openPlayer(x.id)}
-                    >
-                      {playerName(p)}　<small>{club.name} ›</small>
-                    </button>
-                    <BurstLog p={p} x={x} />
-                  </article>
-                );
-              })}
-          </div>
-          {!list.length && <p className="an-hint">発生した覚醒はありません。</p>}
-        </>
       ) : (
         <EventGames
           key={year + mode}

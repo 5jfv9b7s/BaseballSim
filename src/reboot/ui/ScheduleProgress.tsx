@@ -1,3 +1,4 @@
+import { springBatch } from '../cycle.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Career } from '../types.ts';
@@ -299,7 +300,8 @@ export function ScheduleProgress({
   const remaining =
     c.season.games.filter((g) => g.homeClubId === own.clubId || g.awayClubId === own.clubId)
       .length - own.games;
-  const stopping = pauseRequested || progress.stage === 'saving';
+  const batch = springBatch(c.season);
+  const stopping = !!batch || pauseRequested || progress.stage === 'saving';
   return (
     <dialog
       ref={dialog}
@@ -312,13 +314,17 @@ export function ScheduleProgress({
     >
       <div className="rs-progress-top">
         <h1 id="rs-progress-title">日程進行</h1>
-        <button disabled={stopping} onClick={onPause}>
-          {progress.stage === 'saving'
-            ? '進行結果を保存中'
-            : pauseRequested
-              ? '当日終了後に停止します'
-              : '当日終了後に一時停止'}
-        </button>
+        {batch ? (
+          <strong>{batch.label} 自動進行</strong>
+        ) : (
+          <button disabled={stopping} onClick={onPause}>
+            {progress.stage === 'saving'
+              ? '進行結果を保存中'
+              : pauseRequested
+                ? '当日終了後に停止します'
+                : '当日終了後に一時停止'}
+          </button>
+        )}
       </div>
       <div className="rs-progress-date">
         <time dateTime={progress.date}>{fullDate(progress.date)}</time>

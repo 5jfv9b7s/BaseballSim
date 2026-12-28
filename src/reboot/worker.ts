@@ -1,4 +1,4 @@
-import { startCycle } from './cycle.ts';
+import { springBatch, startCycle } from './cycle.ts';
 import { changeCamp } from './camp.ts';
 import { annualRules } from '../../config/reboot/annual.ts';
 import { newMarket, command } from './market.ts';
@@ -188,6 +188,12 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         return;
       } else {
         ensure(!unsaved, '保存が完了していません。保存だけを再試行してください。');
+        const spring = springBatch(career.season);
+        if (spring)
+          ensure(
+            !['lineup', 'formation', 'training'].includes(request.kind),
+            '春季の編成は自動です。開幕後に変更してください。',
+          );
         if (request.kind === 'camp') {
           career = changeCamp(career, request.action);
           unsaved = true;
@@ -195,18 +201,19 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
           career = command(career, request.action);
           unsaved = true;
         } else if (request.kind === 'advance') {
-          ensure(!career.market?.interrupt, '補強のお知らせを確認してください。');
+          ensure(spring || !career.market?.interrupt, '補強のお知らせを確認してください。');
           integer(request.days, 1, 366, '進行日数');
+          const days = spring?.days ?? request.days;
           ensure(
             career.season.phase === 'regular',
             'ホームの進行ボタンから来季の準備へ進んでください。',
           );
           const level = request.competition ?? 'first';
-          progress = beginAdvance(competitionView(career, level), request.days);
+          progress = beginAdvance(competitionView(career, level), days);
           publishProgress();
           try {
-            for (let day = 0; day < request.days && career.season.phase === 'regular'; day++) {
-              if (paused) break;
+            for (let day = 0; day < days && career.season.phase === 'regular'; day++) {
+              if (!spring && paused) break;
               const date = career.season.dates[career.season.dayIndex]!;
               if (day > 0) {
                 progress = {
@@ -220,7 +227,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
               // 進行中の対戦は勝敗に応じて次の日程を追加する。
               if (next.career.season.post) {
                 const s = next.career.season;
-                const remaining = Math.min(request.days - day - 1, s.dates.length - s.dayIndex);
+                const remaining = Math.min(days - day - 1, s.dates.length - s.dayIndex);
                 progress = {
                   ...progress,
                   totalDays: day + 1 + remaining,
@@ -240,7 +247,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
                 matches: dayMatches(competitionView(career, level), date),
               };
               publishProgress();
-              if (paused || career.market?.interrupt) break;
+              if (!spring && (paused || career.market?.interrupt)) break;
               await new Promise((resolve) => setTimeout(resolve, 0));
             }
           } catch (failure) {

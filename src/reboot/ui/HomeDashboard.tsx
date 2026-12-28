@@ -648,7 +648,7 @@ export function HomeDashboard({
               <span>
                 {item.label}
                 <small>
-                  {item.page === 'events' && bursts ? '覚醒履歴 ' + bursts + '件' : item.detail}
+                  {item.page === 'events' && bursts ? '覚醒 ' + bursts + '件' : item.detail}
                 </small>
               </span>
               <span className="rh-menu-arrow" aria-hidden="true">

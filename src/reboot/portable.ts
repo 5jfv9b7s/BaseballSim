@@ -29,7 +29,7 @@ const marker = 'PENNANT1';
 const fail = 'バックアップの形式・長さが不正です。元の保存は変更していません。';
 
 /** 容量表示はシステム画面を開いたときだけ。枠間で共有するデータは全体では1回数える。 */
-export async function inspectStorage() {
+export async function inspectStorage(signal?: AbortSignal) {
   const db = database();
   try {
     const slots = await db.save_slots.toArray();
@@ -39,6 +39,7 @@ export async function inspectStorage() {
     // 原記録を展開せず、Blobを一括でメモリに蓄積しない。
     const keys = await db.save_blocks.toCollection().primaryKeys();
     for (let i = 0; i < keys.length; i += 256) {
+      signal?.throwIfAborted();
       const batch = await db.save_blocks.bulkGet(keys.slice(i, i + 256));
       for (const block of batch)
         if (block) {

@@ -42,6 +42,7 @@ export function resetMarket(c: Career) {
 }
 export function onDate(c: Career) {
   if (!c.market || c.season.phase !== 'regular') return;
+  if (c.season.calendar && currentDate(c) < c.season.calendar.opening) return;
   marketDate(c);
   const m = c.market!;
   if (openMarket(c) && c.season.dayIndex % m.rules.calendar.cpuEvery === 0) cpuTrade(c);

@@ -32,7 +32,7 @@ import {
 
 import { FrontOffice, WinterOffice } from './FrontOffice.tsx';
 import { CycleHub, EventStops, cycleLabels, latestNews } from './CycleHub.tsx';
-import { stage } from '../cycle.ts';
+import { springBatch, stage } from '../cycle.ts';
 import { AnnualScreen } from './AnnualScreen.tsx';
 import { stageName } from './TournamentPanel.tsx';
 type Page =
@@ -79,10 +79,13 @@ export default function RebootApp() {
   const [progress, setProgress] = useState<AdvanceProgress | null>(null);
   const [pauseRequested, setPauseRequested] = useState(false);
   const [showNews, setShowNews] = useState(false);
-  const [target, setTarget] = useState<number | null>(null);
+  const [target, selectTarget] = useState<number | null>(null);
   const c = reply?.view?.career,
     unsaved = !!reply?.view?.unsaved,
     disabled = busy || stopped || unsaved;
+  const spring = c ? springBatch(c.season) : null;
+  const setTarget = (days: number | null) =>
+    selectTarget(days === null ? null : (spring?.days ?? days));
   const formationKey = (d: FormationDraft) =>
     JSON.stringify({ ...d, firstIds: [...d.firstIds].sort() });
   const formationDirty = !!(
@@ -224,6 +227,7 @@ export default function RebootApp() {
   );
   const advance = () => {
     if (c?.season.phase === 'offseason') setSeasonFlow(true);
+    else if (spring) setTarget(spring.days);
     else void send({ kind: 'advance', days: 1 });
   };
   const pause = () => {
@@ -366,7 +370,7 @@ export default function RebootApp() {
             <p>
               編成を変え、若手を育て、年度を越えて記録を振り返る。
               <br />
-              通常日程 0.8.1　12球団・春季キャンプから日本一へ
+              通常日程 0.9.0　12球団・春季キャンプから日本一へ
             </p>
             <div className="r-start-fields">
               <label>
@@ -467,24 +471,28 @@ export default function RebootApp() {
                 c.season.phase === 'regular' && (
                   <div className="r-actions">
                     {c.cycle && <EventStops c={c} busy={disabled} advance={setTarget} />}
-                    {c.annual && !c.season.post && (
-                      <button
-                        disabled={disabled}
-                        onClick={() => setTarget(c.season.dates.length - c.season.dayIndex)}
-                      >
-                        公式戦終了まで
-                      </button>
+                    {!spring && (
+                      <>
+                        {c.annual && !c.season.post && (
+                          <button
+                            disabled={disabled}
+                            onClick={() => setTarget(c.season.dates.length - c.season.dayIndex)}
+                          >
+                            公式戦終了まで
+                          </button>
+                        )}
+                        <button disabled={disabled} onClick={() => setTarget(7)}>
+                          {c.season.post ? '7日進める' : '1週間進める'}
+                        </button>
+                        <button
+                          className="r-primary"
+                          disabled={disabled}
+                          onClick={() => setTarget(366)}
+                        >
+                          {c.season.post ? '日本一決定まで' : '今季終了まで'}
+                        </button>
+                      </>
                     )}
-                    <button disabled={disabled} onClick={() => setTarget(7)}>
-                      {c.season.post ? '7日進める' : '1週間進める'}
-                    </button>
-                    <button
-                      className="r-primary"
-                      disabled={disabled}
-                      onClick={() => setTarget(366)}
-                    >
-                      {c.season.post ? '日本一決定まで' : '今季終了まで'}
-                    </button>
                   </div>
                 )}
             </div>
@@ -574,7 +582,7 @@ export default function RebootApp() {
         {c?.cycle && page === 'events' && (
           <CycleHub
             c={c}
-            key={c.careerId + c.season.year}
+            key={c.careerId + c.season.year + stage(c.season)}
             busy={disabled}
             advance={setTarget}
             save={(action) => void send({ kind: 'camp', action })}
@@ -609,7 +617,12 @@ export default function RebootApp() {
         {c &&
           club &&
           page === 'lineup' &&
-          (c.management && formation ? (
+          (spring ? (
+            <div className="an-call">
+              <b>開幕前の編成・選手起用は自動です</b>
+              <button onClick={() => void navigate('events')}>年間行事へ ›</button>
+            </div>
+          ) : c.management && formation ? (
             <ManagedFormation
               key={c.careerId}
               c={c}
@@ -709,15 +722,26 @@ export default function RebootApp() {
           <section role="dialog" aria-modal="true" aria-labelledby="r-target">
             <h2 id="r-target">日程を進めますか？</h2>
             <p>
-              {target === 366
-                ? c?.annual
-                  ? '日本シリーズの終了まで進めます。'
-                  : '今季の終了まで進めます。'
-                : `最大${target}日、指定日を含めて進めます。`}
-              {c?.season.farmGames &&
-                !c.season.post &&
-                (c.cycle ? '年間行事も日程に沿って進みます。' : '一軍・二軍を同時に進めます。')}
-              進行の終了・一時停止時に自動保存します。
+              {spring ? (
+                <>
+                  {spring.label}自動で進め、結果を保存します。
+                  {spring.camp
+                    ? '開始後は重点練習を変更できません。'
+                    : '試合終了後、開幕日の試合前で止まります。'}
+                </>
+              ) : (
+                <>
+                  {target === 366
+                    ? c?.annual
+                      ? '日本シリーズの終了まで進めます。'
+                      : '今季の終了まで進めます。'
+                    : `最大${target}日、指定日を含めて進めます。`}
+                  {c?.season.farmGames &&
+                    !c.season.post &&
+                    (c.cycle ? '年間行事も日程に沿って進みます。' : '一軍・二軍を同時に進めます。')}
+                  進行の終了・一時停止時に自動保存します。
+                </>
+              )}
             </p>
             <div className="r-actions">
               <button autoFocus onClick={() => setTarget(null)}>
@@ -728,10 +752,15 @@ export default function RebootApp() {
                 onClick={() => {
                   const days = target;
                   setTarget(null);
-                  void send({
+                  void execute({
                     kind: 'advance',
                     days,
-                    competition: page === 'schedule' ? level : 'first',
+                    competition: !spring && page === 'schedule' ? level : 'first',
+                  }).then((ok) => {
+                    if (spring && ok) {
+                      setShowNews(false);
+                      setPage('events');
+                    }
                   });
                 }}
               >

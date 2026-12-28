@@ -36,10 +36,12 @@ export function SystemPanel({
   const [failure, setFailure] = useState('');
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    if (busy) return;
+    const controller = new AbortController();
     let mounted = true;
     setFailure('');
     import('../portable.ts')
-      .then((m) => m.inspectStorage())
+      .then((m) => m.inspectStorage(controller.signal))
       .then((v) => {
         if (mounted) setUsage(v);
       })
@@ -54,8 +56,9 @@ export function SystemPanel({
       .catch(() => {});
     return () => {
       mounted = false;
+      controller.abort();
     };
-  }, [plays]);
+  }, [plays, busy]);
   const low =
     estimate?.quota && estimate.usage !== undefined && estimate.usage / estimate.quota > 0.9;
   return (

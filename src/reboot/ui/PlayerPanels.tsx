@@ -1,27 +1,32 @@
 import { COMMON_ABILITIES, abilityRank, type CommonAbilityCode } from '../../players/abilities.ts';
 import type { CareerPlayer } from '../types.ts';
 
-export type PlayerInfoTab = 'abilities' | 'stats' | 'development';
+export type PlayerInfoTab = 'abilities' | 'stats' | 'development' | 'analysis';
 const labels: [PlayerInfoTab, string][] = [
   ['abilities', '能力'],
   ['stats', '成績'],
   ['development', '状態・成長'],
+  ['analysis', '詳細分析'],
 ];
 
 export function PlayerInfoTabs({
   value,
+  analysis = false,
   onChange,
 }: {
   value: PlayerInfoTab;
+  analysis?: boolean;
   onChange: (tab: PlayerInfoTab) => void;
 }) {
   return (
     <div className="rp-tabs" role="group" aria-label="選手情報の切替">
-      {labels.map(([tab, label]) => (
-        <button key={tab} aria-pressed={value === tab} onClick={() => onChange(tab)}>
-          {label}
-        </button>
-      ))}
+      {labels
+        .filter(([k]) => k !== 'analysis' || analysis)
+        .map(([tab, label]) => (
+          <button key={tab} aria-pressed={value === tab} onClick={() => onChange(tab)}>
+            {label}
+          </button>
+        ))}
     </div>
   );
 }

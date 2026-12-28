@@ -82,7 +82,10 @@ export function campRoster(s: Career['season'], clubId: string) {
   return roster;
 }
 export function changeCamp(c: Career, action: CampAction) {
-  ensure(c.cycle && c.season.calendar && stage(c.season) === 'camp', 'キャンプの期間外です。');
+  ensure(
+    c.cycle && c.season.calendar && stage(c.season) === 'camp' && c.season.dayIndex === 0,
+    'キャンプの期間外です。',
+  );
   const plans = { ...c.season.calendar.plans };
   const roster = c.players.filter((p) => p.clubId === c.controlledClubId && !p.retiredOn);
   if ('auto' in action) for (const p of roster) plans[p.playerId] = recommend(p, c.cycle.camp);

@@ -26,7 +26,9 @@ await mkdir(root, { recursive: true });
 const seed = Number(process.argv[2] ?? 801),
   years = Number(process.argv[3] ?? 10);
 const baseline = process.argv[4] === 'baseline';
-const id = (baseline ? 'baseline-' : 'cycle-') + seed;
+const tag = process.argv[4];
+const analysis = ['old', 'analysis', 'repeat'].includes(tag ?? '');
+const id = (analysis ? 'analysis-' : baseline ? 'baseline-' : 'cycle-') + seed;
 let c = newMarket(createCareer(id, seed, 'club-h', 'pennant'));
 c.annual = structuredClone(annualRules);
 if (!baseline) startCycle(c);
@@ -174,7 +176,15 @@ for (let i = 0; i < years; i++) {
   const size = (await inspectStorage()).bySlot[id + ':auto']!;
   assert.equal(size.legacy, 0);
   const usage = await storageUsage(id);
+  if (analysis && i === 0)
+    await writeFile(
+      root + tag + '-refs.json',
+      JSON.stringify(Object.fromEntries(allGames(archive).map((g) => [g.gameId, g.recordRef]))),
+    );
   const row = {
+    ...(analysis
+      ? { springMoves: archive.transfers?.filter((m) => m.date < archive.calendar!.opening).length }
+      : {}),
     growth,
     ...(a
       ? {
@@ -219,6 +229,13 @@ for (let i = 0; i < years; i++) {
   };
   rows.push(row);
   console.log(year, games, row.champion, row.awards, row.seconds, row.slot);
-  await writeFile(root + id + '.json', JSON.stringify(rows, null, 2));
+  await writeFile(
+    root + (analysis ? tag + '-' + seed : id) + '.json',
+    JSON.stringify(rows, null, 2),
+  );
   global.gc?.();
+  if (tag === 'analysis' && i === years - 1) {
+    const { snapshot } = await import('./reboot-analysis-snapshot.ts');
+    await snapshot(root + 'ten-' + seed);
+  }
 }

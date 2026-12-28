@@ -200,7 +200,7 @@ export async function readDictionary(block: Block) {
   const data = (await unpack(block)) as FixedData;
   return references(data);
 }
-async function dictionaryFor(db: RebootDatabase, b: Block) {
+export async function dictionaryFor(db: RebootDatabase, b: Block) {
   if (!b.dictionary) return undefined;
   const key = b.careerId + ':fixed:' + b.dictionary;
   let ref = sharedCache.get(key);

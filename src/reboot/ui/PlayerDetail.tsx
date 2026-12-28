@@ -1,7 +1,8 @@
 import { factorNames } from '../retirement.ts';
 import type { Competition } from '../types.ts';
 import { injured } from '../management.ts';
-import { useState } from 'react';
+import { springBatch } from '../cycle.ts';
+import { lazy, Suspense, useState } from 'react';
 import { COMMON_ABILITIES, type CommonAbilityCode } from '../../players/abilities.ts';
 import { PITCH_TYPES } from '../../data/pitch-types/index.ts';
 import type { RecordPeriod, RecordKind } from '../records.ts';
@@ -28,6 +29,7 @@ import {
 import { PlayerGrowth, PlayerEvents } from './EventGames.tsx';
 import { PersonalHonors } from './AnnualScreen.tsx';
 import { History, ContractHistory } from './FrontOffice.tsx';
+const Analysis = lazy(() => import('./Analysis.tsx'));
 export function PlayerDetail({
   c,
   p,
@@ -95,7 +97,18 @@ export function PlayerDetail({
         {departed ? `能力・状態は退団時の保持値（${departed}）` : `現在能力・状態：${date}`} ／
         成績の年度選択では変わりません。
       </p>
-      <PlayerInfoTabs value={tab} onChange={setTab} />
+      <PlayerInfoTabs analysis value={tab} onChange={setTab} />
+      {tab === 'analysis' && (
+        <Suspense fallback={<p>読み込み中…</p>}>
+          <Analysis
+            key={p.playerId}
+            c={c}
+            p={p}
+            initialPeriod={initialPeriod}
+            initialLevel={initialLevel}
+          />
+        </Suspense>
+      )}
       {tab === 'abilities' && (
         <div className="rp-detail-content">
           {[
@@ -159,7 +172,7 @@ export function PlayerDetail({
               <select
                 aria-label="継続する練習"
                 value={p.training}
-                disabled={disabled}
+                disabled={disabled || !!springBatch(c.season)}
                 onChange={(e) =>
                   void send({
                     kind: 'training',

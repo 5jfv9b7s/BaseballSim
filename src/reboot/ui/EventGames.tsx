@@ -1,3 +1,4 @@
+import { springBatch } from '../cycle.ts';
 import { useMemo, useState } from 'react';
 import type { Career, CareerGame, CareerSeason, CareerPlayer } from '../types.ts';
 import { eventSeason } from '../events.ts';
@@ -158,7 +159,8 @@ export function EventGames({ c, s, event, openGame, openPlayer, busy, advance }:
       <div className={stars ? 'cy-stars-games' : 'an-games'}>
         {games.map((g) => {
           const winner = a.mvp[g.gameId],
-            future = s === c.season && s.dates.indexOf(g.date) >= s.dayIndex;
+            future =
+              !springBatch(c.season) && s === c.season && s.dates.indexOf(g.date) >= s.dayIndex;
           return (
             <article key={g.gameId}>
               <button
@@ -168,7 +170,8 @@ export function EventGames({ c, s, event, openGame, openPlayer, busy, advance }:
                 }
               >
                 <small>
-                  {g.date.slice(5)}　{g.result ? '試合詳細 ›' : 'この日まで進行'}
+                  {g.date.slice(5)}　
+                  {g.result ? '試合詳細 ›' : future ? 'この日まで進行' : '自動進行'}
                 </small>
                 <strong>
                   {name(g.awayClubId).slice(0, stars ? 6 : 2)}　

@@ -753,7 +753,14 @@ export function FrontOffice(props: Props) {
         </label>
       </div>
       <div className="fm-date">
-        <strong>{openMarket(c) ? '交渉期限 ' + deadline(c) : '今季の受付終了'}</strong>
+        <strong>
+          {openMarket(c)
+            ? '交渉期限 ' + deadline(c)
+            : c.season.calendar &&
+                c.season.dayIndex < c.season.dates.indexOf(c.season.calendar.opening)
+              ? '補強は公式戦開幕から'
+              : '今季の受付終了'}
+        </strong>
         <span role="status">
           {m.history.at(-1)?.text ?? '所属人数・年俸負担を確認して交渉できます。'}
         </span>

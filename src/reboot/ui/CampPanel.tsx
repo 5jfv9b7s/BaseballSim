@@ -117,7 +117,7 @@ export function CampPanel({
   openPlayer: (id: string) => void;
 }) {
   const a = s.calendar!,
-    editing = s === c.season && stage(s) === 'camp';
+    editing = s === c.season && stage(s) === 'camp' && s.dayIndex === 0;
   const [team, setTeam] = useState(c.controlledClubId);
   const [filter, setFilter] = useState('全員');
   const [chosen, choose] = useState('');

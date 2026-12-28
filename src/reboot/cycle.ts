@@ -161,3 +161,19 @@ export function validateCycle(c: Career) {
     '同種の覚醒が重複しています。',
   );
 }
+
+/** UIとWorkerで共通の進行境界。再開時も未消化分だけ進める。 */
+export function springBatch(s: CareerSeason) {
+  const a = s.calendar;
+  if (!a || s.phase !== 'regular') return null;
+  const phase = stage(s);
+  if (phase !== 'camp' && phase !== 'open') return null;
+  const camp = phase === 'camp';
+  const stop = camp ? s.dates.indexOf(a.end) + 1 : s.dates.indexOf(a.opening);
+  return {
+    camp,
+    days: stop - s.dayIndex,
+    date: s.dates[stop - 1]!,
+    label: camp ? 'キャンプ終了まで' : 'オープン戦終了まで',
+  };
+}

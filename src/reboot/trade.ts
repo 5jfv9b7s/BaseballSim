@@ -123,7 +123,11 @@ export function deadline(c: Career) {
   return c.season.year + '-' + c.market!.rules.calendar.deadline;
 }
 export function openMarket(c: Career) {
-  return c.season.phase === 'regular' && currentDate(c) <= deadline(c);
+  return (
+    c.season.phase === 'regular' &&
+    (!c.season.calendar || currentDate(c) >= c.season.calendar.opening) &&
+    currentDate(c) <= deadline(c)
+  );
 }
 export function attemptTrade(c: Career, id: string, t: Proposal, offered = false) {
   ensure(openMarket(c), 'トレード期間外です。');

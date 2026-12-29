@@ -125,22 +125,25 @@ export function selectReliever(
       !requireReady ||
       !fixture.bullpenPolicy?.teams[side].enabled ||
       state.bullpen?.teams[side].players[playerId]?.phase === 'ready';
-    const eligible = !used.includes(playerId) && !!matched && ready;
+    const blocked = fixture.teams[side].blockedArms?.includes(playerId);
+    const eligible = !blocked && !used.includes(playerId) && !!matched && ready;
     return {
       playerId,
       role: matched?.role ?? null,
       priority: matched?.priority ?? null,
       restPriority: settings.restPriority[playerId]!,
       eligible,
-      reason: used.includes(playerId)
-        ? '登板済み（再登板不可）'
-        : !assigned.length
-          ? '役割未設定'
-          : !matched
-            ? '回・得点状況・点差が条件外'
-            : !ready
-              ? 'ブルペン準備が未完了'
-              : '条件一致',
+      reason: blocked
+        ? '野手出場中または交代済み'
+        : used.includes(playerId)
+          ? '登板済み（再登板不可）'
+          : !assigned.length
+            ? '役割未設定'
+            : !matched
+              ? '回・得点状況・点差が条件外'
+              : !ready
+                ? 'ブルペン準備が未完了'
+                : '条件一致',
     };
   });
   const best = candidates

@@ -10,12 +10,14 @@ const positions = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'P'] as const;
 export function FormationSkills({
   p,
   position,
+  asBatter = false,
 }: {
   p: CareerPlayer;
+  asBatter?: boolean;
   position?: CareerClub['lineup'][number]['position'];
 }) {
   const primary = p.profile.primaryPosition;
-  const pitcher = !!p.pitches.length;
+  const pitcher = !!p.pitches.length && !asBatter;
   return (
     <section className="rf-skills" aria-label={pitcher ? '投手の持ち球' : '野手の守備情報'}>
       <header>

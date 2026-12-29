@@ -110,6 +110,7 @@ export interface CareerSeason {
   draft?: import('./draft-types.ts').DraftState;
 }
 export interface Career {
+  flex?: typeof import('../../config/reboot/flex.ts').flexRules;
   reliefLoad?: typeof import('../../config/reboot/relief-load.ts').reliefLoad;
   balance?: typeof import('../../config/reboot/balance.ts').balanceRules;
   cycle?: import('../../config/reboot/cycle.ts').CycleRules;
@@ -200,6 +201,7 @@ export type RebootResponse = {
 };
 
 export interface FormationDraft {
+  dh?: import('../game/usage-types.ts').DhPlan;
   firstIds: string[];
   pins: Record<string, 'auto' | 'first' | 'farm'>;
   lineup: CareerClub['lineup'];
@@ -223,6 +225,7 @@ export interface UsagePlayer {
   conditionSamples: { gameId: string; date: string; valueMilli: number }[];
 }
 export interface UsageClub {
+  dh?: import('../game/usage-types.ts').DhPlan;
   rotation: string[];
   rotationCursor: number;
   relief: import('../game/relief-types.ts').ReliefRoleRule[];

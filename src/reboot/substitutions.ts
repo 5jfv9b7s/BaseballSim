@@ -39,12 +39,12 @@ export function initializeFielders(c: Career, record: GameRecord) {
   const values: FielderState['values'] = {};
   const team = (side: TeamSide) => {
     const t = record.fixture.teams[side];
-    const bench = t.reserveIds!;
+    const bench = t.dh ? [...t.reserveIds!, ...t.pitcherIds.slice(1)] : t.reserveIds!;
     const daily = record.selection!.teams[side].benchIds;
     for (const id of [...t.lineup.map((s) => s.playerId), ...bench]) {
       const p = c.players.find((v) => v.playerId === id)!;
       ensure(
-        daily.includes(id) && p.clubId === t.clubId && !p.pitches.length,
+        daily.includes(id) && p.clubId === t.clubId && (!!t.dh || !p.pitches.length),
         '当日の野手名簿が不正です。',
       );
       const state = dailyAdjustment(p, m.players[id]!, cfg);
@@ -77,7 +77,22 @@ export function initializeFielders(c: Career, record: GameRecord) {
       }
       values[id] = data;
     }
-    return { order: structuredClone(t.lineup), bench: [...bench], removed: [] };
+    return {
+      ...(t.dh && {
+        arm: {
+          reserve: c.flex!.minReserveArms,
+          margin: c.flex!.pinchMargin,
+          current: t.pitcherIds[0]!,
+          unused: t.pitcherIds.slice(1),
+          noDh: t.dh.mode === 'none',
+          dhFaced: false,
+          ...(t.dh.cancelFrom && { cancelFrom: t.dh.cancelFrom }),
+        },
+      }),
+      order: structuredClone(t.lineup),
+      bench: [...bench],
+      removed: [],
+    };
   };
   const tactics = (side: TeamSide) =>
     structuredClone(

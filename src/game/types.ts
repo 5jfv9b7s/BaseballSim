@@ -31,6 +31,10 @@ export interface GamePlayer extends Player {
 }
 
 export interface Team {
+  dh?: import('./usage-types.ts').DhPlan;
+  /** 試合中に打者として出場中・交代済みの投手を継投候補から除く。 */
+  blockedArms?: string[];
+  mustRelieve?: boolean;
   reserveIds?: string[];
   side: TeamSide;
   clubId: string;

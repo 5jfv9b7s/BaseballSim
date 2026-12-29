@@ -66,7 +66,7 @@ for (const seed of process.argv.length > 3
         sample.id = r.state.gameId;
         sample.text = JSON.stringify(r);
       }
-      for (const m of changes) counters[m.kind]++;
+      for (const m of changes) if (m.kind !== 'pitch' && m.kind !== 'endDh') counters[m.kind]++;
       for (const side of ['home', 'away'] as const) {
         const selection = r.selection!.teams[side];
         const starters = new Set(selection.lineup.map((s) => s.playerId));

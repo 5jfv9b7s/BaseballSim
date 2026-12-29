@@ -14,7 +14,8 @@ export type FielderCommand = {
   inId: string;
   reason: string;
 };
-export interface FielderChange extends FielderCommand {
+export interface FielderChange extends Omit<FielderCommand, 'kind'> {
+  kind: FielderCommand['kind'] | 'pitch' | 'endDh';
   eventSeq: number;
   inning: number;
   half: GameState['half'];
@@ -41,6 +42,22 @@ export interface FielderState {
       catching: number;
     }
   >;
-  teams: Record<TeamSide, { order: Team['lineup']; bench: string[]; removed: string[] }>;
+  teams: Record<
+    TeamSide,
+    {
+      arm?: {
+        reserve: number;
+        margin: number;
+        current: string;
+        unused: string[];
+        noDh: boolean;
+        cancelFrom?: number;
+        dhFaced: boolean;
+      };
+      order: Team['lineup'];
+      bench: string[];
+      removed: string[];
+    }
+  >;
   changes: FielderChange[];
 }

@@ -122,6 +122,7 @@ export function formationDraft(c: Career, clubId = c.controlledClubId): Formatio
     firstIds: own.filter((p) => m.players[p.playerId]!.level === 'first').map((p) => p.playerId),
     pins: Object.fromEntries(own.map((p) => [p.playerId, m.players[p.playerId]!.pin])),
     lineup: club.lineup,
+    ...(c.flex && { dh: m.clubs[clubId]!.dh ?? { mode: 'standard' } }),
     rotation: m.clubs[clubId]!.rotation,
     relief: m.clubs[clubId]!.relief,
     autoRest: m.clubs[clubId]!.autoRest,
@@ -174,9 +175,21 @@ export function validateFormation(c: Career, clubId: string, d: FormationDraft) 
     '打順・守備位置は9枠を重複なく指定してください。',
   );
   ensure(
-    d.lineup.every((s) => d.firstIds.includes(s.playerId) && !club.pitcherIds.includes(s.playerId)),
+    d.lineup.every(
+      (s) => d.firstIds.includes(s.playerId) && (!!c.flex || !club.pitcherIds.includes(s.playerId)),
+    ),
     '理想オーダーには一軍野手を配置してください。二軍へ移した選手の打順も変更してください。',
   );
+  if (d.dh) {
+    ensure(
+      c.flex && ['standard', 'dual', 'none'].includes(d.dh.mode),
+      'このセーブでは選択できないDH設定です。',
+    );
+    if (d.dh.cancelFrom !== undefined) {
+      ensure(d.dh.mode !== 'none', 'DHなしでは解除できません。');
+      integer(d.dh.cancelFrom, 2, 12, 'DH解除回');
+    }
+  }
   const positions = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
   ensure(
     d.lineup.every((s) => positions.includes(s.position)),
@@ -281,6 +294,7 @@ export function applyFormation(
       : Math.max(0, draft.rotation.indexOf(oldNext!));
   plan.rotation = [...draft.rotation];
   plan.relief = structuredClone(draft.relief);
+  if (c.flex) plan.dh = { ...(draft.dh ?? { mode: 'standard' }) };
   plan.autoRest = draft.autoRest;
   if (draft.tactics) plan.tactics = { ...draft.tactics };
   if (draft.autoRegister !== undefined) plan.autoRegister = draft.autoRegister;
@@ -485,11 +499,83 @@ export function selectTeam(
       }
     }
   }
+  // 打順内のDHは投手打順の位置も示す。投手ローテーション自体には書き戻さない。
+  const manual = !farm && clubId === c.controlledClubId;
+  const dh: GameSelection['dh'] = c.flex
+    ? { ...(manual && plan.dh ? plan.dh : { mode: 'standard' as const }) }
+    : undefined;
+  if (dh && c.flex) {
+    const slot = lineup.find((s) => s.position === 'DH')!;
+    const starting = lineup.find((s) => s.playerId === starterId);
+    if (starting && starting !== slot) {
+      // 同時に他の守備にはつけない。投手指定が優先。
+      const next = first
+        .filter(
+          (p) =>
+            !p.pitches.length &&
+            !injured(c, p.playerId, date) &&
+            !lineup.some((s) => s.playerId === p.playerId),
+        )
+        .sort((a, b) => score(b, starting.position) - score(a, starting.position))[0];
+      ensure(next, '先発と守備位置が重複しています。控え野手を登録してください。');
+      changes.push({
+        slot: lineup.indexOf(starting),
+        idealId: starterId,
+        actualId: next.playerId,
+        reason: '本日は先発登板のため守備を交代',
+      });
+      starting.playerId = next.playerId;
+    }
+    if (!manual) {
+      // 他の投手を野手に回すのは、救援の選択肢を残せて打守の改善が見込める場合だけ。
+      let best = c.flex.cpuMargin,
+        swap: { id: string; slot: typeof slot } | undefined;
+      const arms = first.filter(
+        (p) => p.pitches.length && !injured(c, p.playerId, date) && !needsRest(c, p),
+      );
+      for (const p of arms) {
+        const starter = p.playerId === starterId;
+        if (
+          !starter &&
+          (!plan.relief.some((r) => r.playerId === p.playerId) ||
+            arms.length <= c.flex.minReserveArms + 1)
+        )
+          continue;
+        for (const dest of lineup) {
+          if (starter && dest !== slot) continue;
+          const gain = score(p, dest.position) - score(get(dest.playerId), dest.position);
+          if (gain > best) {
+            best = gain;
+            swap = { id: p.playerId, slot: dest };
+          }
+        }
+      }
+      if (swap) {
+        changes.push({
+          slot: lineup.indexOf(swap.slot),
+          idealId: swap.slot.playerId,
+          actualId: swap.id,
+          reason: '投手の打撃・守備と当日の体力を評価',
+        });
+        swap.slot.playerId = swap.id;
+      }
+    }
+    if (slot.playerId === starterId && dh.mode === 'standard') dh.mode = 'dual';
+    if (dh.mode !== 'standard' && slot.playerId !== starterId) {
+      changes.push({
+        slot: lineup.indexOf(slot),
+        idealId: slot.playerId,
+        actualId: starterId,
+        reason: dh.mode === 'none' ? 'DHなし' : '先発投手兼DH',
+      });
+      slot.playerId = starterId;
+    }
+  }
   const excluded: GameSelection['excluded'] = [];
   const relief = plan.relief.filter((r) => firstIds.has(r.playerId)).map((r) => r.playerId);
   const availableRelief = relief.filter((id) => {
     const p = get(id);
-    if (id === starterId) return false;
+    if (id === starterId || lineup.some((s) => s.playerId === id)) return false;
     if (injured(c, id, date)) {
       excluded.push({ playerId: id, reason: '怪我によるベンチ外' });
       return false;
@@ -500,7 +586,9 @@ export function selectTeam(
     }
     return true;
   });
-  for (const id of plan.rotation.filter((id) => id !== starterId && firstIds.has(id)))
+  for (const id of plan.rotation.filter(
+    (id) => id !== starterId && firstIds.has(id) && !lineup.some((s) => s.playerId === id),
+  ))
     excluded.push({ playerId: id, reason: '先発ローテーションの休養日' });
   // 登録5人のうち当日4人まで。先発を残し、必要なら同じ打順の控えと交代する。
   const limited = (id: string) => !farm && !!c.market && countsForeign(c, get(id));
@@ -508,7 +596,7 @@ export function selectTeam(
   if (!farm && c.market) {
     let count = Number(limited(starterId));
     for (const [i, slot] of lineup.entries()) {
-      if (!limited(slot.playerId) || ++count <= cap) continue;
+      if (slot.playerId === starterId || !limited(slot.playerId) || ++count <= cap) continue;
       const replacement = first
         .filter(
           (p) =>
@@ -580,6 +668,7 @@ export function selectTeam(
       roster.map((p) => [p.playerId, `${p.familyName} ${p.givenName}`]),
     ),
     starterId,
+    ...(dh && { dh }),
     starterReason: farm
       ? '二軍自動選考・登板間隔、状態、投球能力、直近の球数を考慮'
       : starterReason,

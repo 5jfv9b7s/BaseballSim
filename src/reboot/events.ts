@@ -286,6 +286,7 @@ export function recordCalendarGame(c: Career, g: CareerGame, b: GameBlock) {
   }
   if (!g.event && !g.series && g.competition !== 'farm') {
     for (const team of Object.values(b.record.fixture.teams)) {
+      if (team.dh?.mode === 'none') continue;
       const id = team.lineup.find((slot) => slot.position === 'DH')?.playerId;
       if (id) {
         const counts = a.dh[team.clubId] ?? {};

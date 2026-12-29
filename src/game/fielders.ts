@@ -72,8 +72,20 @@ export function applyFielderChange(book: FielderState, state: GameState, command
       bases = [...bases];
       bases[base] = { ...runner, currentRunnerId: inId };
     }
+    const arm = team.arm;
+    if (arm && current.position === 'DH') {
+      ensure(arm.noDh || arm.dhFaced, '指名打者の初打席が未完了です。');
+      ensure(!arm.noDh || arm.unused.some((id) => id !== inId), '交代後の投手が必要です。');
+    }
+    if (arm?.noDh && team.removed.includes(arm.current))
+      ensure(
+        arm.unused.some((id) => id !== inId),
+        '後続投手を残してください。',
+      );
     current.playerId = inId;
     next = {
+      ...team,
+      ...(arm && { arm: { ...arm, unused: arm.unused.filter((id) => id !== inId) } }),
       order,
       bench: team.bench.filter((id) => id !== inId),
       removed: [...team.removed, outId],
@@ -97,6 +109,18 @@ export function activeFixture(record: GameRecord, book: FielderState): GameFixtu
     home: { ...base.teams.home, lineup: book.teams.home.order },
     away: { ...base.teams.away, lineup: book.teams.away.order },
   };
+  for (const side of ['away', 'home'] as const) {
+    const t = book.teams[side],
+      arm = t.arm;
+    if (!arm) continue;
+    teams[side].blockedArms = teams[side].pitcherIds.filter(
+      (p) =>
+        !arm.unused.includes(p) &&
+        p !== arm.current &&
+        (t.removed.includes(p) || t.order.some((s) => s.playerId === p)),
+    );
+    teams[side].mustRelieve = arm.noDh && t.removed.includes(arm.current);
+  }
   const positions = new Map(
     [...teams.home.lineup, ...teams.away.lineup].map((s) => [s.playerId, s.position]),
   );

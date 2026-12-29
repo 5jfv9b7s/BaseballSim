@@ -23,6 +23,17 @@ export function usageReliefDecision(
   limit: number,
 ) {
   if (!fixture.reliefPolicy || state.paPitches !== 0) return undefined;
+  if (fixture.teams[side].mustRelieve) {
+    const team = fixture.teams[side],
+      decision = selectReliever(state, fixture, side);
+    const id =
+      decision.selectedId ??
+      team.pitcherIds.find(
+        (p) => !state.usedPitcherIds![side].includes(p) && !team.blockedArms?.includes(p),
+      );
+    ensure(id, '代打・代走後の救援投手がいません');
+    return { ...decision, selectedId: id, reason: '投手の打順に代打・代走を起用したため継投' };
+  }
   if (pitches >= limit) return selectReliever(state, fixture, side);
   if (
     !fixture.pitcherUsage?.roleHandover ||

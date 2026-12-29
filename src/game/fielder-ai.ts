@@ -1,5 +1,6 @@
 import type { GameState, TeamSide, Team, GameRecord } from './types.ts';
 import type { FielderCommand, FielderState, Frequency, Purpose } from './fielder-types.ts';
+import { beforeBatting } from './designated.ts';
 import { applyFielderChange } from './fielders.ts';
 
 const bias = (v: Frequency) => (v === 'active' ? 1 : v === 'normal' ? 0 : -1);
@@ -24,12 +25,15 @@ export function fielderDecisions(
   const values = (id: string) => book.values[id]!;
   const glove = (id: string, s: Slot) =>
     s.position === 'DH' ? 0 : values(id).defense[s.position]!;
-  const seen = (id: string) => book.changes.some((m) => m.kind !== 'switch' && m.inId === id);
+  const seen = (id: string) =>
+    book.changes.some((m) => m.kind !== 'switch' && m.kind !== 'pitch' && m.inId === id);
   const playerLimit = late ? cfg.keepAfterNinth : cfg.keepBeforeNinth;
   const ready = (side: TeamSide, kind: Purpose) =>
     state.inning >= cfg.firstInning - bias(book.tactics[side][kind]);
+  const reserves = (t: FielderState['teams'][TeamSide]) =>
+    t.bench.length - (t.arm?.unused.length ?? 0);
   const cost = (side: TeamSide, kind: Purpose) =>
-    (book.teams[side].bench.length <= playerLimit + 1 ? cfg.scarceBenchCost : 0) -
+    (reserves(book.teams[side]) <= playerLimit + 1 ? cfg.scarceBenchCost : 0) -
     bias(book.tactics[side][kind]) * cfg.policyStep -
     (late ? cfg.lateBonus : 0);
   const defense = book.teams[field];
@@ -64,7 +68,7 @@ export function fielderDecisions(
       }
     }
     if (swap) moves.push(swap);
-    if (lead > 0 && defense.bench.length > playerLimit) {
+    if (lead > 0 && reserves(defense) > playerLimit) {
       let gain = cfg.defenseGain + cost(field, 'defense'),
         choice: FielderCommand | undefined;
       for (const slot of defense.order) {
@@ -78,6 +82,12 @@ export function fielderDecisions(
           continue;
         for (const id of defense.bench) {
           if (values(id).rest) continue;
+          if (
+            defense.arm?.unused.includes(id) &&
+            (defense.arm.unused.length <= defense.arm.reserve ||
+              glove(id, slot) - glove(out, slot) < defense.arm.margin)
+          )
+            continue;
           const delta = glove(id, slot) - glove(out, slot);
           if (delta > gain) {
             gain = delta;
@@ -95,16 +105,30 @@ export function fielderDecisions(
     }
   }
   const team = book.teams[attack];
-  if (team.bench.length <= playerLimit || lead < 0) return moves;
+  if (reserves(team) <= playerLimit || lead < 0) return moves;
   // 同一の打席前には攻撃側で一手。代走は僅差の同点・勝ち越し走者を優先。
   let best = 0,
     choice: FielderCommand | undefined;
   const consider = (slot: Slot, kind: 'hit' | 'run', base = 0) => {
     if (!ready(attack, kind) || seen(slot.playerId)) return;
+    if (
+      slot.position === 'DH' &&
+      team.arm &&
+      (team.arm.noDh ? !team.arm.unused.length : !team.arm.dhFaced)
+    )
+      return;
     const outId = slot.playerId,
       before = values(outId);
     for (const inId of team.bench) {
       if (values(inId).rest) continue;
+      if (
+        team.arm?.unused.includes(inId) &&
+        (team.arm.unused.length <= team.arm.reserve ||
+          (kind === 'hit'
+            ? values(inId).hit[hand] - before.hit[hand]
+            : values(inId).running - before.running) < team.arm.margin)
+      )
+        continue;
       const after = values(inId);
       const loss = Math.max(0, glove(outId, slot) - glove(inId, slot));
       if (slot.position === 'C' && loss > cfg.maxCatcherDrop) continue;
@@ -140,7 +164,7 @@ export function fielderDecisions(
 
 /** 投手交代の判定が済んだ打席開始時だけ呼ぶ。走者も計算中の一時状態に反映。 */
 export function automaticChanges(record: GameRecord, state: GameState, hand: 'L' | 'R') {
-  let book = record.fielders!;
+  let book = beforeBatting(record.fielders!, state);
   for (const command of fielderDecisions(book, state, hand)) {
     const next = applyFielderChange(book, state, command);
     book = next.fielders;

@@ -86,6 +86,7 @@ export function aggregateResult(
       line.pinchRbi = 0;
       line.pinchRunnerRuns = 0;
       if (!change) continue;
+      if (change.kind === 'pitch' || change.kind === 'endDh') continue;
       const first = record.events[change.eventSeq - 1];
       ensure(first?.pitch, '交代に対応する投球がありません。');
       if (change.kind === 'hit') {
@@ -180,7 +181,8 @@ export function aggregateResult(
       .filter(
         (p) =>
           fixture.teams[side].lineup.some((s) => s.playerId === p.playerId) ||
-          fixture.teams[side].reserveIds?.includes(p.playerId),
+          fixture.teams[side].reserveIds?.includes(p.playerId) ||
+          fixture.teams[side].pitcherIds.includes(p.playerId),
       )
       .reduce((sum, p) => sum + (p[metric] ?? 0), 0);
   for (const side of ['away', 'home'] as const) {

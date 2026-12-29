@@ -22,7 +22,17 @@ export function GameUsagePanel({ record }: { record: GameRecord }) {
       )}
       {(['away', 'home'] as const).map((side) => (
         <section key={side}>
-          <h4>{record.fixture.teams[side].name}</h4>
+          <h4>
+            {record.fixture.teams[side].name}　
+            {record.fixture.teams[side].dh?.mode === 'dual'
+              ? '先発兼DH'
+              : record.fixture.teams[side].dh?.mode === 'none'
+                ? 'DHなし'
+                : '通常DH'}
+            {record.fielders?.changes.some((v) => v.side === side && v.kind === 'endDh')
+              ? ' → DH解除'
+              : ''}
+          </h4>
           {selection && (
             <p>
               先発 {name(selection.teams[side].starterId)} · {selection.teams[side].starterReason}
@@ -65,8 +75,8 @@ export function GameUsagePanel({ record }: { record: GameRecord }) {
               </tbody>
             </table>
           </div>
-          {selection?.teams[side].changes.map((v) => (
-            <p key={v.slot}>
+          {selection?.teams[side].changes.map((v, i) => (
+            <p key={i}>
               {v.slot + 1}番 {name(v.idealId)} → {name(v.actualId)}：{v.reason}
             </p>
           ))}

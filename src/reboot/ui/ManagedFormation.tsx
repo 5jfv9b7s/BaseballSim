@@ -49,6 +49,7 @@ export function ManagedFormation({
   const [mode, setMode] = useState<'batters' | 'pitchers'>('batters');
   const [selected, setSelected] = useState(draft.lineup[0]!.playerId);
   const [tab, setTab] = useState<PlayerInfoTab>('abilities');
+  const [filter, setFilter] = useState('全選手');
   const [dragged, setDragged] = useState('');
   const own = c.players.filter((p) => p.clubId === club.clubId && !p.retiredOn);
   const p = own.find((p) => p.playerId === selected) ?? own[0]!;
@@ -59,8 +60,12 @@ export function ManagedFormation({
   const first = new Set(draft.firstIds),
     cfg = c.management!.config;
   const canEdit = !disabled && c.season.phase === 'regular';
-  const candidates = own.filter(
-    (p) => club.pitcherIds.includes(p.playerId) === (mode === 'pitchers'),
+  const candidates = own.filter((p) =>
+    mode === 'pitchers'
+      ? !!p.pitches.length
+      : c.flex
+        ? filter === '全選手' || (filter === '投手') === !!p.pitches.length
+        : !p.pitches.length,
   );
   // 登録と役割は別の状態。一軍の役割未設定投手も必ず表示する。
   const rotation = draft.rotation.filter((id) => first.has(id));
@@ -165,7 +170,8 @@ export function ManagedFormation({
             aria-pressed={mode === 'batters'}
             onClick={() => {
               setMode('batters');
-              if (club.pitcherIds.includes(selected)) setSelected(draft.lineup[0]!.playerId);
+              if (!c.flex && club.pitcherIds.includes(selected))
+                setSelected(draft.lineup[0]!.playerId);
             }}
           >
             野手オーダー
@@ -209,6 +215,72 @@ export function ManagedFormation({
           {preview.error}
         </p>
       )}
+      {draft.dh && mode === 'batters' && (
+        <div className="ru-edit-bar ru-dh">
+          <label>
+            控え・二軍{' '}
+            <select
+              aria-label="選手区分"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              {['全選手', '野手', '投手'].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            起用{' '}
+            <select
+              aria-label="DH起用"
+              disabled={!canEdit}
+              value={draft.dh.mode}
+              onChange={(e) =>
+                edit((d) => {
+                  d.dh = { mode: e.target.value as NonNullable<FormationDraft['dh']>['mode'] };
+                })
+              }
+            >
+              <option value="standard">通常DH</option>
+              <option value="dual">先発兼DH</option>
+              <option value="none">DHなし</option>
+            </select>
+          </label>
+          {draft.dh.mode !== 'none' && (
+            <label>
+              DH解除{' '}
+              <select
+                aria-label="DH解除"
+                value={draft.dh.cancelFrom ?? 0}
+                disabled={!canEdit}
+                onChange={(e) =>
+                  edit((d) => {
+                    if (+e.target.value) d.dh!.cancelFrom = +e.target.value;
+                    else delete d.dh!.cancelFrom;
+                  })
+                }
+              >
+                <option value="0">しない</option>
+                {Array.from({ length: 11 }, (_, i) => (
+                  <option key={i} value={i + 2}>
+                    {i + 2}回以降のDH打席
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <strong>
+            本日{' '}
+            {preview.selection?.dh?.mode === 'none'
+              ? '投手が打席'
+              : preview.selection?.dh?.mode === 'dual'
+                ? '先発兼DH'
+                : '通常DH'}{' '}
+            · {draft.lineup.findIndex((s) => s.position === 'DH') + 1}番
+          </strong>
+          {draft.dh.mode !== 'standard' && <small>DH枠は当日の先発に自動交代</small>}
+        </div>
+      )}
       {draft.tactics && mode === 'batters' && (
         <FielderPolicy
           value={draft.tactics}
@@ -241,7 +313,7 @@ export function ManagedFormation({
                       if (
                         canEdit &&
                         dragged &&
-                        !club.pitcherIds.includes(dragged) &&
+                        (!!c.flex || !club.pitcherIds.includes(dragged)) &&
                         first.has(dragged)
                       )
                         e.preventDefault();
@@ -252,7 +324,7 @@ export function ManagedFormation({
                         canEdit &&
                         dragged === e.dataTransfer.getData(dragType) &&
                         first.has(dragged) &&
-                        !club.pitcherIds.includes(dragged)
+                        (!!c.flex || !club.pitcherIds.includes(dragged))
                       )
                         put(dragged, i);
                       setDragged('');
@@ -373,7 +445,7 @@ export function ManagedFormation({
           {tab === 'abilities' && (
             <>
               <div className="ru-fit">
-                {pitcher ? (
+                {pitcher && (!c.flex || mode === 'pitchers') ? (
                   <>
                     <span>
                       先発適性 {Math.floor(p.development.pitchingAptitudes.starterMilli / 1000)}
@@ -397,11 +469,15 @@ export function ManagedFormation({
                   )
                 )}
               </div>
-              <FormationSkills p={p} position={draft.lineup[slot]?.position} />
+              <FormationSkills
+                asBatter={!!c.flex && mode === 'batters'}
+                p={p}
+                position={draft.lineup[slot]?.position}
+              />
               <AbilityGrid
                 p={p}
                 codes={
-                  pitcher
+                  pitcher && (!c.flex || mode === 'pitchers')
                     ? [
                         'physical.stamina',
                         'physical.recovery',
@@ -488,7 +564,7 @@ export function ManagedFormation({
                 <option value="farm">二軍固定</option>
               </select>
             </label>
-            {pitcher ? (
+            {pitcher && mode === 'pitchers' ? (
               <>
                 <label>
                   投手の役割
@@ -637,7 +713,9 @@ export function ManagedFormation({
                       >
                         {own
                           .filter(
-                            (v) => first.has(v.playerId) && !club.pitcherIds.includes(v.playerId),
+                            (v) =>
+                              first.has(v.playerId) &&
+                              (!!c.flex || !club.pitcherIds.includes(v.playerId)),
                           )
                           .map((v) => (
                             <option key={v.playerId} value={v.playerId}>

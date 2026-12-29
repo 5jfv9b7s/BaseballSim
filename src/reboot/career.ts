@@ -294,6 +294,7 @@ export function fixtureFor(
             : {}),
           clubId: club.clubId,
           name: club.name,
+          ...(selection?.dh && { dh: { ...selection.dh } }),
           lineup: structuredClone(selection?.lineup ?? club.lineup),
           pitcherIds,
         },
@@ -302,7 +303,7 @@ export function fixtureFor(
   ) as GameFixture['teams'];
   const roster = Object.values(teams).flatMap((t) => [
     ...t.lineup.map((v) => v.playerId),
-    ...t.pitcherIds,
+    ...t.pitcherIds.filter((id) => !t.lineup.some((s) => s.playerId === id)),
     ...(t.reserveIds ?? []),
   ]);
   const players = roster.map((id) => {
@@ -328,7 +329,11 @@ export function fixtureFor(
     clubs: Object.values(teams).map((t) => ({
       clubId: t.clubId,
       name: t.name,
-      playerIds: [...t.lineup.map((v) => v.playerId), ...t.pitcherIds, ...(t.reserveIds ?? [])],
+      playerIds: [
+        ...t.lineup.map((v) => v.playerId),
+        ...t.pitcherIds.filter((id) => !t.lineup.some((s) => s.playerId === id)),
+        ...(t.reserveIds ?? []),
+      ],
     })),
   };
   if (c.pennant) {
@@ -341,8 +346,12 @@ export function fixtureFor(
         Object.values(teams)
           .flatMap((t) => t.lineup)
           .find((s) => s.playerId === player.playerId)?.position ?? 'P';
-      if (position === 'DH') continue;
-      const skill = source.development.positionSkills[position];
+      if (
+        position === 'DH' &&
+        !Object.values(teams).some((t) => t.pitcherIds.includes(player.playerId))
+      )
+        continue;
+      const skill = source.development.positionSkills[position === 'DH' ? 'P' : position];
       const floor = c.pennant.config.positionExperienceFloorPermille;
       const factor = positionFactor(
         floor,
@@ -351,7 +360,7 @@ export function fixtureFor(
         usesSubstitutions(c.pennant.config) ? c.pennant.config.substitutions : undefined,
       );
       fixture.positionExperience.players[player.playerId] = {
-        position,
+        position: position === 'DH' ? 'P' : position,
         baseRangeMilli: player.fieldingRange.valueMilli,
         baseCatchingMilli: player.fielding!.catching.valueMilli,
         aptitudeMilli: skill.aptitudeMilli,
@@ -751,7 +760,12 @@ export async function playDay(
     } else checkAppearances(c, blocks);
     for (const { record } of blocks) {
       for (const id of Object.values(record.state.usedPitcherIds!).flat())
-        loads.set(id, pitchLoad(record.state.pitcherPitchCounts[id] ?? 0, c.pennant.config.farm));
+        loads.set(
+          id,
+          (c.flex && record.result!.batting.some((b) => b.playerId === id)
+            ? (loads.get(id) ?? 0)
+            : 0) + pitchLoad(record.state.pitcherPitchCounts[id] ?? 0, c.pennant.config.farm),
+        );
     }
   }
   if (c.management)
@@ -1083,7 +1097,10 @@ export function validateCareer(c: Career): void {
     ensure(
       club.lineup.length === 9 &&
         new Set(club.lineup.map((v) => v.position)).size === 9 &&
-        new Set(ids).size === ids.length,
+        (c.flex
+          ? new Set(club.lineup.map((v) => v.playerId)).size === 9 &&
+            new Set(club.pitcherIds).size === club.pitcherIds.length
+          : new Set(ids).size === ids.length),
       '打順・投手が重複しています。',
     );
     ensure(

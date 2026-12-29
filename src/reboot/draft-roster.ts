@@ -58,7 +58,11 @@ export function repair(c: Career, club: Career['clubs'][number], date?: string) 
   fill(bats, false, cfg.firstBatters);
   fill(staff, true, cfg.firstPitchers);
   ensure(staff.length >= 2 && bats.length >= 9, '二軍固定を解除して一軍の欠員を補ってください。');
-  const vacant = club.lineup.filter((s) => !bats.some((p) => p.playerId === s.playerId));
+  const vacant = club.lineup.filter(
+    (s) =>
+      !bats.some((p) => p.playerId === s.playerId) &&
+      !(c.flex && staff.some((p) => p.playerId === s.playerId)),
+  );
   const pool = bats.filter((p) => !club.lineup.some((s) => s.playerId === p.playerId));
   const replacements = assignRoles(vacant, pool, (p, s) => fielderValue(p, s.position, null));
   vacant.forEach((slot, i) => {

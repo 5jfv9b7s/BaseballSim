@@ -33,7 +33,11 @@ const id =
   seed;
 let c = newMarket(createCareer(id, seed, 'club-h', 'pennant'));
 c.annual = structuredClone(annualRules);
-if (tag === 'balance') {
+if (tag === 'ux') {
+  c.flex = structuredClone((await import('../config/reboot/flex.ts')).flexRules);
+  c.reliefLoad = structuredClone((await import('../config/reboot/relief-load.ts')).reliefLoad);
+}
+if (tag === 'balance' || tag === 'ux') {
   const { enableBalance } = await import('../src/reboot/balance.ts');
   enableBalance(c);
 }

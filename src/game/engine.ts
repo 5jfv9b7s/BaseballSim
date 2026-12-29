@@ -27,6 +27,7 @@ import { simulatePitch } from '../engine/pitch.ts';
 import { MODEL as PITCH_MODEL } from '../engine/model.ts';
 import { ensure, integer, validateFixture, validateRng } from '../engine/validation.ts';
 import { generateBattedBall } from './batted-ball.ts';
+import { afterPlay } from './designated.ts';
 import { activeFixture } from './fielders.ts';
 import { automaticChanges } from './fielder-ai.ts';
 import { createGameFixture } from './fixture.ts';
@@ -109,9 +110,15 @@ export function validateGameFixture(fixture: GameFixture): void {
         ),
       '守備位置が不正です',
     );
+    const paired = team.dh?.mode === 'none' || team.dh?.mode === 'dual';
+    if (paired)
+      ensure(
+        team.lineup.find((s) => s.position === 'DH')?.playerId === team.pitcherIds[0],
+        '先発投手の打順がありません',
+      );
     const roster = [
       ...team.lineup.map((p) => p.playerId),
-      ...team.pitcherIds,
+      ...team.pitcherIds.slice(paired ? 1 : 0),
       ...(team.reserveIds ?? []),
     ];
     ensure(new Set(roster).size === roster.length, '名簿が重複しています');
@@ -734,7 +741,7 @@ export function stepRecord(record: GameRecord): void {
         }
       : undefined,
   );
-  if (fielders) record.fielders = fielders;
+  if (fielders) record.fielders = afterPlay(fielders, record.state, next.event);
   record.state = next.state;
   record.events.push(next.event);
 }

@@ -5,7 +5,14 @@ import { playerName, positionLabels } from './format.ts';
 import { inningsText } from '../record-metrics.ts';
 import './fielder-panel.css';
 
-const labels = { hit: '代打', run: '代走', defense: '守備固め', switch: '守備変更' };
+const labels = {
+  hit: '代打',
+  run: '代走',
+  defense: '守備固め',
+  switch: '守備変更',
+  pitch: '投手交代',
+  endDh: 'DH解除',
+};
 const options: [Frequency, string][] = [
   ['active', '積極'],
   ['normal', '普通'],
@@ -110,7 +117,9 @@ export function FielderLog({ game }: { game: GameRecord }) {
                         .reduce((sum, l) => sum + l.fieldingOuts, 0),
                     ) +
                     '回'
-                  : '位置交換';
+                  : m.kind === 'switch'
+                    ? '位置交換'
+                    : '投手打順';
           return (
             <li key={i} data-kind={m.kind}>
               <div className="rt-when">
@@ -124,7 +133,7 @@ export function FielderLog({ game }: { game: GameRecord }) {
               <div className="rt-move">
                 <div>
                   <b>{labels[m.kind]}</b> {game.fixture.teams[m.side].name} · {m.slot + 1}番{' '}
-                  {positionLabels[m.position]}
+                  {m.kind === 'pitch' || m.kind === 'endDh' ? '投' : positionLabels[m.position]}
                   {m.base ? ' · ' + m.base + '塁' : ''}
                 </div>
                 <strong>
@@ -199,7 +208,8 @@ export function FielderBox({ game }: { game: GameRecord }) {
                             .map(
                               (f) => positionLabels[f.position] + ' ' + inningsText(f.fieldingOuts),
                             )
-                            .join(' / ') || (slot.position === 'DH' ? 'DH' : '—')}
+                            .join(' / ') ||
+                            (slot.position === 'DH' && team.dh?.mode !== 'none' ? 'DH' : '—')}
                         </td>
                       </tr>
                     );

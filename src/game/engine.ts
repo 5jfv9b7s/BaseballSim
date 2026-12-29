@@ -65,6 +65,25 @@ export function situation(state: GameState): Situation {
 }
 
 export function validateGameFixture(fixture: GameFixture): void {
+  const field = fixture.fieldModel;
+  if (field !== undefined) {
+    ensure(
+      field?.version === 'field-091-v1' &&
+        [
+          field.transferSpreadSeconds,
+          field.tripleLeadSeconds,
+          field.doubleMarginSeconds,
+          field.relaySeconds,
+          field.outfieldDepth,
+          field.readSpreadSeconds,
+        ].every((v) => Number.isFinite(v) && v >= 0),
+      '未対応の送球・進塁設定です',
+    );
+    for (const p of fixture.players) {
+      integer(p.throwingMilli!, 0, 120000, '送球');
+      integer(p.baserunningMilli!, 0, 120000, '走塁');
+    }
+  }
   validateReliefFixture(fixture);
   validatePitcherUsage(fixture);
   validateBullpenFixture(fixture);

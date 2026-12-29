@@ -28,9 +28,15 @@ const seed = Number(process.argv[2] ?? 801),
 const baseline = process.argv[4] === 'baseline';
 const tag = process.argv[4];
 const analysis = ['old', 'analysis', 'repeat'].includes(tag ?? '');
-const id = (analysis ? 'analysis-' : baseline ? 'baseline-' : 'cycle-') + seed;
+const id =
+  (analysis ? 'analysis-' : baseline ? 'baseline-' : tag === 'balance' ? 'balance-' : 'cycle-') +
+  seed;
 let c = newMarket(createCareer(id, seed, 'club-h', 'pennant'));
 c.annual = structuredClone(annualRules);
+if (tag === 'balance') {
+  const { enableBalance } = await import('../src/reboot/balance.ts');
+  enableBalance(c);
+}
 if (!baseline) startCycle(c);
 c.market!.auto = true;
 c.management!.clubs[c.controlledClubId]!.autoRegister = true;
@@ -143,6 +149,37 @@ for (let i = 0; i < years; i++) {
   rev = saved.revision;
   c = (await loadCareer(id, 'auto', true)).career;
   const archive = c.archives.at(-1)!;
+  if (tag === 'balance') {
+    assert.deepEqual(c.balance, after.career.balance);
+    // 過年度読込で所属・集計・年俸負担の再現性も照合する。
+    const { readFile } = await import('node:fs/promises');
+    const expected = JSON.parse(
+      await readFile(root + 'balance/calibrated-' + seed + '.json', 'utf8'),
+    )[i];
+    assert.equal(expected.year, year);
+    assert.equal(expected.champ, p.champion);
+    assert.deepEqual(
+      expected.exit.nextCash,
+      c.clubs.map((t) => t.cashYen / 10000),
+    );
+    for (const [level, rows] of [
+      ['first', first],
+      ['farm', farm],
+    ] as const) {
+      for (const metric of [
+        'hits',
+        'walks',
+        'strikeouts',
+        'homeRuns',
+        'runs',
+        'plateAppearances',
+        'atBats',
+      ] as const) {
+        const total = [...rows.values()].reduce((s, v) => s + (v.totals.batting?.[metric] ?? 0), 0);
+        assert.equal(total, expected[level].t[metric]);
+      }
+    }
+  }
   assert.deepEqual(archive.awards, s.awards);
   assert.deepEqual(archive.memory, s.memory);
   assert.deepEqual(archive.post, after.career.season.post);

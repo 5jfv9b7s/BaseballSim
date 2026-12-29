@@ -185,7 +185,13 @@ function resolve(c: Career, p: CareerPlayer, bids: Bid[]) {
   }
   const b = win.b,
     international = !p.releasedOn;
+  ensure(!p.clubId && !p.retiredOn, '契約可能な選手ではありません。');
   if (international) {
+    ensure(
+      m.overseas.some((candidate) => candidate === p) &&
+        !c.players.some((q) => q.playerId === p.playerId),
+      '海外候補の所属が不正です。',
+    );
     m.overseas = m.overseas.filter((q) => q !== p);
     p.profile.careerStage = 'active';
     p.profile.firstJapanSeasonId = c.season.seasonId;
@@ -237,8 +243,11 @@ export function marketDate(c: Career) {
   }
   if (!openMarket(c) || c.season.dayIndex % m.rules.calendar.cpuEvery !== 0) return;
   const pool = candidates(c).filter((p) => !m.offers.some((x) => x.id === p.playerId));
+  // 契約時に releasedOn が消える。両市場を先に確定し、再契約した選手を海外枠で二重に抽選しない。
+  const freeAgents = pool.filter((p) => !!p.releasedOn);
+  const international = pool.filter((p) => !p.releasedOn);
   for (const foreign of [false, true]) {
-    const list = pool.filter((p) => !p.releasedOn === foreign);
+    const list = foreign ? international : freeAgents;
     const target = list[Math.floor(drawFor(c, date + foreign) * list.length)];
     if (target) resolve(c, target, []);
   }

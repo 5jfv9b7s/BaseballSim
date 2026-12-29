@@ -1,3 +1,4 @@
+import { enableBalance } from './balance.ts';
 import { springBatch, startCycle } from './cycle.ts';
 import { changeCamp } from './camp.ts';
 import { annualRules } from '../../config/reboot/annual.ts';
@@ -165,6 +166,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       if (career.draftConfig) {
         newMarket(career);
         career.annual = structuredClone(annualRules);
+        enableBalance(career);
         startCycle(career);
       }
       storageRevision = 0;

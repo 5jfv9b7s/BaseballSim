@@ -22,6 +22,9 @@ export function generateConfiguredBattedBall(
     rng = next.state;
     return next.value;
   };
+  const field = fixture.fieldModel;
+  const release = (p: (typeof fixture.players)[number]) =>
+    field ? field.transferSpreadSeconds * (0.5 - p.throwingMilli! / 120000) : 0;
   const batter = getPlayer(fixture, pitch.batterId);
   const power =
     (pitch.throwingSide === 'R' ? batter.powerVsRight : batter.powerVsLeft).valueMilli / 120000;
@@ -90,7 +93,7 @@ export function generateConfiguredBattedBall(
       m.throwBaseMetersPerSecond +
       (m.throwAbilityMetersPerSecond * p.armStrength.valueMilli) / 120000;
     const throwTime = Math.hypot(targetX - 19.397, targetY - 19.397) / throwSpeed;
-    const total = time + config.plays.transferSeconds + throwTime;
+    const total = time + config.plays.transferSeconds + release(p) + throwTime;
     if (gap <= reach && (!ground || total < batterTime)) {
       if (!best || total < best.time)
         best = {
@@ -127,14 +130,29 @@ export function generateConfiguredBattedBall(
         const key = base as keyof typeof returnTime;
         returnTime[key] = Math.min(
           returnTime[key],
-          recovery + 0.8 + Math.hypot(x - target.x, y - target.y) / throwSpeed,
+          recovery +
+            0.8 +
+            release(p) +
+            (field && landingDistance > field.outfieldDepth ? field.relaySeconds : 0) +
+            Math.hypot(x - target.x, y - target.y) / throwSpeed,
         );
       }
       retrieveTime = Math.min(retrieveTime, recovery + 0.8 + landingDistance / throwSpeed);
     }
     const baseTime = m.baseDistanceMeters / runnerSpeed;
-    projectedBases =
-      retrieveTime > 0.5 + 3 * baseTime + 1.5 ? 3 : retrieveTime > 0.5 + 2 * baseTime + 0.8 ? 2 : 1;
+    // 長打は各塁への返球と走者の到着を比べる。外野深部は中継、三塁は次塁を狙った加速走を想定。
+    projectedBases = field
+      ? returnTime.third > 3 * baseTime - field.tripleLeadSeconds &&
+        landingDistance > field.outfieldDepth
+        ? 3
+        : returnTime.second > 2 * baseTime + field.doubleMarginSeconds
+          ? 2
+          : 1
+      : retrieveTime > 0.5 + 3 * baseTime + 1.5
+        ? 3
+        : retrieveTime > 0.5 + 2 * baseTime + 0.8
+          ? 2
+          : 1;
   }
 
   return {

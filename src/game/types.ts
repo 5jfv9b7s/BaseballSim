@@ -19,6 +19,8 @@ export type AppearanceOutcome =
   | 'reachedOnError';
 
 export interface GamePlayer extends Player {
+  throwingMilli?: number;
+  baserunningMilli?: number;
   powerVsRight: Ability;
   powerVsLeft: Ability;
   runningSpeed: Ability;
@@ -38,6 +40,7 @@ export interface Team {
 }
 
 export interface GameFixture extends Omit<Fixture, 'players' | 'matchup'> {
+  fieldModel?: typeof import('../../config/reboot/balance.ts').balanceRules.field;
   positionExperience?: {
     version: 'position-experience-v1';
     players: Record<

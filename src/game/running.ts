@@ -29,8 +29,13 @@ export function hitDestinations(
       const speed =
         settings.runnerBaseMetersPerSecond +
         (settings.runnerAbilityMetersPerSecond * player.runningSpeed.valueMilli) / 120000;
+      // 打球判断によるスタートの差。走力と独立し、代走時は現在の走者を使う。
+      const read = fixture.fieldModel
+        ? fixture.fieldModel.readSpreadSeconds * (0.5 - player.baserunningMilli! / 120000)
+        : 0;
       const travel =
         settings.runnerReactionSeconds +
+        read +
         ((next - i - 1) * m.baseDistanceMeters - settings.runnerLeadMeters) / speed;
       const returnTime =
         next === 4

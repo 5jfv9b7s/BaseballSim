@@ -84,14 +84,36 @@ export function assessment(c: Career, p: CareerPlayer) {
     ((b?.hits ?? 0) / cfg.pa) * cfg.hit + ((a?.strikeouts ?? 0) / cfg.outs) * cfg.strikeout;
   const old = salary(p);
   const round = (n: number) => Math.max(cfg.min, Math.round(n / cfg.increment) * cfg.increment);
-  const recommended = round(old * (1 - cfg.cut + use * cfg.raise + result));
+  const f = c.balance?.finance;
+  let recommended = round(old * (1 - cfg.cut + use * cfg.raise + result));
+  if (f) {
+    const skill = Math.max(0, playingStrength(c, p) - f.skillReference) * f.skillStep;
+    const age = ageOn(p, currentDate(c));
+    const ageFactor = 1 - Math.min(f.ageDiscount, Math.max(0, age - f.ageStart) * f.veteranRate);
+    const output = p.pitches.length
+      ? (a?.strikeouts ?? 0) * f.so +
+        (a?.saves ?? 0) * f.save +
+        (a?.holds ?? 0) * f.hold +
+        (((a?.outsRecorded ?? 0) * f.expectedEra) / 27 - (a?.earnedRuns ?? 0)) * f.runPrevented
+      : b
+        ? (b.hits + b.doubles + 2 * b.triples + 3 * b.homeRuns) * f.totalBase +
+          (b.runs + b.runsBattedIn) * f.run +
+          b.walks * f.walk
+        : 0;
+    const target = f.base + skill * ageFactor + use * f.work + output;
+    recommended = round(
+      Math.max(old * cfg.minimumRatio, old * f.continuity + target * (1 - f.continuity)),
+    );
+  }
   return {
     old,
     recommended,
     wish: round(recommended * (1 + cfg.hope * use)),
-    reason: p.pitches.length
-      ? (a?.outsRecorded ?? 0) + 'アウト・' + (a?.strikeouts ?? 0) + '奪三振'
-      : (b?.plateAppearances ?? 0) + '打席・' + (b?.hits ?? 0) + '安打',
+    reason:
+      (f ? '前年年俸・実力・年齢・貢献度 ／ ' : '') +
+      (p.pitches.length
+        ? (a?.outsRecorded ?? 0) + 'アウト・' + (a?.strikeouts ?? 0) + '奪三振'
+        : (b?.plateAppearances ?? 0) + '打席・' + (b?.hits ?? 0) + '安打'),
   };
 }
 export function vacancyTarget(c: Career, roster: CareerPlayer[], id: string) {

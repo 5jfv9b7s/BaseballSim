@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 386" role="img" aria-labelledby="title">
+<title id="title">出身ごとの入団後の成長（所属者の入団時からの22能力平均差）</title>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<g font-family="system-ui,sans-serif" font-size="14" fill="#253854">
+<text x="22" y="33" font-size="20" font-weight="bold">出身ごとの入団後の成長（所属者の入団時からの22能力平均差）</text>
+<line x1="70" y1="335" x2="939" y2="335" stroke="#ccd7e1" />
+<text x="57" y="340" text-anchor="end">0</text>
+<line x1="70" y1="288" x2="939" y2="288" stroke="#ccd7e1" />
+<text x="57" y="293" text-anchor="end">1.8</text>
+<line x1="70" y1="241" x2="939" y2="241" stroke="#ccd7e1" />
+<text x="57" y="246" text-anchor="end">3.6</text>
+<line x1="70" y1="193" x2="939" y2="193" stroke="#ccd7e1" />
+<text x="57" y="198" text-anchor="end">5.4</text>
+<line x1="70" y1="146" x2="939" y2="146" stroke="#ccd7e1" />
+<text x="57" y="151" text-anchor="end">7.2</text>
+<line x1="70" y1="99" x2="939" y2="99" stroke="#ccd7e1" />
+<text x="57" y="104" text-anchor="end">9</text>
+<text x="70" y="362" text-anchor="middle" font-size="13">1年</text>
+<text x="167" y="362" text-anchor="middle" font-size="13">2年</text>
+<text x="263" y="362" text-anchor="middle" font-size="13">3年</text>
+<text x="360" y="362" text-anchor="middle" font-size="13">4年</text>
+<text x="456" y="362" text-anchor="middle" font-size="13">5年</text>
+<text x="553" y="362" text-anchor="middle" font-size="13">6年</text>
+<text x="649" y="362" text-anchor="middle" font-size="13">7年</text>
+<text x="746" y="362" text-anchor="middle" font-size="13">8年</text>
+<text x="842" y="362" text-anchor="middle" font-size="13">9年</text>
+<text x="939" y="362" text-anchor="middle" font-size="13">10年</text>
+<line x1="22" y1="65" x2="52" y2="65" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="60" y="70" font-size="14" font-weight="600">高卒</text>
+<circle cx="70" cy="309" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>1年　高卒　0.997</title></circle>
+<line x1="70" y1="309" x2="167" y2="283" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="167" cy="283" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2年　高卒　1.984</title></circle>
+<line x1="167" y1="283" x2="263" y2="257" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="263" cy="257" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>3年　高卒　2.988</title></circle>
+<line x1="263" y1="257" x2="360" y2="232" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="360" cy="232" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>4年　高卒　3.935</title></circle>
+<line x1="360" y1="232" x2="456" y2="207" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="456" cy="207" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>5年　高卒　4.884</title></circle>
+<line x1="456" y1="207" x2="553" y2="182" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="553" cy="182" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>6年　高卒　5.842</title></circle>
+<line x1="553" y1="182" x2="649" y2="157" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="649" cy="157" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>7年　高卒　6.799</title></circle>
+<line x1="649" y1="157" x2="746" y2="137" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="746" cy="137" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>8年　高卒　7.549</title></circle>
+<line x1="746" y1="137" x2="842" y2="116" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="842" cy="116" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>9年　高卒　8.348</title></circle>
+<line x1="842" y1="116" x2="939" y2="101" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="939" cy="101" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>10年　高卒　8.929</title></circle>
+<line x1="262" y1="65" x2="292" y2="65" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<text x="300" y="70" font-size="14" font-weight="600">大卒</text>
+<circle cx="70" cy="314" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>1年　大卒　0.805</title></circle>
+<line x1="70" y1="314" x2="167" y2="293" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="167" cy="293" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2年　大卒　1.612</title></circle>
+<line x1="167" y1="293" x2="263" y2="272" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="263" cy="272" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>3年　大卒　2.392</title></circle>
+<line x1="263" y1="272" x2="360" y2="253" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="360" cy="253" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>4年　大卒　3.141</title></circle>
+<line x1="360" y1="253" x2="456" y2="234" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="456" cy="234" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>5年　大卒　3.835</title></circle>
+<line x1="456" y1="234" x2="553" y2="218" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="553" cy="218" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>6年　大卒　4.472</title></circle>
+<line x1="553" y1="218" x2="649" y2="203" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="649" cy="203" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>7年　大卒　5.036</title></circle>
+<line x1="649" y1="203" x2="746" y2="192" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="746" cy="192" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>8年　大卒　5.461</title></circle>
+<line x1="746" y1="192" x2="842" y2="186" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="842" cy="186" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>9年　大卒　5.666</title></circle>
+<line x1="842" y1="186" x2="939" y2="184" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="939" cy="184" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>10年　大卒　5.765</title></circle>
+<line x1="502" y1="65" x2="532" y2="65" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<text x="540" y="70" font-size="14" font-weight="600">社会人</text>
+<circle cx="70" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>1年　社会人　0.695</title></circle>
+<line x1="70" y1="317" x2="167" y2="300" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="167" cy="300" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2年　社会人　1.347</title></circle>
+<line x1="167" y1="300" x2="263" y2="283" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="263" cy="283" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>3年　社会人　1.976</title></circle>
+<line x1="263" y1="283" x2="360" y2="269" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="360" cy="269" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>4年　社会人　2.499</title></circle>
+<line x1="360" y1="269" x2="456" y2="257" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="456" cy="257" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>5年　社会人　2.977</title></circle>
+<line x1="456" y1="257" x2="553" y2="247" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="553" cy="247" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>6年　社会人　3.338</title></circle>
+<line x1="553" y1="247" x2="649" y2="245" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="649" cy="245" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>7年　社会人　3.416</title></circle>
+<line x1="649" y1="245" x2="746" y2="249" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="746" cy="249" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>8年　社会人　3.291</title></circle>
+<line x1="746" y1="249" x2="842" y2="240" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="842" cy="240" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>9年　社会人　3.634</title></circle>
+<line x1="842" y1="240" x2="939" y2="241" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="939" cy="241" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>10年　社会人　3.601</title></circle>
+<line x1="742" y1="65" x2="772" y2="65" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<text x="780" y="70" font-size="14" font-weight="600">独立</text>
+<circle cx="70" cy="312" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>1年　独立　0.88</title></circle>
+<line x1="70" y1="312" x2="167" y2="290" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="167" cy="290" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2年　独立　1.722</title></circle>
+<line x1="167" y1="290" x2="263" y2="268" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="263" cy="268" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>3年　独立　2.546</title></circle>
+<line x1="263" y1="268" x2="360" y2="247" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="360" cy="247" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>4年　独立　3.342</title></circle>
+<line x1="360" y1="247" x2="456" y2="229" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="456" cy="229" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>5年　独立　4.053</title></circle>
+<line x1="456" y1="229" x2="553" y2="214" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="553" cy="214" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>6年　独立　4.633</title></circle>
+<line x1="553" y1="214" x2="649" y2="194" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="649" cy="194" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>7年　独立　5.386</title></circle>
+<line x1="649" y1="194" x2="746" y2="175" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="746" cy="175" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>8年　独立　6.111</title></circle>
+<line x1="746" y1="175" x2="842" y2="163" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="842" cy="163" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>9年　独立　6.568</title></circle>
+<line x1="842" y1="163" x2="939" y2="150" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="939" cy="150" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>10年　独立　7.043</title></circle>
+</g></svg>

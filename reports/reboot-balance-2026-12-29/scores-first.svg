@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 386" role="img" aria-labelledby="title">
+<title id="title">一軍　1球団1試合の得点分布（%）</title>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<g font-family="system-ui,sans-serif" font-size="14" fill="#253854">
+<text x="22" y="33" font-size="20" font-weight="bold">一軍　1球団1試合の得点分布（%）</text>
+<line x1="70" y1="335" x2="939" y2="335" stroke="#ccd7e1" />
+<text x="57" y="340" text-anchor="end">0</text>
+<line x1="70" y1="288" x2="939" y2="288" stroke="#ccd7e1" />
+<text x="57" y="293" text-anchor="end">4.2</text>
+<line x1="70" y1="241" x2="939" y2="241" stroke="#ccd7e1" />
+<text x="57" y="246" text-anchor="end">8.4</text>
+<line x1="70" y1="193" x2="939" y2="193" stroke="#ccd7e1" />
+<text x="57" y="198" text-anchor="end">12.6</text>
+<line x1="70" y1="146" x2="939" y2="146" stroke="#ccd7e1" />
+<text x="57" y="151" text-anchor="end">16.8</text>
+<line x1="70" y1="99" x2="939" y2="99" stroke="#ccd7e1" />
+<text x="57" y="104" text-anchor="end">21</text>
+<text x="70" y="362" text-anchor="middle" font-size="13">0</text>
+<text x="167" y="362" text-anchor="middle" font-size="13">1</text>
+<text x="263" y="362" text-anchor="middle" font-size="13">2</text>
+<text x="360" y="362" text-anchor="middle" font-size="13">3</text>
+<text x="456" y="362" text-anchor="middle" font-size="13">4</text>
+<text x="553" y="362" text-anchor="middle" font-size="13">5</text>
+<text x="649" y="362" text-anchor="middle" font-size="13">6</text>
+<text x="746" y="362" text-anchor="middle" font-size="13">7</text>
+<text x="842" y="362" text-anchor="middle" font-size="13">8</text>
+<text x="939" y="362" text-anchor="middle" font-size="13">9+</text>
+<line x1="22" y1="65" x2="52" y2="65" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="60" y="70" font-size="14" font-weight="600">0.9.0 初年</text>
+<circle cx="70" cy="106" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>0　0.9.0 初年　20.357</title></circle>
+<line x1="70" y1="106" x2="167" y2="115" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="167" cy="115" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>1　0.9.0 初年　19.6</title></circle>
+<line x1="167" y1="115" x2="263" y2="134" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="263" cy="134" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2　0.9.0 初年　17.89</title></circle>
+<line x1="263" y1="134" x2="360" y2="180" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="360" cy="180" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>3　0.9.0 初年　13.811</title></circle>
+<line x1="360" y1="180" x2="456" y2="223" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="456" cy="223" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>4　0.9.0 初年　9.984</title></circle>
+<line x1="456" y1="223" x2="553" y2="262" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="553" cy="262" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>5　0.9.0 初年　6.507</title></circle>
+<line x1="553" y1="262" x2="649" y2="285" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="649" cy="285" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>6　0.9.0 初年　4.487</title></circle>
+<line x1="649" y1="285" x2="746" y2="303" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="746" cy="303" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>7　0.9.0 初年　2.855</title></circle>
+<line x1="746" y1="303" x2="842" y2="317" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="842" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>8　0.9.0 初年　1.632</title></circle>
+<line x1="842" y1="317" x2="939" y2="303" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="939" cy="303" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>9+　0.9.0 初年　2.875</title></circle>
+<line x1="262" y1="65" x2="292" y2="65" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<text x="300" y="70" font-size="14" font-weight="600">0.9.1 初年</text>
+<circle cx="70" cy="205" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>0　0.9.1 初年　11.558</title></circle>
+<line x1="70" y1="205" x2="167" y2="161" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="167" cy="161" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>1　0.9.1 初年　15.521</title></circle>
+<line x1="167" y1="161" x2="263" y2="144" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="263" cy="144" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2　0.9.1 初年　16.977</title></circle>
+<line x1="263" y1="144" x2="360" y2="165" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="360" cy="165" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>3　0.9.1 初年　15.171</title></circle>
+<line x1="360" y1="165" x2="456" y2="190" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="456" cy="190" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>4　0.9.1 初年　12.898</title></circle>
+<line x1="456" y1="190" x2="553" y2="226" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="553" cy="226" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>5　0.9.1 初年　9.674</title></circle>
+<line x1="553" y1="226" x2="649" y2="258" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="649" cy="258" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>6　0.9.1 初年　6.876</title></circle>
+<line x1="649" y1="258" x2="746" y2="287" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="746" cy="287" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>7　0.9.1 初年　4.235</title></circle>
+<line x1="746" y1="287" x2="842" y2="307" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="842" cy="307" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>8　0.9.1 初年　2.525</title></circle>
+<line x1="842" y1="307" x2="939" y2="284" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="939" cy="284" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>9+　0.9.1 初年　4.565</title></circle>
+<line x1="502" y1="65" x2="532" y2="65" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<text x="540" y="70" font-size="14" font-weight="600">10年目</text>
+<circle cx="70" cy="189" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>0　10年目　12.976</title></circle>
+<line x1="70" y1="189" x2="167" y2="159" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="167" cy="159" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>1　10年目　15.618</title></circle>
+<line x1="167" y1="159" x2="263" y2="148" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="263" cy="148" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2　10年目　16.647</title></circle>
+<line x1="263" y1="148" x2="360" y2="157" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="360" cy="157" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>3　10年目　15.851</title></circle>
+<line x1="360" y1="157" x2="456" y2="193" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="456" cy="193" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>4　10年目　12.646</title></circle>
+<line x1="456" y1="193" x2="553" y2="233" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="553" cy="233" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>5　10年目　9.071</title></circle>
+<line x1="553" y1="233" x2="649" y2="271" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="649" cy="271" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>6　10年目　5.672</title></circle>
+<line x1="649" y1="271" x2="746" y2="290" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="746" cy="290" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>7　10年目　3.963</title></circle>
+<line x1="746" y1="290" x2="842" y2="302" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="842" cy="302" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>8　10年目　2.894</title></circle>
+<line x1="842" y1="302" x2="939" y2="283" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="939" cy="283" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>9+　10年目　4.662</title></circle>
+<line x1="742" y1="65" x2="772" y2="65" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<text x="780" y="70" font-size="14" font-weight="600">16〜20年目</text>
+<circle cx="70" cy="194" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>0　16〜20年目　12.552</title></circle>
+<line x1="70" y1="194" x2="167" y2="149" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="167" cy="149" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>1　16〜20年目　16.527</title></circle>
+<line x1="167" y1="149" x2="263" y2="146" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="263" cy="146" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2　16〜20年目　16.795</title></circle>
+<line x1="263" y1="146" x2="360" y2="166" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="360" cy="166" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>3　16〜20年目　15.07</title></circle>
+<line x1="360" y1="166" x2="456" y2="201" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="456" cy="201" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>4　16〜20年目　11.9</title></circle>
+<line x1="456" y1="201" x2="553" y2="230" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="553" cy="230" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>5　16〜20年目　9.336</title></circle>
+<line x1="553" y1="230" x2="649" y2="267" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="649" cy="267" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>6　16〜20年目　6.049</title></circle>
+<line x1="649" y1="267" x2="746" y2="289" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="746" cy="289" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>7　16〜20年目　4.126</title></circle>
+<line x1="746" y1="289" x2="842" y2="301" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="842" cy="301" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>8　16〜20年目　3.042</title></circle>
+<line x1="842" y1="301" x2="939" y2="283" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="939" cy="283" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>9+　16〜20年目　4.604</title></circle>
+</g></svg>

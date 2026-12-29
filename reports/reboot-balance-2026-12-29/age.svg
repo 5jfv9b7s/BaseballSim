@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 386" role="img" aria-labelledby="title">
+<title id="title">シード9841　16〜20年目の年齢別能力分布（22能力の個人平均）</title>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<g font-family="system-ui,sans-serif" font-size="14" fill="#253854">
+<text x="22" y="33" font-size="20" font-weight="bold">シード9841　16〜20年目の年齢別能力分布（22能力の個人平均）</text>
+<line x1="70" y1="335" x2="939" y2="335" stroke="#ccd7e1" />
+<text x="57" y="340" text-anchor="end">44</text>
+<line x1="70" y1="288" x2="939" y2="288" stroke="#ccd7e1" />
+<text x="57" y="293" text-anchor="end">49.8</text>
+<line x1="70" y1="241" x2="939" y2="241" stroke="#ccd7e1" />
+<text x="57" y="246" text-anchor="end">55.6</text>
+<line x1="70" y1="193" x2="939" y2="193" stroke="#ccd7e1" />
+<text x="57" y="198" text-anchor="end">61.4</text>
+<line x1="70" y1="146" x2="939" y2="146" stroke="#ccd7e1" />
+<text x="57" y="151" text-anchor="end">67.2</text>
+<line x1="70" y1="99" x2="939" y2="99" stroke="#ccd7e1" />
+<text x="57" y="104" text-anchor="end">73</text>
+<text x="70" y="362" text-anchor="middle" font-size="13">18</text>
+<text x="113" y="362" text-anchor="middle" font-size="13">19</text>
+<text x="157" y="362" text-anchor="middle" font-size="13">20</text>
+<text x="200" y="362" text-anchor="middle" font-size="13">21</text>
+<text x="244" y="362" text-anchor="middle" font-size="13">22</text>
+<text x="287" y="362" text-anchor="middle" font-size="13">23</text>
+<text x="331" y="362" text-anchor="middle" font-size="13">24</text>
+<text x="374" y="362" text-anchor="middle" font-size="13">25</text>
+<text x="418" y="362" text-anchor="middle" font-size="13">26</text>
+<text x="461" y="362" text-anchor="middle" font-size="13">27</text>
+<text x="505" y="362" text-anchor="middle" font-size="13">28</text>
+<text x="548" y="362" text-anchor="middle" font-size="13">29</text>
+<text x="591" y="362" text-anchor="middle" font-size="13">30</text>
+<text x="635" y="362" text-anchor="middle" font-size="13">31</text>
+<text x="678" y="362" text-anchor="middle" font-size="13">32</text>
+<text x="722" y="362" text-anchor="middle" font-size="13">33</text>
+<text x="765" y="362" text-anchor="middle" font-size="13">34</text>
+<text x="809" y="362" text-anchor="middle" font-size="13">35</text>
+<text x="852" y="362" text-anchor="middle" font-size="13">36</text>
+<text x="896" y="362" text-anchor="middle" font-size="13">37</text>
+<text x="939" y="362" text-anchor="middle" font-size="13">38</text>
+<line x1="22" y1="65" x2="52" y2="65" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="60" y="70" font-size="14" font-weight="600">10パーセンタイル</text>
+<circle cx="70" cy="320" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>18　10パーセンタイル　45.814</title></circle>
+<line x1="70" y1="320" x2="113" y2="331" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="113" cy="331" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>19　10パーセンタイル　44.512</title></circle>
+<line x1="113" y1="331" x2="157" y2="330" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="157" cy="330" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>20　10パーセンタイル　44.622</title></circle>
+<line x1="157" y1="330" x2="200" y2="323" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="200" cy="323" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>21　10パーセンタイル　45.419</title></circle>
+<line x1="200" y1="323" x2="244" y2="312" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="244" cy="312" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>22　10パーセンタイル　46.785</title></circle>
+<line x1="244" y1="312" x2="287" y2="285" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="287" cy="285" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>23　10パーセンタイル　50.126</title></circle>
+<line x1="287" y1="285" x2="331" y2="275" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="331" cy="275" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>24　10パーセンタイル　51.426</title></circle>
+<line x1="331" y1="275" x2="374" y2="264" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="374" cy="264" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>25　10パーセンタイル　52.68</title></circle>
+<line x1="374" y1="264" x2="418" y2="264" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="418" cy="264" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>26　10パーセンタイル　52.739</title></circle>
+<line x1="418" y1="264" x2="461" y2="249" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="461" cy="249" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>27　10パーセンタイル　54.612</title></circle>
+<line x1="461" y1="249" x2="505" y2="251" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="505" cy="251" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>28　10パーセンタイル　54.264</title></circle>
+<line x1="505" y1="251" x2="548" y2="246" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="548" cy="246" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>29　10パーセンタイル　54.934</title></circle>
+<line x1="548" y1="246" x2="591" y2="248" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="591" cy="248" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>30　10パーセンタイル　54.648</title></circle>
+<line x1="591" y1="248" x2="635" y2="251" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="635" cy="251" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>31　10パーセンタイル　54.327</title></circle>
+<line x1="635" y1="251" x2="678" y2="243" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="678" cy="243" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>32　10パーセンタイル　55.356</title></circle>
+<line x1="678" y1="243" x2="722" y2="233" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="722" cy="233" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>33　10パーセンタイル　56.541</title></circle>
+<line x1="722" y1="233" x2="765" y2="237" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="765" cy="237" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>34　10パーセンタイル　56.074</title></circle>
+<line x1="765" y1="237" x2="809" y2="232" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="809" cy="232" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>35　10パーセンタイル　56.715</title></circle>
+<line x1="809" y1="232" x2="852" y2="239" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="852" cy="239" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>36　10パーセンタイル　55.8</title></circle>
+<line x1="852" y1="239" x2="896" y2="253" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="896" cy="253" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>37　10パーセンタイル　54.114</title></circle>
+<line x1="896" y1="253" x2="939" y2="265" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="939" cy="265" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>38　10パーセンタイル　52.575</title></circle>
+<line x1="342" y1="65" x2="372" y2="65" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<text x="380" y="70" font-size="14" font-weight="600">50パーセンタイル</text>
+<circle cx="70" cy="255" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>18　50パーセンタイル　53.793</title></circle>
+<line x1="70" y1="255" x2="113" y2="241" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="113" cy="241" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>19　50パーセンタイル　55.574</title></circle>
+<line x1="113" y1="241" x2="157" y2="233" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="157" cy="233" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>20　50パーセンタイル　56.541</title></circle>
+<line x1="157" y1="233" x2="200" y2="225" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="200" cy="225" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>21　50パーセンタイル　57.488</title></circle>
+<line x1="200" y1="225" x2="244" y2="214" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="244" cy="214" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>22　50パーセンタイル　58.849</title></circle>
+<line x1="244" y1="214" x2="287" y2="203" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="287" cy="203" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>23　50パーセンタイル　60.279</title></circle>
+<line x1="287" y1="203" x2="331" y2="193" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="331" cy="193" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>24　50パーセンタイル　61.504</title></circle>
+<line x1="331" y1="193" x2="374" y2="188" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="374" cy="188" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>25　50パーセンタイル　62.084</title></circle>
+<line x1="374" y1="188" x2="418" y2="182" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="418" cy="182" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>26　50パーセンタイル　62.756</title></circle>
+<line x1="418" y1="182" x2="461" y2="176" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="461" cy="176" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>27　50パーセンタイル　63.532</title></circle>
+<line x1="461" y1="176" x2="505" y2="171" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="505" cy="171" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>28　50パーセンタイル　64.119</title></circle>
+<line x1="505" y1="171" x2="548" y2="164" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="548" cy="164" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>29　50パーセンタイル　64.984</title></circle>
+<line x1="548" y1="164" x2="591" y2="164" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="591" cy="164" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>30　50パーセンタイル　65.051</title></circle>
+<line x1="591" y1="164" x2="635" y2="167" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="635" cy="167" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>31　50パーセンタイル　64.6</title></circle>
+<line x1="635" y1="167" x2="678" y2="164" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="678" cy="164" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>32　50パーセンタイル　65.02</title></circle>
+<line x1="678" y1="164" x2="722" y2="168" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="722" cy="168" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>33　50パーセンタイル　64.579</title></circle>
+<line x1="722" y1="168" x2="765" y2="170" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="765" cy="170" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>34　50パーセンタイル　64.219</title></circle>
+<line x1="765" y1="170" x2="809" y2="173" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="809" cy="173" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>35　50パーセンタイル　63.906</title></circle>
+<line x1="809" y1="173" x2="852" y2="179" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="852" cy="179" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>36　50パーセンタイル　63.127</title></circle>
+<line x1="852" y1="179" x2="896" y2="187" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="896" cy="187" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>37　50パーセンタイル　62.172</title></circle>
+<line x1="896" y1="187" x2="939" y2="192" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="939" cy="192" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>38　50パーセンタイル　61.607</title></circle>
+<line x1="662" y1="65" x2="692" y2="65" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<text x="700" y="70" font-size="14" font-weight="600">90パーセンタイル</text>
+<circle cx="70" cy="188" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>18　90パーセンタイル　62.065</title></circle>
+<line x1="70" y1="188" x2="113" y2="178" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="113" cy="178" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>19　90パーセンタイル　63.237</title></circle>
+<line x1="113" y1="178" x2="157" y2="174" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="157" cy="174" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>20　90パーセンタイル　63.83</title></circle>
+<line x1="157" y1="174" x2="200" y2="169" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="200" cy="169" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>21　90パーセンタイル　64.338</title></circle>
+<line x1="200" y1="169" x2="244" y2="143" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="244" cy="143" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>22　90パーセンタイル　67.648</title></circle>
+<line x1="244" y1="143" x2="287" y2="133" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="287" cy="133" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>23　90パーセンタイル　68.849</title></circle>
+<line x1="287" y1="133" x2="331" y2="124" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="331" cy="124" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>24　90パーセンタイル　69.918</title></circle>
+<line x1="331" y1="124" x2="374" y2="121" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="374" cy="121" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>25　90パーセンタイル　70.33</title></circle>
+<line x1="374" y1="121" x2="418" y2="119" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="418" cy="119" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>26　90パーセンタイル　70.498</title></circle>
+<line x1="418" y1="119" x2="461" y2="115" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="461" cy="115" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>27　90パーセンタイル　70.987</title></circle>
+<line x1="461" y1="115" x2="505" y2="114" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="505" cy="114" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>28　90パーセンタイル　71.171</title></circle>
+<line x1="505" y1="114" x2="548" y2="109" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="548" cy="109" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>29　90パーセンタイル　71.776</title></circle>
+<line x1="548" y1="109" x2="591" y2="109" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="591" cy="109" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>30　90パーセンタイル　71.714</title></circle>
+<line x1="591" y1="109" x2="635" y2="102" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="635" cy="102" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>31　90パーセンタイル　72.601</title></circle>
+<line x1="635" y1="102" x2="678" y2="102" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="678" cy="102" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>32　90パーセンタイル　72.594</title></circle>
+<line x1="678" y1="102" x2="722" y2="108" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="722" cy="108" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>33　90パーセンタイル　71.927</title></circle>
+<line x1="722" y1="108" x2="765" y2="114" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="765" cy="114" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>34　90パーセンタイル　71.099</title></circle>
+<line x1="765" y1="114" x2="809" y2="121" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="809" cy="121" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>35　90パーセンタイル　70.334</title></circle>
+<line x1="809" y1="121" x2="852" y2="124" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="852" cy="124" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>36　90パーセンタイル　69.981</title></circle>
+<line x1="852" y1="124" x2="896" y2="133" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="896" cy="133" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>37　90パーセンタイル　68.794</title></circle>
+<line x1="896" y1="133" x2="939" y2="134" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="939" cy="134" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>38　90パーセンタイル　68.685</title></circle>
+</g></svg>

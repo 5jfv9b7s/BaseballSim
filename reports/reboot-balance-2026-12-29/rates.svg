@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 386" role="img" aria-labelledby="title">
+<title id="title">シード9841　投打の推移（%）</title>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<g font-family="system-ui,sans-serif" font-size="14" fill="#253854">
+<text x="22" y="33" font-size="20" font-weight="bold">シード9841　投打の推移（%）</text>
+<line x1="70" y1="335" x2="939" y2="335" stroke="#ccd7e1" />
+<text x="57" y="340" text-anchor="end">0</text>
+<line x1="70" y1="288" x2="939" y2="288" stroke="#ccd7e1" />
+<text x="57" y="293" text-anchor="end">5</text>
+<line x1="70" y1="241" x2="939" y2="241" stroke="#ccd7e1" />
+<text x="57" y="246" text-anchor="end">10</text>
+<line x1="70" y1="193" x2="939" y2="193" stroke="#ccd7e1" />
+<text x="57" y="198" text-anchor="end">15</text>
+<line x1="70" y1="146" x2="939" y2="146" stroke="#ccd7e1" />
+<text x="57" y="151" text-anchor="end">20</text>
+<line x1="70" y1="99" x2="939" y2="99" stroke="#ccd7e1" />
+<text x="57" y="104" text-anchor="end">25</text>
+<text x="70" y="362" text-anchor="middle" font-size="13">2026</text>
+<text x="116" y="362" text-anchor="middle" font-size="13">2027</text>
+<text x="161" y="362" text-anchor="middle" font-size="13">2028</text>
+<text x="207" y="362" text-anchor="middle" font-size="13">2029</text>
+<text x="253" y="362" text-anchor="middle" font-size="13">2030</text>
+<text x="299" y="362" text-anchor="middle" font-size="13">2031</text>
+<text x="344" y="362" text-anchor="middle" font-size="13">2032</text>
+<text x="390" y="362" text-anchor="middle" font-size="13">2033</text>
+<text x="436" y="362" text-anchor="middle" font-size="13">2034</text>
+<text x="482" y="362" text-anchor="middle" font-size="13">2035</text>
+<text x="527" y="362" text-anchor="middle" font-size="13">2036</text>
+<text x="573" y="362" text-anchor="middle" font-size="13">2037</text>
+<text x="619" y="362" text-anchor="middle" font-size="13">2038</text>
+<text x="665" y="362" text-anchor="middle" font-size="13">2039</text>
+<text x="710" y="362" text-anchor="middle" font-size="13">2040</text>
+<text x="756" y="362" text-anchor="middle" font-size="13">2041</text>
+<text x="802" y="362" text-anchor="middle" font-size="13">2042</text>
+<text x="848" y="362" text-anchor="middle" font-size="13">2043</text>
+<text x="893" y="362" text-anchor="middle" font-size="13">2044</text>
+<text x="939" y="362" text-anchor="middle" font-size="13">2045</text>
+<line x1="22" y1="65" x2="52" y2="65" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="60" y="70" font-size="14" font-weight="600">打率</text>
+<circle cx="70" cy="100" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2026　打率　24.86</title></circle>
+<line x1="70" y1="100" x2="116" y2="99" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="116" cy="99" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2027　打率　24.95</title></circle>
+<line x1="116" y1="99" x2="161" y2="105" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="161" cy="105" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2028　打率　24.36</title></circle>
+<line x1="161" y1="105" x2="207" y2="103" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="207" cy="103" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2029　打率　24.56</title></circle>
+<line x1="207" y1="103" x2="253" y2="106" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="253" cy="106" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2030　打率　24.23</title></circle>
+<line x1="253" y1="106" x2="299" y2="108" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="299" cy="108" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2031　打率　24.05</title></circle>
+<line x1="299" y1="108" x2="344" y2="106" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="344" cy="106" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2032　打率　24.24</title></circle>
+<line x1="344" y1="106" x2="390" y2="102" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="390" cy="102" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2033　打率　24.66</title></circle>
+<line x1="390" y1="102" x2="436" y2="108" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="436" cy="108" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2034　打率　24.06</title></circle>
+<line x1="436" y1="108" x2="482" y2="106" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="482" cy="106" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2035　打率　24.26</title></circle>
+<line x1="482" y1="106" x2="527" y2="107" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="527" cy="107" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2036　打率　24.1</title></circle>
+<line x1="527" y1="107" x2="573" y2="102" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="573" cy="102" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2037　打率　24.66</title></circle>
+<line x1="573" y1="102" x2="619" y2="103" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="619" cy="103" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2038　打率　24.53</title></circle>
+<line x1="619" y1="103" x2="665" y2="108" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="665" cy="108" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2039　打率　24.06</title></circle>
+<line x1="665" y1="108" x2="710" y2="107" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="710" cy="107" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2040　打率　24.12</title></circle>
+<line x1="710" y1="107" x2="756" y2="105" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="756" cy="105" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2041　打率　24.41</title></circle>
+<line x1="756" y1="105" x2="802" y2="105" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="802" cy="105" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2042　打率　24.35</title></circle>
+<line x1="802" y1="105" x2="848" y2="107" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="848" cy="107" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2043　打率　24.14</title></circle>
+<line x1="848" y1="107" x2="893" y2="107" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="893" cy="107" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2044　打率　24.16</title></circle>
+<line x1="893" y1="107" x2="939" y2="107" stroke="#037874" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="939" cy="107" r="3.6" stroke="#fff" stroke-width="1" fill="#037874"><title>2045　打率　24.2</title></circle>
+<line x1="262" y1="65" x2="292" y2="65" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<text x="300" y="70" font-size="14" font-weight="600">三振率</text>
+<circle cx="70" cy="154" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2026　三振率　19.13</title></circle>
+<line x1="70" y1="154" x2="116" y2="154" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="116" cy="154" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2027　三振率　19.22</title></circle>
+<line x1="116" y1="154" x2="161" y2="154" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="161" cy="154" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2028　三振率　19.21</title></circle>
+<line x1="161" y1="154" x2="207" y2="152" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="207" cy="152" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2029　三振率　19.37</title></circle>
+<line x1="207" y1="152" x2="253" y2="153" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="253" cy="153" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2030　三振率　19.3</title></circle>
+<line x1="253" y1="153" x2="299" y2="156" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="299" cy="156" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2031　三振率　18.93</title></circle>
+<line x1="299" y1="156" x2="344" y2="154" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="344" cy="154" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2032　三振率　19.18</title></circle>
+<line x1="344" y1="154" x2="390" y2="154" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="390" cy="154" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2033　三振率　19.16</title></circle>
+<line x1="390" y1="154" x2="436" y2="154" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="436" cy="154" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2034　三振率　19.21</title></circle>
+<line x1="436" y1="154" x2="482" y2="156" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="482" cy="156" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2035　三振率　18.99</title></circle>
+<line x1="482" y1="156" x2="527" y2="153" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="527" cy="153" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2036　三振率　19.23</title></circle>
+<line x1="527" y1="153" x2="573" y2="154" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="573" cy="154" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2037　三振率　19.18</title></circle>
+<line x1="573" y1="154" x2="619" y2="157" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="619" cy="157" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2038　三振率　18.87</title></circle>
+<line x1="619" y1="157" x2="665" y2="151" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="665" cy="151" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2039　三振率　19.48</title></circle>
+<line x1="665" y1="151" x2="710" y2="145" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="710" cy="145" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2040　三振率　20.11</title></circle>
+<line x1="710" y1="145" x2="756" y2="144" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="756" cy="144" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2041　三振率　20.23</title></circle>
+<line x1="756" y1="144" x2="802" y2="143" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="802" cy="143" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2042　三振率　20.35</title></circle>
+<line x1="802" y1="143" x2="848" y2="145" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="848" cy="145" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2043　三振率　20.08</title></circle>
+<line x1="848" y1="145" x2="893" y2="139" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="893" cy="139" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2044　三振率　20.78</title></circle>
+<line x1="893" y1="139" x2="939" y2="142" stroke="#2458b5" stroke-width="2.6" stroke-dasharray="8 3"/>
+<circle cx="939" cy="142" r="3.6" stroke="#fff" stroke-width="1" fill="#2458b5"><title>2045　三振率　20.44</title></circle>
+<line x1="502" y1="65" x2="532" y2="65" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<text x="540" y="70" font-size="14" font-weight="600">四球率</text>
+<circle cx="70" cy="264" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2026　四球率　7.53</title></circle>
+<line x1="70" y1="264" x2="116" y2="261" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="116" cy="261" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2027　四球率　7.79</title></circle>
+<line x1="116" y1="261" x2="161" y2="263" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="161" cy="263" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2028　四球率　7.65</title></circle>
+<line x1="161" y1="263" x2="207" y2="265" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="207" cy="265" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2029　四球率　7.44</title></circle>
+<line x1="207" y1="265" x2="253" y2="264" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="253" cy="264" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2030　四球率　7.5</title></circle>
+<line x1="253" y1="264" x2="299" y2="266" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="299" cy="266" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2031　四球率　7.28</title></circle>
+<line x1="299" y1="266" x2="344" y2="265" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="344" cy="265" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2032　四球率　7.38</title></circle>
+<line x1="344" y1="265" x2="390" y2="266" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="390" cy="266" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2033　四球率　7.36</title></circle>
+<line x1="390" y1="266" x2="436" y2="266" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="436" cy="266" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2034　四球率　7.26</title></circle>
+<line x1="436" y1="266" x2="482" y2="265" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="482" cy="265" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2035　四球率　7.42</title></circle>
+<line x1="482" y1="265" x2="527" y2="267" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="527" cy="267" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2036　四球率　7.17</title></circle>
+<line x1="527" y1="267" x2="573" y2="265" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="573" cy="265" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2037　四球率　7.38</title></circle>
+<line x1="573" y1="265" x2="619" y2="265" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="619" cy="265" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2038　四球率　7.37</title></circle>
+<line x1="619" y1="265" x2="665" y2="267" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="665" cy="267" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2039　四球率　7.18</title></circle>
+<line x1="665" y1="267" x2="710" y2="268" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="710" cy="268" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2040　四球率　7.1</title></circle>
+<line x1="710" y1="268" x2="756" y2="266" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="756" cy="266" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2041　四球率　7.3</title></circle>
+<line x1="756" y1="266" x2="802" y2="265" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="802" cy="265" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2042　四球率　7.46</title></circle>
+<line x1="802" y1="265" x2="848" y2="267" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="848" cy="267" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2043　四球率　7.2</title></circle>
+<line x1="848" y1="267" x2="893" y2="264" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="893" cy="264" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2044　四球率　7.51</title></circle>
+<line x1="893" y1="264" x2="939" y2="266" stroke="#a5481b" stroke-width="2.6" stroke-dasharray="2 3"/>
+<circle cx="939" cy="266" r="3.6" stroke="#fff" stroke-width="1" fill="#a5481b"><title>2045　四球率　7.32</title></circle>
+<line x1="742" y1="65" x2="772" y2="65" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<text x="780" y="70" font-size="14" font-weight="600">本塁打 / 打席</text>
+<circle cx="70" cy="316" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2026　本塁打 / 打席　1.966</title></circle>
+<line x1="70" y1="316" x2="116" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="116" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2027　本塁打 / 打席　1.92</title></circle>
+<line x1="116" y1="317" x2="161" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="161" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2028　本塁打 / 打席　1.869</title></circle>
+<line x1="161" y1="317" x2="207" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="207" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2029　本塁打 / 打席　1.858</title></circle>
+<line x1="207" y1="317" x2="253" y2="319" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="253" cy="319" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2030　本塁打 / 打席　1.714</title></circle>
+<line x1="253" y1="319" x2="299" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="299" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2031　本塁打 / 打席　1.877</title></circle>
+<line x1="299" y1="317" x2="344" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="344" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2032　本塁打 / 打席　1.871</title></circle>
+<line x1="344" y1="317" x2="390" y2="316" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="390" cy="316" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2033　本塁打 / 打席　2.011</title></circle>
+<line x1="390" y1="316" x2="436" y2="318" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="436" cy="318" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2034　本塁打 / 打席　1.837</title></circle>
+<line x1="436" y1="318" x2="482" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="482" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2035　本塁打 / 打席　1.948</title></circle>
+<line x1="482" y1="317" x2="527" y2="316" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="527" cy="316" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2036　本塁打 / 打席　1.989</title></circle>
+<line x1="527" y1="316" x2="573" y2="315" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="573" cy="315" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2037　本塁打 / 打席　2.155</title></circle>
+<line x1="573" y1="315" x2="619" y2="314" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="619" cy="314" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2038　本塁打 / 打席　2.195</title></circle>
+<line x1="619" y1="314" x2="665" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="665" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2039　本塁打 / 打席　1.881</title></circle>
+<line x1="665" y1="317" x2="710" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="710" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2040　本塁打 / 打席　1.927</title></circle>
+<line x1="710" y1="317" x2="756" y2="318" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="756" cy="318" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2041　本塁打 / 打席　1.796</title></circle>
+<line x1="756" y1="318" x2="802" y2="316" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="802" cy="316" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2042　本塁打 / 打席　1.975</title></circle>
+<line x1="802" y1="316" x2="848" y2="318" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="848" cy="318" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2043　本塁打 / 打席　1.803</title></circle>
+<line x1="848" y1="318" x2="893" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="893" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2044　本塁打 / 打席　1.857</title></circle>
+<line x1="893" y1="317" x2="939" y2="317" stroke="#942858" stroke-width="2.6" stroke-dasharray="11 3 2 3"/>
+<circle cx="939" cy="317" r="3.6" stroke="#fff" stroke-width="1" fill="#942858"><title>2045　本塁打 / 打席　1.922</title></circle>
+</g></svg>

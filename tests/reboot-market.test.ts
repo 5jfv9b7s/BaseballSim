@@ -346,3 +346,25 @@ test('トレード回答期限と7月31日で停止し、最終日の契約回�
   const opted = newMarket(career);
   assert.ok(opted.market);
 });
+
+test('同日の自由契約選手の再契約で、本人を海外候補として再度獲得しない', () => {
+  const c = initial(),
+    m = c.market!,
+    id = c.controlledClubId;
+  m.auto = true;
+  m.rules.pay.accept = 0;
+  m.rules.fa.move = 1;
+  const free = members(c, id)
+    .filter((p) => p.pitches.length && c.management!.players[p.playerId]!.level === 'farm')
+    .slice(0, 2);
+  assert.equal(free.length, 2);
+  for (const p of free) move(c, p, null, 'release');
+  fix(c, [id]);
+  assert.equal(m.overseas.length, 0);
+  marketDate(c);
+  assert.equal(m.log.filter((v) => v.reason === 'free').length, 1);
+  assert.equal(m.log.filter((v) => v.reason === 'foreign').length, 0);
+  assert.equal(free.filter((p) => p.clubId === id).length, 1);
+  assert.equal(new Set(c.players.map((p) => p.playerId)).size, c.players.length);
+  validateCareer(c);
+});

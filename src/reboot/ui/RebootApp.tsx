@@ -370,7 +370,7 @@ export default function RebootApp() {
             <p>
               編成を変え、若手を育て、年度を越えて記録を振り返る。
               <br />
-              通常日程 0.9.0　12球団・春季キャンプから日本一へ
+              通常日程 0.9.1　12球団・春季キャンプから日本一へ
             </p>
             <div className="r-start-fields">
               <label>

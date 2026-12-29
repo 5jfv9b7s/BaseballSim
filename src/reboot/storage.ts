@@ -220,7 +220,7 @@ type Season = Career['season'];
 type SeasonRef = { ref: string; year: number; current: boolean; summary?: string };
 const compactSeasons = new WeakMap<Season, Season>();
 const summaryBlocks = new WeakMap<Season, Block>();
-function compact(season: Season, fullRef: string): Season {
+export function compact(season: Season, fullRef: string): Season {
   const project = (games: Season['games']) =>
     games.map((g) => {
       ensure(g.result, '過年度に未完了の試合があります。');

@@ -1,3 +1,4 @@
+import { injuryFactor } from './balance.ts';
 import { stage } from './cycle.ts';
 import { workload } from './substitutions.ts';
 import { usesSelection } from '../../config/reboot/pennant.ts';
@@ -180,7 +181,8 @@ export function finishPennantDay(
       if (
         draw.value <
         (cfg.injuryBaseChance + (cfg.injuryFatigueChance * p.fatigueMilli) / 100000) *
-          ((loads.get(p.playerId) ?? 1000) / 1000)
+          ((loads.get(p.playerId) ?? 1000) / 1000) *
+          injuryFactor(c, p.abilities['physical.injuryResistance'].valueMilli)
       ) {
         const duration = nextRandom(c.pennant.healthRng);
         c.pennant.healthRng = duration.state;

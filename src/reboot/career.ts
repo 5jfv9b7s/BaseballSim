@@ -1,3 +1,4 @@
+import { netRevenue, settingsFor, validateBalance, learningRate } from './balance.ts';
 import { addEvents, stage, copyCalendar, validateCycle } from './cycle.ts';
 import { trainCamp, seasonAwakenings } from './camp.ts';
 import { eventContext, selectStars, recordCalendarGame } from './events.ts';
@@ -312,7 +313,16 @@ export function fixtureFor(
   const fixture: GameFixture = {
     initialDatasetVersion: 'game-fixture-v2',
     teams,
-    players: players.map(asGamePlayer),
+    ...(c.balance ? { fieldModel: c.balance.field } : {}),
+    players: players.map((p) =>
+      c.balance
+        ? {
+            ...asGamePlayer(p),
+            throwingMilli: p.abilities['fielding.throwing'].valueMilli,
+            baserunningMilli: p.abilities['running.baserunning'].valueMilli,
+          }
+        : asGamePlayer(p),
+    ),
     pitches: players.flatMap((p) => p.pitches),
     pitchProfiles: c.pitchProfiles,
     clubs: Object.values(teams).map((t) => ({
@@ -380,8 +390,15 @@ export async function playGame(
     scheduledSeed(c.seed, scheduled.gameId),
     fixtureFor(context, scheduled, selections),
     'game-prototype-v11',
-    c.matchConfig,
-    c.errorConfig,
+    settingsFor(c, scheduled.competition === 'farm'),
+    c.balance
+      ? {
+          ...c.errorConfig,
+          baseProbability:
+            scheduled.competition === 'farm' ? c.balance.errors.farm : c.balance.errors.first,
+          inabilityProbability: c.balance.errors.scale,
+        }
+      : c.errorConfig,
   );
   if (scheduled.extraRule) record.state.extraRule = scheduled.extraRule;
   if (scheduled.competition) record.competition = scheduled.competition;
@@ -424,7 +441,7 @@ export async function playGame(
   finalizeGame(record, !!c.annual);
   return { gameId: scheduled.gameId, record };
 }
-function growDaily(
+export function growDaily(
   c: Career,
   date: string,
   blocks: GameBlock[],
@@ -493,19 +510,35 @@ function growDaily(
             : 'technique';
       if (age > p.growthPeaks[group]) continue;
       const focused = code.startsWith(p.training === 'pitching' ? 'pitching.' : p.training + '.');
-      const gain = Math.round(growth * (0.5 + talent) * (focused ? 1.5 : 0.5));
+      const g = c.balance?.growth;
+      const remaining = p.growthPeaks[group] - age;
+      const curve = !g
+        ? 1
+        : remaining >= g.earlyYears
+          ? g.earlyFactor
+          : remaining < g.lateYears
+            ? g.lateFactor
+            : 1;
+      const gain = Math.round(
+        growth *
+          (0.5 + talent) *
+          (focused ? 1.5 : 0.5) *
+          curve *
+          learningRate(c, ability.valueMilli),
+      );
       ability.valueMilli = Math.min(ability.ceilingMilli, ability.valueMilli + gain);
     }
     if (p.training === 'pitching' && (!annual || age <= p.growthPeaks.technique))
       for (const pitch of p.pitches) {
-        const delta = Math.round(growth * (0.5 + talent) * (annual ? 1.5 : 1));
+        const gain = growth * (0.5 + talent) * (annual ? 1.5 : 1);
         pitch.control.valueMilli = Math.min(
           pitch.control.ceilingMilli,
-          pitch.control.valueMilli + delta,
+          pitch.control.valueMilli + Math.round(gain * learningRate(c, pitch.control.valueMilli)),
         );
         pitch.repeatability.valueMilli = Math.min(
           pitch.repeatability.ceilingMilli,
-          pitch.repeatability.valueMilli + delta,
+          pitch.repeatability.valueMilli +
+            Math.round(gain * learningRate(c, pitch.repeatability.valueMilli)),
         );
       }
   }
@@ -779,10 +812,11 @@ export function closeSeason(c: Career): void {
     startOffseason(c);
   }
   for (const club of c.clubs) {
-    const amount =
+    const gross =
       c.rules.annualBaseRevenueYen +
       c.season.games.filter((g) => g.homeClubId === club.clubId).length *
         c.rules.homeGameRevenueYen;
+    const amount = netRevenue(c, club, gross);
     club.cashYen += amount;
     c.transactions.push({
       year: c.season.year,
@@ -881,12 +915,17 @@ export function rollover(current: Career, year: number, salaries: Record<string,
       const beyond = Math.max(0, age - p.growthPeaks[group]);
       a.valueMilli = Math.max(
         0,
-        a.valueMilli - Math.round(c.rules.annualDeclineMilli * Math.min(2, beyond / 5)),
+        a.valueMilli -
+          Math.round(
+            c.rules.annualDeclineMilli * Math.min(2, beyond / 5) * (c.balance?.growth[group] ?? 1),
+          ),
       );
     }
     if (usesAnnualGrowth(c.pennant?.config)) {
       const decline = Math.round(
-        c.rules.annualDeclineMilli * Math.min(2, Math.max(0, age - p.growthPeaks.technique) / 5),
+        c.rules.annualDeclineMilli *
+          Math.min(2, Math.max(0, age - p.growthPeaks.technique) / 5) *
+          (c.balance?.growth.technique ?? 1),
       );
       for (const pitch of p.pitches)
         for (const ability of [pitch.control, pitch.repeatability])
@@ -924,6 +963,7 @@ export function changeLineup(current: Career, slot: number, playerId: string): C
   return c;
 }
 export function validateCareer(c: Career): void {
+  validateBalance(c);
   if (c.annual) validateTournament(c.season);
   validateCycle(c);
   ensure(

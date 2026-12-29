@@ -21,18 +21,22 @@ export default function Analysis({
   p,
   initialPeriod,
   initialLevel,
+  compare = false,
 }: {
   c: Career;
   p: CareerPlayer;
   initialPeriod?: Period;
   initialLevel?: Scope;
+  compare?: boolean;
 }) {
   const [period, setPeriod] = useState<Period>(
     initialPeriod ??
       (c.season.dayIndex === 0 && c.archives.length ? c.archives.at(-1)!.year : c.season.year),
   );
   const [level, setLevel] = useState<Scope>(initialLevel ?? 'first');
-  const [tab, select] = useState<(typeof tabs)[number]>(p.pitches.length ? '投手' : '打者');
+  const [tab, select] = useState<(typeof tabs)[number]>(
+    compare ? '選手比較' : p.pitches.length ? '投手' : '打者',
+  );
   const [refresh, rebuild] = useState(0);
   const raw = tab !== '球団分析' && tab !== '選手比較';
   const [reply, setReply] = useState<Reply>();
@@ -137,7 +141,7 @@ export default function Analysis({
   return (
     <section className="dx" aria-label="詳細データ分析">
       <div className="dx-title">
-        <b>DATA LAB</b>
+        <b>詳細分析</b>
         <strong>{playerName(p)}</strong>
         <select
           aria-label="分析対象大会"
@@ -188,16 +192,36 @@ export default function Analysis({
                 ' ms'
               : '読み込み中　' + (data?.progress ?? 0) + ' / ' + (q?.refs.length ?? 0))}
           {!result && !data?.error ? (
-            <progress max={q?.refs.length || 1} value={data?.progress ?? 0} />
+            <>
+              <progress
+                aria-label="出場試合の読込"
+                max={q?.refs.length || 1}
+                value={data?.progress ?? 0}
+              />
+              <button
+                onClick={() => {
+                  const seq = ++serial;
+                  if (worker) {
+                    worker.onmessage = null;
+                    worker.postMessage({ seq });
+                  }
+                  setReply({ seq, error: '集計を中断しました。保存記録は変わりません。' });
+                }}
+              >
+                中断
+              </button>
+            </>
           ) : (
             <button
               onClick={() => {
-                worker?.terminate();
-                worker = undefined;
+                if (!data?.error?.includes('中断')) {
+                  worker?.terminate();
+                  worker = undefined;
+                }
                 rebuild((x) => x + 1);
               }}
             >
-              再集計
+              {data?.error?.includes('中断') ? '再開' : '再集計'}
             </button>
           )}
         </div>

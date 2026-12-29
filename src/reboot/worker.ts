@@ -135,17 +135,25 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
     );
     receipts.add(request.requestId);
     if (request.kind === 'export' || request.kind === 'import' || request.kind === 'convert') {
+      const report = (done: number, total: number) =>
+        postMessage({
+          kind: 'transfer-progress',
+          requestId: request.requestId,
+          revision,
+          done,
+          total,
+        });
       const transfer = await import('./portable.ts');
       const extra: Pick<RebootResponse, 'backup' | 'notice'> = {};
       if (request.kind === 'export') {
-        extra.backup = await transfer.exportSlot(request.careerId, request.slot);
+        extra.backup = await transfer.exportSlot(request.careerId, request.slot, report);
         extra.notice = 'バックアップのダウンロードを開始しました。';
       } else {
         ensure(!unsaved, '未保存の変更を先に保存してください。');
         const added =
           request.kind === 'import'
-            ? await transfer.importSlot(request.file)
-            : await transfer.convertSlot(request.careerId, request.slot);
+            ? await transfer.importSlot(request.file, report)
+            : await transfer.convertSlot(request.careerId, request.slot, report);
         extra.notice =
           '保存を追加しました。ID ' +
           added.career.careerId.slice(0, 8) +

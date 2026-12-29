@@ -64,7 +64,11 @@ export async function inspectStorage(signal?: AbortSignal) {
 }
 
 /** 1枠の参照閉包だけを書き出す。長期保存をbase64や巨大なJSON文字列に展開しない。 */
-export async function exportSlot(careerId: string, slot: SaveSlot) {
+export async function exportSlot(
+  careerId: string,
+  slot: SaveSlot,
+  progress?: (done: number, total: number) => void,
+) {
   const db = database();
   try {
     const entry = await db.save_slots.get(careerId + ':' + slot);
@@ -80,6 +84,7 @@ export async function exportSlot(careerId: string, slot: SaveSlot) {
         entries.push({ ...meta, size: payload.size });
         parts.push(payload);
       }
+      progress?.(parts.length, snapshot.blockRefs.length);
     }
     const header: Header = {
       version: 'pennant-backup-v1',

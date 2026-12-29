@@ -172,7 +172,7 @@ export function DraftRoom({
     >
       <header className="rd-head">
         <div>
-          <small>{d.year}　／　OFF SEASON</small>
+          <small>{d.year}　／　オフシーズン</small>
           <h1>{banner}</h1>
         </div>
         <ol>
@@ -192,7 +192,8 @@ export function DraftRoom({
           <b>{club.name}</b>
         </span>
         <span>
-          来季 <b>{players.length + additions.length}</b> / {limits.roster}人
+          来季 <b>{players.length + additions.length}</b> / {limits.roster}人　残り{' '}
+          {Math.max(0, room)}枠
         </span>
         <span>
           交渉権 <b>{rights.length}</b>人

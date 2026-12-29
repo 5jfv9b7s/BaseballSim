@@ -96,6 +96,8 @@ function List({
   selected: string;
   extra?: (p: CareerPlayer) => ReactNode;
 }) {
+  const [order, setOrder] = useState('標準');
+  const pay = (p: CareerPlayer) => (p.clubId ? salary(p) : asking(p));
   const [pos, setPos] = useState(''),
     [filter, setFilter] = useState('');
   const filtered = items.filter(
@@ -103,6 +105,12 @@ function List({
       (!pos || title(p) === pos) &&
       playerName(p).replaceAll(' ', '').includes(filter.trim().replaceAll(' ', '')),
   );
+  if (order === '若い順')
+    filtered.sort((a, b) => b.profile.birthDate.localeCompare(a.profile.birthDate));
+  if (order === '年俸順') filtered.sort((a, b) => pay(a) - pay(b));
+  const [pinned, pin] = useState('');
+  const compare = items.find((p) => p.playerId === pinned),
+    current = items.find((p) => p.playerId === selected);
   return (
     <section className="fm-list">
       <div className="fm-row">
@@ -125,8 +133,60 @@ function List({
             </option>
           ))}
         </select>
+        <select
+          aria-label="候補の並べ替え"
+          value={order}
+          onChange={(e) => setOrder(e.target.value)}
+        >
+          {['標準', '若い順', '年俸順'].map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
         <b>{filtered.length}人</b>
+        <button disabled={!current && !compare} onClick={() => pin(compare ? '' : selected)}>
+          {compare ? '比較解除' : '比較に固定'}
+        </button>
       </div>
+      {compare && current && (
+        <div className="ux-comparison">
+          <table>
+            <thead>
+              <tr>
+                <th>能力・年俸</th>
+                <th>{playerName(compare)}</th>
+                <th>{playerName(current)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>年俸・希望額</th>
+                <td>{money(pay(compare))}</td>
+                <td>{money(pay(current))}</td>
+              </tr>
+              {(
+                [
+                  'physical.stamina',
+                  'batting.contactVsRight',
+                  'batting.powerVsRight',
+                  'running.speed',
+                  'fielding.range',
+                ] as const
+              ).map((k) => (
+                <tr key={k}>
+                  <th>{COMMON_ABILITIES[k]}</th>
+                  {[compare, current].map((v, i) => (
+                    <td key={i}>
+                      <meter max="120000" value={v.abilities[k].valueMilli} />{' '}
+                      {Math.floor(v.abilities[k].valueMilli / 1000)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!filtered.length && <p>候補がいません。検索条件を確認してください。</p>}
       <div className="fm-scroll">
         {filtered.map((p) => (
           <button
@@ -765,6 +825,24 @@ export function FrontOffice(props: Props) {
           {m.history.at(-1)?.text ?? '所属人数・年俸負担を確認して交渉できます。'}
         </span>
       </div>
+      <div className="ux-signing">
+        <strong>
+          支配下 残り {c.draftConfig!.limits.roster - members(c, c.controlledClubId).length}枠
+        </strong>
+        <span>
+          {tab === 'トレード'
+            ? m.proposal
+              ? '届いた提案を確認し、合意・対案・拒否を選択'
+              : '空き枠 → 選手選択 → 金銭・成立見込み → 申込'
+            : tab === '海外調査'
+              ? '調査条件 → 日程進行 → 発見選手への提示'
+              : tab === '自由契約'
+                ? '候補を比較 → 年俸と年数を提示 → 選手の回答'
+                : tab === '方針・契約'
+                  ? '選手ごとの放出方針と契約内容を確認'
+                  : '移籍・交渉の履歴'}
+        </span>
+      </div>
       {tab === 'トレード' ? (
         <Trades
           key={m.attempts.length + ':' + m.log.length + ':' + String(!!m.proposal)}
@@ -939,7 +1017,12 @@ export function WinterOffice({
                     items.filter((q) => w.terms[q.playerId] || guaranteed(q, c.season.year + 1))
                       .length
                   }{' '}
-                  / {items.length}人
+                  / {items.length}人　未更改{' '}
+                  {
+                    items.filter((q) => !w.terms[q.playerId] && !guaranteed(q, c.season.year + 1))
+                      .length
+                  }
+                  人
                 </strong>
               )}
             </div>

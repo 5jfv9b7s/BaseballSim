@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.9.1';
+export const REBOOT_VERSION = 'reboot-prototype-0.9.2';
 export interface CareerPlayer {
   foreign?: boolean;
   exemptYear?: number;
@@ -91,6 +91,8 @@ export interface CareerSeason {
   winter?: import('./market-types.ts').Winter;
   /** 過年度の表示用。原本は別の年度ブロックから取得する。 */
   summary?: {
+    /** 出場した試合だけの添字を一文字ずつ記録。0.9.1以前は年度原本から抽出。 */
+    appearances?: Record<'first' | 'farm', Record<string, string>>;
     fullRef: string;
     summaryRef?: string;
     first: import('./records.ts').PlayerRecord[];

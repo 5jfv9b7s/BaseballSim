@@ -96,7 +96,7 @@ try {
     const begin = performance.now();
     await fn();
     await dx.locator('.dx-heat button:not(:disabled)').first().waitFor();
-    await dx.locator('.dx-status button').waitFor();
+    await dx.getByRole('button', { name: '再集計' }).waitFor();
     await page.evaluate(
       () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
     );
@@ -131,8 +131,33 @@ try {
     await timed(mode, 'career-cache', () => select.selectOption('career'));
     await click('能力');
   }
+  // 旧10年保存を実ブラウザーで手動保存・再読込・ファイル退避。
+  const system = async () =>
+    page
+      .getByRole('navigation')
+      .getByRole('button', { name: /セーブ/ })
+      .first()
+      .click();
+  await system();
+  await click('現在のプレイを手動保存');
+  await page.locator('.r-loading').waitFor({ state: 'hidden' });
+  await click(/^手動保存 /);
+  await page.locator('.r-loading').waitFor({ state: 'hidden' });
+  if (!(await page.locator('.r-save-slot').count())) await system();
+  const start = Date.now();
+  const download = page.waitForEvent('download', { timeout: 300000 });
+  await page
+    .locator('.r-save-slot')
+    .filter({ hasText: '手動保存' })
+    .first()
+    .getByText('エクスポート')
+    .click();
+  const path = await (await download).path();
+  const bytes = (await (await import('node:fs/promises')).stat(path)).size;
+  console.log('backup', bytes, Date.now() - start);
+  assert.ok(bytes > 500 * 1024 * 1024);
   assert.deepEqual(errors, []);
-  await writeFile(resolve(root, 'edge9.json'), JSON.stringify({ load, log, errors }, null, 2));
+  await writeFile(resolve(root, 'edge92.json'), JSON.stringify({ load, log, errors }, null, 2));
 } catch (e) {
   console.error(e);
   await page.screenshot({ path: resolve(root, 'analysis-ten-error.png') }).catch(() => {});

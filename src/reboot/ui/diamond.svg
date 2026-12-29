@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 440" fill="none">
+ <defs>
+  <pattern id="mow" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="28" height="56" fill="#c6ffe3" fill-opacity=".065"/>
+  </pattern>
+  <linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#338c84"/><stop offset="1" stop-color="#123e4a"/></linearGradient>
+ </defs>
+ <path d="M240 420 3 180Q-4 104 112 44Q240 -15 368 44Q484 104 477 180Z" fill="#061f34" stroke="#9cd1ce" stroke-opacity=".38" stroke-width="2"/>
+ <path d="M240 400 19 179Q18 104 119 58Q240 1 361 58Q462 104 461 179Z" fill="url(#lawn)" stroke="#e7bd80" stroke-opacity=".65" stroke-width="7"/>
+ <path d="M240 400 19 179Q18 104 119 58Q240 1 361 58Q462 104 461 179Z" fill="url(#mow)"/>
+ <path d="M240 400 102 262Q240 135 378 262Z" fill="#ba8965"/>
+ <path d="M240 378 152 290 240 202 328 290Z" fill="#20736b"/>
+ <path d="M240 400 19 179M240 400 461 179M140 300l100-100 100 100" stroke="#edffff" stroke-width="2.5"/>
+ <circle cx="240" cy="296" r="16" fill="#cd956e"/>
+ <path d="M234 296h12" stroke="#fff" stroke-width="3"/>
+ <circle cx="240" cy="397" r="21" fill="#b78564"/>
+ <path d="M232 393h16v8l-8 6-8-6zM139 294l7 7-7 7-7-7zM240 193l7 7-7 7-7-7zM341 294l7 7-7 7-7-7z" fill="#fff"/>
+ <path d="M52 188 Q240 -62 428 188" stroke="#e5ffff" stroke-opacity=".33" stroke-dasharray="4 8"/>
+</svg>

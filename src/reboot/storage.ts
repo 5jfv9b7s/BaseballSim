@@ -220,6 +220,22 @@ type Season = Career['season'];
 type SeasonRef = { ref: string; year: number; current: boolean; summary?: string };
 const compactSeasons = new WeakMap<Season, Season>();
 const summaryBlocks = new WeakMap<Season, Block>();
+function appearanceIndex(games: Season['games']) {
+  const rows: Record<string, string> = Object.create(null);
+  for (const [i, g] of games.entries()) {
+    const result = g.result!;
+    const ids = new Set(
+      result.batting
+        .filter((b) => b.starts || b.substitutions || b.plateAppearances || b.runs)
+        .map((b) => b.playerId),
+    );
+    for (const p of result.pitching)
+      if (p.pitches || p.outsRecorded || p.battersFaced) ids.add(p.playerId);
+    for (const f of result.fielding ?? []) if (f.gamesAtPosition) ids.add(f.playerId);
+    for (const id of ids) rows[id] = (rows[id] ?? '') + String.fromCharCode(0x100 + i);
+  }
+  return rows;
+}
 export function compact(season: Season, fullRef: string): Season {
   const project = (games: Season['games']) =>
     games.map((g) => {
@@ -235,7 +251,15 @@ export function compact(season: Season, fullRef: string): Season {
     ...season,
     games: project(season.games),
     ...(season.farmGames ? { farmGames: project(season.farmGames) } : {}),
-    summary: { fullRef, first, farm },
+    summary: {
+      fullRef,
+      first,
+      farm,
+      appearances: {
+        first: appearanceIndex(season.games),
+        farm: appearanceIndex(season.farmGames ?? []),
+      },
+    },
   };
 }
 /** 初回の年度更新直後も、過年度を毎回画面に転送しない。 */

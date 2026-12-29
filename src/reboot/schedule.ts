@@ -37,7 +37,10 @@ export interface AdvanceProgressMessage {
   revision: number;
   progress: AdvanceProgress;
 }
-export type RebootMessage = RebootResponse | AdvanceProgressMessage;
+export type RebootMessage =
+  | RebootResponse
+  | AdvanceProgressMessage
+  | { kind: 'transfer-progress'; revision: number; requestId: string; done: number; total: number };
 
 function ranked(rows: Standing[]): ScheduleStanding[] {
   const leader = rows[0];

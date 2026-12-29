@@ -35,6 +35,8 @@ import { CycleHub, EventStops, cycleLabels, latestNews } from './CycleHub.tsx';
 import { springBatch, stage } from '../cycle.ts';
 import { AnnualScreen } from './AnnualScreen.tsx';
 import { stageName } from './TournamentPanel.tsx';
+import { Preferences, SaveState } from './Preferences.tsx';
+import './finish.css';
 type Page =
   'events' | 'annual' | 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 const pages: [Page, string][] = [
@@ -62,6 +64,7 @@ export default function RebootApp() {
   const [reply, setReply] = useState<RebootResponse | null>(null),
     [busy, setBusy] = useState(false),
     [stopped, setStopped] = useState(false);
+  const [transfer, showTransfer] = useState<{ done: number; total: number }>();
   const [busyKind, setBusyKind] = useState<RebootCommand['kind']>('query');
   const [error, setError] = useState(''),
     [page, setPage] = useState<Page>('home');
@@ -100,6 +103,7 @@ export default function RebootApp() {
     if (!worker.current || pending.current || stopped) return false;
     const id = 'reboot-request-' + ++requestNumber.current;
     setBusy(true);
+    showTransfer(undefined);
     setBusyKind(command.kind);
     if (command.kind === 'advance' && c) {
       setProgress(beginAdvance(competitionView(c, command.competition ?? 'first'), command.days));
@@ -129,6 +133,10 @@ export default function RebootApp() {
       const response = event.data;
       if (response.requestId !== pending.current?.id) return;
       if ('kind' in response) {
+        if (response.kind === 'transfer-progress') {
+          showTransfer(response);
+          return;
+        }
         if (pending.current?.kind === 'advance' && response.revision === currentRevision.current)
           setProgress(response.progress);
         return;
@@ -175,6 +183,7 @@ export default function RebootApp() {
     };
   }, []);
   useEffect(() => {
+    if (c?.season.dayIndex === 0 && c.archives.length) setPage('home');
     setSeasonFlow(false);
     setYear(null);
     setLevel('first');
@@ -210,6 +219,7 @@ export default function RebootApp() {
     if (destination === 'lineup' && c?.management) setFormation(formationDraft(c));
     else setFormation(null);
     setShowNews(false);
+    window.scrollTo(0, 0);
     setPage(destination);
     return true;
   }
@@ -235,20 +245,22 @@ export default function RebootApp() {
     worker.current?.postMessage({ kind: 'pause' });
   };
   return (
-    <div className={`r-shell${c && page === 'home' ? ' r-home-shell' : ''}`}>
+    <div
+      style={{ '--club': club?.color ?? '#138c9d' } as React.CSSProperties}
+      className={`r-shell${c && page === 'home' ? ' r-home-shell' : ''}`}
+    >
       <aside className="r-sidebar">
         <div className="r-brand">
           <span className="r-diamond" />
           PENNANT
           <br />
-          <small>
-            BASEBALL SIM / REBOOT {!c || c.pennant ? 'R3' : !c.management ? 'R1' : 'R2'}
-          </small>
+          <small>ペナントレース</small>
         </div>
         <nav aria-label="メインメニュー">
           {pages
             .filter(
               ([v]) =>
+                (!!c || v === 'home' || v === 'saves') &&
                 (v !== 'market' || c?.market) &&
                 (v !== 'annual' || c?.annual) &&
                 (v !== 'events' || c?.cycle),
@@ -266,28 +278,23 @@ export default function RebootApp() {
               </button>
             ))}
         </nav>
-        <p>
-          短いシーズンから、
-          <br />
-          長い球団史へ。
-        </p>
-        <small>
-          独立した試作環境
-          <br />
-          旧版0.73.0の保存とは別です
-        </small>
+        {c && (
+          <small>
+            {club?.name}　{c.season.year}年度
+          </small>
+        )}
       </aside>
       <main className="r-main">
         {!(c && page === 'home') && (
           <header className="r-top">
             <div>
-              <p className="r-kicker">PENNANT PROTOTYPE</p>
+              <p className="r-kicker">球団メニュー</p>
               <h1>{pages.find(([value]) => value === page)![1]}</h1>
             </div>
             <div>
               {c ? (
                 <>
-                  <strong>{c.season.year} SEASON</strong>
+                  <strong>{c.season.year}年度</strong>
                   <span>
                     {c.season.phase === 'offseason'
                       ? 'オフシーズン'
@@ -304,6 +311,7 @@ export default function RebootApp() {
         {error && (
           <div className="r-error" role="alert">
             {error}
+            {stopped && <button onClick={() => location.reload()}>保存済みの状態から再開</button>}
           </div>
         )}
         {c?.cycle && page !== 'home' && page !== 'events' && latestNews(c) && (
@@ -361,16 +369,16 @@ export default function RebootApp() {
         {!reply && !busy && !stopped && <p>接続を待っています。</p>}
         {!c && page !== 'saves' && (
           <section className="r-welcome">
-            <p className="r-kicker">A NEW CHAPTER</p>
+            <p className="r-kicker">ペナントレース</p>
             <h2>
-              あなたの球団の、
+              {newMode === 'pennant' ? '球団を選んで、' : '短縮日程で、'}
               <br />
-              次の一年を。
+              {newMode === 'pennant' ? '春季キャンプへ。' : '開幕へ。'}
             </h2>
             <p>
-              編成を変え、若手を育て、年度を越えて記録を振り返る。
-              <br />
-              通常日程 0.9.1　12球団・春季キャンプから日本一へ
+              {newMode === 'pennant'
+                ? '通常日程　12球団・2リーグ　／　各70人・一軍143試合・二軍120試合'
+                : '短縮日程　4球団　／　各32人・6試合'}
             </p>
             <div className="r-start-fields">
               <label>
@@ -383,10 +391,8 @@ export default function RebootApp() {
                     setNewClub('club-h');
                   }}
                 >
-                  <option value="pennant">
-                    通常 · 12球団 / 初期70人 / 一軍143試合・二軍120試合
-                  </option>
-                  <option value="managed">短縮 · 4球団 / 各32人 / 年6試合</option>
+                  <option value="pennant">通常 · 12球団</option>
+                  <option value="managed">短縮 · 4球団</option>
                 </select>
               </label>
               <label>
@@ -406,27 +412,29 @@ export default function RebootApp() {
                 <input value={seed} inputMode="numeric" onChange={(e) => setSeed(e.target.value)} />
               </label>
             </div>
-            <button
-              className="r-primary"
-              disabled={
-                busy ||
-                stopped ||
-                !/^\d+$/.test(seed) ||
-                Number(seed) < 1 ||
-                Number(seed) > 0xffffffff
-              }
-              onClick={() =>
-                void send({
-                  kind: 'new',
-                  seed: Number(seed),
-                  controlledClubId: newClub,
-                  mode: newMode,
-                })
-              }
-            >
-              新しい球団史を始める
-            </button>
-            <button onClick={() => setPage('saves')}>保存したプレイを選ぶ</button>
+            <div className="ux-start-actions">
+              <button
+                className="r-primary"
+                disabled={
+                  busy ||
+                  stopped ||
+                  !/^\d+$/.test(seed) ||
+                  Number(seed) < 1 ||
+                  Number(seed) > 0xffffffff
+                }
+                onClick={() =>
+                  void send({
+                    kind: 'new',
+                    seed: Number(seed),
+                    controlledClubId: newClub,
+                    mode: newMode,
+                  })
+                }
+              >
+                新しい球団史を始める
+              </button>
+              <button onClick={() => setPage('saves')}>保存したプレイを選ぶ</button>
+            </div>
           </section>
         )}
         {c && club && page === 'home' && (
@@ -678,6 +686,7 @@ export default function RebootApp() {
                 </button>
               )}
             </div>
+            <Preferences />
             {reply && (
               <SystemPanel
                 plays={reply.plays}
@@ -713,8 +722,15 @@ export default function RebootApp() {
           </>
         )}
         <footer>
-          REBOOT {REBOOT_VERSION.replace('reboot-prototype-', '')} ·
-          未校正の架空データです。試合中の手動采配は工事中。
+          <span>ペナントレース　{REBOOT_VERSION.replace('reboot-prototype-', '')}</span>
+          {c && (
+            <SaveState
+              slots={reply?.plays.find((v) => v.careerId === c.careerId)?.slots ?? []}
+              busy={busy}
+              unsaved={unsaved || formationDirty}
+              onOpen={() => void navigate('saves')}
+            />
+          )}
         </footer>
       </main>
       {target !== null && (
@@ -797,7 +813,7 @@ export default function RebootApp() {
                 閉じる
               </button>
             </div>
-            <p>{game.state.gameId}</p>
+            <p>{game.performance?.date ?? ''}　試合時点の所属・出場記録</p>
             <h3>
               {game.fixture.teams.away.name} {game.result?.score.away} − {game.result?.score.home}{' '}
               {game.fixture.teams.home.name}
@@ -946,7 +962,20 @@ export default function RebootApp() {
         ) : (
           <div className="r-loading" role="status" aria-live="polite">
             <span className="r-spinner" />
-            <h2>Now Loading...</h2>
+            <h2>
+              {busyKind === 'export'
+                ? 'バックアップ作成中'
+                : busyKind === 'import' || busyKind === 'convert'
+                  ? '保存データを検査中'
+                  : 'Now Loading...'}
+            </h2>
+            {transfer && (
+              <div>
+                <progress value={transfer.done} max={transfer.total} />{' '}
+                {transfer.done.toLocaleString()} / {transfer.total.toLocaleString()}{' '}
+                {busyKind === 'export' ? 'ブロック' : '試合'}
+              </div>
+            )}
             <p>{LOADING_TIPS[0]}</p>
           </div>
         ))}

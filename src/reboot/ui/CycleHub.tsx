@@ -101,7 +101,7 @@ export function HomeEvent({
   return (
     <div className="cy-hero">
       <small>
-        {camp ? 'SPRING CAMP' : stars ? 'ALL-STAR GAMES' : 'EXHIBITION'}　／　
+        {camp ? '春季キャンプ' : stars ? 'オールスター' : 'オープン戦'}　／　
         {camp
           ? md(a.start) + ' – ' + md(a.end)
           : games.filter((g) => g.result).length + ' / ' + games.length + ' 試合終了'}

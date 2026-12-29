@@ -1,3 +1,4 @@
+import { netRevenue } from '../balance.ts';
 import { previewRegistration } from '../registration.ts';
 import { currentDate, selectTeam } from '../management.ts';
 import { useMemo, useState } from 'react';
@@ -131,9 +132,12 @@ export function HomeDashboard({
   const income = transactions
     .filter((t) => t.kind === 'income')
     .reduce((n, t) => n + t.amountYen, 0);
-  const expectedIncome =
+  const expectedIncome = netRevenue(
+    c,
+    club,
     c.rules.annualBaseRevenueYen +
-    games.filter((g) => g.homeClubId === club.clubId).length * c.rules.homeGameRevenueYen;
+      games.filter((g) => g.homeClubId === club.clubId).length * c.rules.homeGameRevenueYen,
+  );
   const completed = games.filter((g) => g.result).length;
   const last = games.filter((g) => g.result).at(-1);
   const size = card === 0 ? sizes.schedule : sizes.leaders;
@@ -186,11 +190,33 @@ export function HomeDashboard({
             </span>
           </button>
         ) : (
-          <span>PENNANT RACE</span>
+          <span>ペナントレース</span>
         )}
-        <span>
-          REBOOT {c.pennant ? 'R3' : c.management ? 'R2' : 'R1'} / 架空{c.clubs.length}球団
-        </span>
+        {c.cycle && (
+          <ol className="ux-phases" aria-label="年間の流れ">
+            {['キャンプ', 'オープン戦', '公式戦', 'ポストシーズン', 'オフ'].map((label, i) => (
+              <li
+                key={label}
+                aria-current={
+                  i ===
+                  (c.season.phase === 'offseason'
+                    ? 4
+                    : live
+                      ? 3
+                      : phase === 'camp'
+                        ? 0
+                        : phase === 'open'
+                          ? 1
+                          : 2)
+                    ? 'step'
+                    : undefined
+                }
+              >
+                {label}
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
       <header className="rh-header">
         <div className="rh-date">
@@ -200,7 +226,14 @@ export function HomeDashboard({
         <div className="rh-club">
           <TeamMark club={club} />
           <div>
-            <h1>{club.name}</h1>
+            <h1>
+              {club.name}{' '}
+              <small className="ux-rank">
+                {own.percentage === null
+                  ? '順位未定'
+                  : 1 + rows.filter((v) => (v.percentage ?? -1) > own.percentage!).length + '位'}
+              </small>
+            </h1>
             <p>
               <b>{own.wins}</b> 勝 <b>{own.losses}</b> 敗 <b>{own.draws}</b> 分{' '}
               <span>勝率 {own.percentage?.toFixed(3) ?? '—'}</span>
@@ -239,10 +272,10 @@ export function HomeDashboard({
             </h2>
             <span>
               {live
-                ? 'POSTSEASON'
+                ? 'ポストシーズン'
                 : today
                   ? `一軍公式戦 / ${c.pennant ? '通常日程' : '短縮日程'}`
-                  : `${c.season.year} SEASON`}
+                  : `${c.season.year}年度`}
             </span>
           </div>
           {event ? (
@@ -271,7 +304,7 @@ export function HomeDashboard({
                       style={{ '--starter-club': team.color } as CSSProperties}
                     >
                       <span className="rh-side">
-                        {i === 0 ? 'VISITOR' : 'HOME'}
+                        {i === 0 ? 'ビジター' : 'ホーム'}
                         {team.clubId === club.clubId ? ' / 自球団' : ''}
                       </span>
                       <TeamMark club={team} />
@@ -298,7 +331,7 @@ export function HomeDashboard({
                 </span>
               </div>
               <div className="rh-match-meta">
-                球場・開始時刻 <span>未設定</span>
+                {today.date}　<span>{teams[1]!.name} 主催</span>
               </div>
               <div className="rh-start">
                 <button className="rh-play" disabled={disabled} onClick={onAdvance}>
@@ -324,7 +357,7 @@ export function HomeDashboard({
                 </button>
               )}
               <p className="r-kicker">
-                {c.season.phase === 'offseason' ? 'SEASON COMPLETE' : 'NO GAME TODAY'}
+                {c.season.phase === 'offseason' ? 'シーズン終了' : '試合なし'}
               </p>
               <h3>
                 {post?.champion
@@ -438,7 +471,7 @@ export function HomeDashboard({
                         <span>
                           <strong>{opponent.name}</strong>
                           <small>
-                            {side === 'home' ? 'HOME' : 'VISITOR'}
+                            {side === 'home' ? 'ホーム' : 'ビジター'}
                             {isToday ? ' · 今日' : ''}
                           </small>
                         </span>
@@ -533,7 +566,8 @@ export function HomeDashboard({
                   {c.season.phase === 'regular' && (
                     <div>
                       <dt>
-                        終了時の収入 <small>未入金・見込み</small>
+                        終了時の収入{' '}
+                        <small>{c.balance ? '現在の残高で調整済み' : '未入金・見込み'}</small>
                       </dt>
                       <dd>{money(expectedIncome)}</dd>
                     </div>

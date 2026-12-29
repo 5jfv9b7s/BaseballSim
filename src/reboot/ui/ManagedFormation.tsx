@@ -50,6 +50,8 @@ export function ManagedFormation({
   const [selected, setSelected] = useState(draft.lineup[0]!.playerId);
   const [tab, setTab] = useState<PlayerInfoTab>('abilities');
   const [filter, setFilter] = useState('全選手');
+  const [posFrom, pickPos] = useState<number | null>(null);
+  const [dragPos, dragPosition] = useState<number | null>(null);
   const [dragged, setDragged] = useState('');
   const own = c.players.filter((p) => p.clubId === club.clubId && !p.retiredOn);
   const p = own.find((p) => p.playerId === selected) ?? own[0]!;
@@ -114,6 +116,30 @@ export function ManagedFormation({
       if (toFirst) d.firstIds.push(id);
     });
   }
+  function positionSwap(a: number, b: number) {
+    if (a !== b)
+      edit((d) => {
+        const x = d.lineup[a]!,
+          y = d.lineup[b]!;
+        [x.position, y.position] = [y.position, x.position];
+      });
+    pickPos(null);
+  }
+  function exchange(a: string, b: string) {
+    if (!canEdit || a === b) return;
+    edit((d) => {
+      const swap = (id: string) => (id === a ? b : id === b ? a : id);
+      if (first.has(a) !== first.has(b)) d.firstIds = d.firstIds.map(swap);
+      if (mode === 'pitchers') {
+        d.rotation = d.rotation.map(swap);
+        for (const role of d.relief) role.playerId = swap(role.playerId);
+      }
+      if (mode === 'batters' || first.has(a) !== first.has(b)) {
+        for (const slot of d.lineup) slot.playerId = swap(slot.playerId);
+      }
+    });
+    setSelected(a);
+  }
   function put(id: string, index: number) {
     edit((d) => {
       const existing = d.lineup.findIndex((s) => s.playerId === id);
@@ -130,6 +156,22 @@ export function ManagedFormation({
         className="ru-player"
         key={id}
         data-player-id={id}
+        onDragOver={(e) => {
+          if (canEdit && dragged && (!position || !first.has(dragged))) e.preventDefault();
+        }}
+        onDrop={(e) => {
+          if (
+            !canEdit ||
+            !dragged ||
+            e.dataTransfer.getData(dragType) !== dragged ||
+            (position && first.has(dragged))
+          )
+            return;
+          e.stopPropagation();
+          e.preventDefault();
+          exchange(dragged, id);
+          setDragged('');
+        }}
         draggable={canEdit}
         onDragStart={(e) => {
           e.dataTransfer.setData(dragType, id);
@@ -180,6 +222,7 @@ export function ManagedFormation({
             aria-pressed={mode === 'pitchers'}
             onClick={() => {
               setMode('pitchers');
+              pickPos(null);
               if (!club.pitcherIds.includes(selected))
                 setSelected(rotation[0] ?? club.pitcherIds[0]!);
             }}
@@ -270,13 +313,21 @@ export function ManagedFormation({
             </label>
           )}
           <strong>
-            本日{' '}
+            次戦{' '}
             {preview.selection?.dh?.mode === 'none'
               ? '投手が打席'
               : preview.selection?.dh?.mode === 'dual'
                 ? '先発兼DH'
                 : '通常DH'}{' '}
-            · {draft.lineup.findIndex((s) => s.position === 'DH') + 1}番
+            · {draft.lineup.findIndex((s) => s.position === 'DH') + 1}番{' '}
+            {preview.selection &&
+              playerName(
+                own.find(
+                  (v) =>
+                    v.playerId ===
+                    preview.selection!.lineup.find((s) => s.position === 'DH')!.playerId,
+                )!,
+              )}
           </strong>
           {draft.dh.mode !== 'standard' && <small>DH枠は当日の先発に自動交代</small>}
         </div>
@@ -291,6 +342,52 @@ export function ManagedFormation({
             })
           }
         />
+      )}
+      <div className="ux-positions" aria-label="主な守備位置別の一軍人数">
+        <b>一軍</b>
+        {(['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'] as const).map((pos) => (
+          <span key={pos}>
+            {positionLabels[pos]}{' '}
+            <b>
+              {own.filter((v) => first.has(v.playerId) && v.profile.primaryPosition === pos).length}
+            </b>
+          </span>
+        ))}
+        <small>
+          上限{cfg.firstLimit}人 · ベンチ{cfg.benchLimit}人 · 再登録{cfg.reentryDays}日
+        </small>
+      </div>
+      {canEdit && (
+        <div className="ux-move">
+          <b>{playerName(p)}</b>
+          <button onClick={() => level(p.playerId, !first.has(p.playerId))}>
+            {first.has(p.playerId) ? '二軍へ' : '一軍へ'}
+          </button>
+          <div className="ux-jump">
+            {[...(mode === 'batters' ? ['打順', '控え'] : ['先発', '救援']), '二軍', '情報'].map(
+              (label, i) => (
+                <button
+                  key={label}
+                  onClick={(e) =>
+                    e.currentTarget
+                      .closest('.ru-screen')
+                      ?.querySelector('.rf-board')
+                      ?.children[i]?.scrollIntoView({ block: 'start' })
+                  }
+                >
+                  {label}
+                </button>
+              ),
+            )}
+          </div>
+          <span role="status">
+            {posFrom !== null
+              ? posFrom + 1 + '番と交換する守備位置を選択'
+              : mode === 'batters'
+                ? '打順番号で選手を配置 · 守備記号を2つ選んで交換'
+                : '相手のプレートにドラッグで役割を交換'}
+          </span>
+        </div>
       )}
       <div className="rf-board">
         <section
@@ -310,6 +407,7 @@ export function ManagedFormation({
                     data-slot={i}
                     data-player-id={s.playerId}
                     onDragOver={(e) => {
+                      if (canEdit && dragPos !== null) e.preventDefault();
                       if (
                         canEdit &&
                         dragged &&
@@ -320,6 +418,11 @@ export function ManagedFormation({
                     }}
                     onDrop={(e) => {
                       e.preventDefault();
+                      if (canEdit && dragPos !== null) {
+                        positionSwap(dragPos, i);
+                        dragPosition(null);
+                        return;
+                      }
                       if (
                         canEdit &&
                         dragged === e.dataTransfer.getData(dragType) &&
@@ -330,7 +433,33 @@ export function ManagedFormation({
                       setDragged('');
                     }}
                   >
-                    <b className="rf-order-number">{i + 1}</b>
+                    <div className="ux-slot">
+                      <button
+                        aria-label={i + 1 + '番に選択選手を配置'}
+                        disabled={!canEdit || s.playerId === p.playerId}
+                        onClick={() =>
+                          first.has(p.playerId)
+                            ? put(p.playerId, i)
+                            : exchange(p.playerId, s.playerId)
+                        }
+                      >
+                        {i + 1}
+                      </button>
+                      <button
+                        aria-label={i + 1 + '番の守備位置を交換'}
+                        aria-pressed={posFrom === i}
+                        disabled={!canEdit}
+                        draggable={canEdit}
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('text/plain', String(i));
+                          dragPosition(i);
+                        }}
+                        onDragEnd={() => dragPosition(null)}
+                        onClick={() => (posFrom === null ? pickPos(i) : positionSwap(posFrom, i))}
+                      >
+                        {positionLabels[s.position]}
+                      </button>
+                    </div>
                     {plate(s.playerId, s.position)}
                   </div>
                 ))
@@ -420,14 +549,14 @@ export function ManagedFormation({
         </section>
         <section
           className="rf-column rf-farm"
-          aria-label={mode === 'batters' ? '二軍野手' : '二軍投手'}
+          aria-label={mode === 'batters' ? (c.flex ? '二軍' : '二軍野手') : '二軍投手'}
           onDragOver={(e) => {
             if (canEdit && dragged) e.preventDefault();
           }}
           onDrop={(e) => dropLevel(e, false)}
         >
           <h2>
-            {mode === 'batters' ? '二軍野手' : '二軍投手'}
+            {mode === 'batters' ? (c.flex ? '二軍' : '二軍野手') : '二軍投手'}
             <small>{farm.length}人</small>
           </h2>
           <div className="rf-column-body">{farm.map((p) => plate(p.playerId))}</div>
@@ -813,8 +942,8 @@ export function ManagedFormation({
           <p>
             ベンチ {preview.selection.benchIds.length} / {cfg.benchLimit}人
           </p>
-          {preview.selection.changes.map((v) => (
-            <p key={v.slot}>
+          {preview.selection.changes.map((v, i) => (
+            <p key={i}>
               {v.slot + 1}番：{playerName(own.find((p) => p.playerId === v.idealId)!)} →{' '}
               {playerName(own.find((p) => p.playerId === v.actualId)!)} · {v.reason}
             </p>

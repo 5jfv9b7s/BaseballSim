@@ -4,7 +4,7 @@ import { injured } from '../management.ts';
 import { springBatch } from '../cycle.ts';
 import { lazy, Suspense, useState } from 'react';
 import { COMMON_ABILITIES, type CommonAbilityCode } from '../../players/abilities.ts';
-import { PITCH_TYPES } from '../../data/pitch-types/index.ts';
+import { PitchMap } from './PitchMap.tsx';
 import type { RecordPeriod, RecordKind } from '../records.ts';
 import { PlayerStatistics } from './PlayerStatistics.tsx';
 import { DefenseSkills } from './DefenseSkills.tsx';
@@ -35,6 +35,7 @@ export function PlayerDetail({
   p,
   disabled,
   send,
+  back,
   initialTab,
   initialPeriod,
   initialKind,
@@ -44,6 +45,7 @@ export function PlayerDetail({
   p: CareerPlayer;
   disabled: boolean;
   send: (command: RebootCommand) => Promise<void>;
+  back?: () => void;
   initialTab: PlayerInfoTab;
   initialPeriod?: RecordPeriod;
   initialKind?: RecordKind;
@@ -56,21 +58,21 @@ export function PlayerDetail({
         .map((r) => ({ ...r, year: s.year })) ?? [],
   );
   const departed = p.retiredOn ?? p.releasedOn;
+  const [compare, showCompare] = useState(false);
   const [tab, setTab] = useState<PlayerInfoTab>(initialTab);
   const date =
     c.season.phase === 'offseason' ? `${c.season.year}-11-30` : c.season.dates[c.season.dayIndex]!;
   return (
     <section className="r-player-detail" aria-label="選手詳細">
+      {back && (
+        <button className="ux-back" onClick={back}>
+          ‹ 一覧に戻る
+        </button>
+      )}
       <div className="rp-profile-header">
         <PositionBadge position={p.profile.primaryPosition} />
         <div>
-          <p className="r-kicker">
-            {p.releasedOn
-              ? 'CAREER ARCHIVE / 自由契約'
-              : p.retiredOn
-                ? 'CAREER ARCHIVE / 引退'
-                : 'PLAYER FILE / 現役'}
-          </p>
+          <p className="r-kicker">{p.releasedOn ? '自由契約' : p.retiredOn ? '引退' : '現役'}</p>
           <h2>{name(p)}</h2>
           <p>
             {departed ? '退団時 ' : '現在 '}
@@ -97,11 +99,29 @@ export function PlayerDetail({
         {departed ? `能力・状態は退団時の保持値（${departed}）` : `現在能力・状態：${date}`} ／
         成績の年度選択では変わりません。
       </p>
-      <PlayerInfoTabs analysis value={tab} onChange={setTab} />
+      <div className="ux-player-tabs">
+        <PlayerInfoTabs
+          analysis
+          value={tab}
+          onChange={(v) => {
+            showCompare(false);
+            setTab(v);
+          }}
+        />
+        <button
+          onClick={() => {
+            showCompare(true);
+            setTab('analysis');
+          }}
+        >
+          比較する
+        </button>
+      </div>
       {tab === 'analysis' && (
         <Suspense fallback={<p>読み込み中…</p>}>
           <Analysis
-            key={p.playerId}
+            key={p.playerId + String(compare)}
+            compare={compare}
             c={c}
             p={p}
             initialPeriod={initialPeriod}
@@ -111,43 +131,30 @@ export function PlayerDetail({
       )}
       {tab === 'abilities' && (
         <div className="rp-detail-content">
+          {!!p.pitches.length && <PitchMap key={p.playerId} p={p} c={c} />}
           {[
             { label: '打撃・走塁', prefixes: ['batting.', 'running.'] },
             { label: '基礎守備能力', prefixes: ['fielding.'] },
             { label: '捕手能力', prefixes: ['catching.'] },
             { label: '身体・投手', prefixes: ['physical.', 'pitching.'] },
-          ].map((group) => (
-            <section className="rp-ability-group" key={group.label}>
-              <h3>{group.label}</h3>
-              <AbilityGrid
-                p={p}
-                codes={(Object.keys(COMMON_ABILITIES) as CommonAbilityCode[]).filter((code) =>
-                  group.prefixes.some((prefix) => code.startsWith(prefix)),
-                )}
-              />
-            </section>
-          ))}
-          <DefenseSkills p={p} />
-          {!!p.pitches.length && (
-            <>
-              <h3>持ち球</h3>
-              <div className="r-pitches">
-                {p.pitches.map((pitch) => (
-                  <div key={pitch.pitchId}>
-                    <b>{PITCH_TYPES[pitch.pitchTypeCode].name}</b>
-                    <span>
-                      {(pitch.velocity.typicalCentiKph / 100).toFixed(1)}〜
-                      {(pitch.velocity.maxCentiKph / 100).toFixed(1)} km/h
-                    </span>
-                    <small>
-                      制球 {Math.floor(pitch.control.valueMilli / 1000)} ／ 再現性{' '}
-                      {Math.floor(pitch.repeatability.valueMilli / 1000)}
-                    </small>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
+          ]
+            .sort((a, b) =>
+              p.pitches.length
+                ? Number(b.label === '身体・投手') - Number(a.label === '身体・投手')
+                : 0,
+            )
+            .map((group) => (
+              <section className="rp-ability-group" key={group.label}>
+                <h3>{group.label}</h3>
+                <AbilityGrid
+                  p={p}
+                  codes={(Object.keys(COMMON_ABILITIES) as CommonAbilityCode[]).filter((code) =>
+                    group.prefixes.some((prefix) => code.startsWith(prefix)),
+                  )}
+                />
+              </section>
+            ))}
+          <DefenseSkills key={p.playerId} p={p} />
         </div>
       )}
       {tab === 'stats' && (

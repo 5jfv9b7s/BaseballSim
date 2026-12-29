@@ -89,7 +89,12 @@ export function queryFor(c: Career, id: string, period: Period, level: Scope): Q
     if (!row || (!row.totals.batting && !row.totals.pitching && !row.totals.fieldingGames))
       continue;
     const lazy = s.summary && (level === 'first' || level === 'farm');
-    for (const g of selection(s, level).games) {
+    const all = selection(s, level).games;
+    const index = s.summary?.appearances;
+    const indexed = level === 'first' || level === 'farm' ? index?.[level]?.[id] : undefined;
+    const games =
+      indexed !== undefined ? Array.from(indexed, (k) => all[k.charCodeAt(0) - 0x100]!) : all;
+    for (const g of games) {
       if (!g.result) continue;
       if (
         lazy
@@ -106,7 +111,9 @@ export function queryFor(c: Career, id: string, period: Period, level: Scope): Q
         date: g.date,
         ref: g.recordRef,
         // 投手は登板のない日が多いため、圧縮原記録の前に年度別の出場行を参照する。
-        ...(lazy && row.totals.pitchingGames ? { seasonRef: s.summary!.fullRef } : {}),
+        ...(lazy && indexed === undefined && row.totals.pitchingGames
+          ? { seasonRef: s.summary!.fullRef }
+          : {}),
         awayClubId: g.awayClubId,
         homeClubId: g.homeClubId,
       });

@@ -1,12 +1,16 @@
-import type { CSSProperties } from 'react';
+import { Crest } from './ClubControls.tsx';
 import type { Career } from '../types.ts';
 import { leagueLabels } from '../../data/reboot/clubs.ts';
 import { standings } from '../stats.ts';
 
-export function TeamMark({ club }: { club: Pick<Career['clubs'][number], 'name' | 'color'> }) {
+export function TeamMark({
+  club,
+}: {
+  club: Pick<Career['clubs'][number], 'clubId' | 'name' | 'color'>;
+}) {
   return (
-    <span className="r-mark" style={{ '--club': club.color } as CSSProperties} aria-hidden="true">
-      {club.name.slice(0, 2)}
+    <span className="r-mark">
+      <Crest club={club} />
     </span>
   );
 }
@@ -21,7 +25,7 @@ export function Standings({ c, year }: { c: Career; year: number }) {
           <div className="r-table" key={leagueId ?? 'all'}>
             <table>
               <caption>
-                {year}年度・{leagueId ? leagueLabels[leagueId] : '一軍公式戦'}（試作）
+                {year}年度・{leagueId ? leagueLabels[leagueId] : '一軍公式戦'}
               </caption>
               <thead>
                 <tr>
@@ -43,7 +47,7 @@ export function Standings({ c, year }: { c: Career; year: number }) {
                       {row.games ? rows.findIndex((r) => r.percentage === row.percentage) + 1 : '—'}
                     </td>
                     <th scope="row">
-                      <span className="r-color" style={{ background: row.color }} />
+                      <Crest club={row} />
                       {row.name}
                       {row.clubId === c.controlledClubId && (
                         <span className="r-own-label">自球団</span>

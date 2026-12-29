@@ -1,3 +1,5 @@
+import { Choices } from './ClubControls.tsx';
+import { suggestFormation } from '../suggest-formation.ts';
 import { FielderPolicy } from './FielderPanel.tsx';
 import { usesSelection } from '../../../config/reboot/pennant.ts';
 import { FormationSkills } from './FormationSkills.tsx';
@@ -24,6 +26,7 @@ import './managed-formation.css';
 
 const dragType = 'application/x-baseball-reboot-player';
 export function ManagedFormation({
+  modeAtStart,
   c,
   club,
   draft,
@@ -37,6 +40,7 @@ export function ManagedFormation({
 }: {
   c: Career;
   club: CareerClub;
+  modeAtStart?: string;
   draft: FormationDraft;
   dirty: boolean;
   disabled: boolean;
@@ -46,8 +50,12 @@ export function ManagedFormation({
   onApply: () => void;
   onOpenPlayer: (id: string, tab?: PlayerInfoTab) => void;
 }) {
-  const [mode, setMode] = useState<'batters' | 'pitchers'>('batters');
-  const [selected, setSelected] = useState(draft.lineup[0]!.playerId);
+  const [mode, setMode] = useState<'batters' | 'pitchers'>(
+    modeAtStart === 'pitchers' ? 'pitchers' : 'batters',
+  );
+  const [selected, setSelected] = useState(
+    modeAtStart === 'pitchers' ? draft.rotation[0]! : draft.lineup[0]!.playerId,
+  );
   const [tab, setTab] = useState<PlayerInfoTab>('abilities');
   const [filter, setFilter] = useState('全選手');
   const [posFrom, pickPos] = useState<number | null>(null);
@@ -66,7 +74,7 @@ export function ManagedFormation({
     mode === 'pitchers'
       ? !!p.pitches.length
       : c.flex
-        ? filter === '全選手' || (filter === '投手') === !!p.pitches.length
+        ? filter === '全選手' || (filter === '投手') === (p.profile.primaryPosition === 'P')
         : !p.pitches.length,
   );
   // 登録と役割は別の状態。一軍の役割未設定投手も必ず表示する。
@@ -199,6 +207,46 @@ export function ManagedFormation({
       </div>
     );
   }
+  const [choosing, choose] = useState(false),
+    [issue, warn] = useState('');
+  function suggest(both: boolean) {
+    try {
+      onChange(suggestFormation(c, draft, mode, both));
+      warn('');
+      choose(false);
+    } catch (e) {
+      warn(e instanceof Error ? e.message : '編成を確認してください');
+    }
+  }
+  function group(list: typeof own) {
+    if (mode === 'pitchers' || !c.flex) return list.map((p) => plate(p.playerId));
+    return [false, true].map((arm) => {
+      const players = list.filter((p) => (p.profile.primaryPosition === 'P') === arm);
+      return players.length ? (
+        <div key={String(arm)}>
+          <h3 className="roster-divider">
+            {arm ? '投手登録' : '野手登録'}　{players.length}人
+          </h3>
+          {players.map((p) => plate(p.playerId))}
+        </div>
+      ) : null;
+    });
+  }
+  function target(toFirst: boolean) {
+    if (!dragged || first.has(dragged) === toFirst) return null;
+    return (
+      <div
+        className="registration-zone"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.stopPropagation();
+          dropLevel(e, toFirst);
+        }}
+      >
+        {toFirst ? '＋ 一軍登録' : '↓ 二軍へ抹消'}　交換なし
+      </div>
+    );
+  }
   function dropLevel(e: React.DragEvent, toFirst: boolean) {
     e.preventDefault();
     if (canEdit && dragged && e.dataTransfer.getData(dragType) === dragged) level(dragged, toFirst);
@@ -246,13 +294,44 @@ export function ManagedFormation({
               ? '変更中 · 画面を離れると確定・保存'
               : '保存済みの編成'}
         </span>
-        <button disabled={!dirty || disabled} onClick={onReset}>
+        {usesSelection(c.pennant?.config) && (
+          <button
+            disabled={!canEdit}
+            aria-expanded={choosing}
+            onClick={() => {
+              choose(!choosing);
+              warn('');
+            }}
+          >
+            自動編成
+          </button>
+        )}
+        <button
+          disabled={!dirty || disabled}
+          onClick={() => {
+            choose(false);
+            warn('');
+            onReset();
+          }}
+        >
           変更を戻す
         </button>
         <button className="r-primary" disabled={!dirty || !canEdit} onClick={onApply}>
           編成を確定
         </button>
       </div>
+      {choosing && (
+        <div className="ru-edit-bar">
+          <button disabled={!canEdit} onClick={() => suggest(false)}>
+            現在の一軍で{mode === 'batters' ? '野手' : '投手'}を編成
+          </button>
+          <button disabled={!canEdit} onClick={() => suggest(true)}>
+            一・二軍登録を含めて全体を編成
+          </button>
+          <small>確定前は取消可能</small>
+          {issue && <strong role="alert">{issue}</strong>}
+        </div>
+      )}
       {preview.error && (
         <p className="ru-validation" role="alert">
           {preview.error}
@@ -260,35 +339,31 @@ export function ManagedFormation({
       )}
       {draft.dh && mode === 'batters' && (
         <div className="ru-edit-bar ru-dh">
-          <label>
-            控え・二軍{' '}
-            <select
-              aria-label="選手区分"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              {['全選手', '野手', '投手'].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            起用{' '}
-            <select
-              aria-label="DH起用"
-              disabled={!canEdit}
-              value={draft.dh.mode}
-              onChange={(e) =>
-                edit((d) => {
-                  d.dh = { mode: e.target.value as NonNullable<FormationDraft['dh']>['mode'] };
-                })
-              }
-            >
-              <option value="standard">通常DH</option>
-              <option value="dual">先発兼DH</option>
-              <option value="none">DHなし</option>
-            </select>
-          </label>
+          <Choices
+            label="選手区分"
+            value={filter}
+            change={setFilter}
+            options={[
+              ['全選手', '全選手'],
+              ['野手', '野手'],
+              ['投手', '投手'],
+            ]}
+          />
+          <Choices
+            label="DH起用"
+            value={draft.dh.mode}
+            disabled={!canEdit}
+            options={[
+              ['standard', '通常DH'],
+              ['dual', '先発兼DH'],
+              ['none', 'DHなし'],
+            ]}
+            change={(mode) =>
+              edit((d) => {
+                d.dh = { mode };
+              })
+            }
+          />
           {draft.dh.mode !== 'none' && (
             <label>
               DH解除{' '}
@@ -361,7 +436,7 @@ export function ManagedFormation({
         <div className="ux-move">
           <b>{playerName(p)}</b>
           <button onClick={() => level(p.playerId, !first.has(p.playerId))}>
-            {first.has(p.playerId) ? '二軍へ' : '一軍へ'}
+            {first.has(p.playerId) ? '二軍へ' : '一軍へ'} <small>交換なし</small>
           </button>
           <div className="ux-jump">
             {[...(mode === 'batters' ? ['打順', '控え'] : ['先発', '救援']), '二軍', '情報'].map(
@@ -516,8 +591,9 @@ export function ManagedFormation({
             </small>
           </h2>
           <div className="rf-column-body">
+            {target(true)}
             {mode === 'batters' ? (
-              reserves.map((p) => plate(p.playerId))
+              group(reserves)
             ) : (
               <>
                 {unassigned.length > 0 && (
@@ -559,7 +635,10 @@ export function ManagedFormation({
             {mode === 'batters' ? (c.flex ? '二軍' : '二軍野手') : '二軍投手'}
             <small>{farm.length}人</small>
           </h2>
-          <div className="rf-column-body">{farm.map((p) => plate(p.playerId))}</div>
+          <div className="rf-column-body">
+            {target(false)}
+            {group(farm)}
+          </div>
         </section>
         <section className="rf-selected" aria-label="選択選手情報">
           <h2>{playerName(p)}</h2>

@@ -1,3 +1,4 @@
+import { Crest } from './ClubControls.tsx';
 import { useState } from 'react';
 import type { Career, CareerSeason } from '../types.ts';
 import './pennant-calendar.css';
@@ -130,7 +131,11 @@ export function PennantCalendar({
             >
               <time dateTime={date}>{i + 1}</time>
               <span title={opponent?.name}>
-                {opponent?.name.slice(0, 2) ?? (day >= 0 ? label.slice(0, 2) : '—')}
+                {opponent && 'clubId' in opponent ? (
+                  <Crest club={opponent} />
+                ) : (
+                  (opponent?.name.slice(0, 2) ?? (day >= 0 ? label.slice(0, 2) : '—'))
+                )}
               </span>
               <strong>{symbol ?? (game ? '－' : '')}</strong>
               <small>

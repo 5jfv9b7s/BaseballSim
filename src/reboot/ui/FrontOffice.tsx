@@ -1,3 +1,4 @@
+import { Clubs, Crest } from './ClubControls.tsx';
 import { ExitStats, lastLevel } from './EventGames.tsx';
 import { useState, type ReactNode } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
@@ -396,25 +397,16 @@ function Trades({ c, act, disabled }: Props) {
             <button onClick={() => act({ kind: 'reject' })}>見送る</button>
           </>
         )}
-        <label>
-          交渉相手　
-          <select
-            value={other}
-            onChange={(e) => {
-              setOther(e.target.value);
-              setReceive([]);
-              setPreview('');
-            }}
-          >
-            {c.clubs
-              .filter((x) => x.clubId !== own)
-              .map((x) => (
-                <option key={x.clubId} value={x.clubId}>
-                  {x.name}
-                </option>
-              ))}
-          </select>
-        </label>
+        <Clubs
+          label="交渉相手"
+          clubs={c.clubs.filter((x) => x.clubId !== own)}
+          value={other}
+          change={(v) => {
+            setOther(v);
+            setReceive([]);
+            setPreview('');
+          }}
+        />
         <small>空き枠から選択 ・ 選手名で変更</small>
       </div>
       <div className="fm-grid">
@@ -423,6 +415,7 @@ function Trades({ c, act, disabled }: Props) {
           return (
             <section className="fm-team" key={team}>
               <h3 style={{ borderLeftColor: club(c, team).color }}>
+                <Crest club={club(c, team)} />
                 {j ? '獲得' : '放出'}　{name(c, team)}
               </h3>
               {Array.from({ length: m.rules.trade.slots }, (_, i) => (
@@ -788,10 +781,10 @@ function FAHistory({ c }: { c: Career }) {
   );
 }
 
-export function FrontOffice(props: Props) {
+export function FrontOffice(props: Props & { initial?: string }) {
   const { c, act, disabled } = props,
     m = c.market!;
-  const [tab, setTab] = useState('トレード');
+  const [tab, setTab] = useState(props.initial || 'トレード');
   return (
     <section className="fm-office">
       <Funds c={c} />

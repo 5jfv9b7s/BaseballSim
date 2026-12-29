@@ -13,7 +13,7 @@ export function Preferences() {
   const [local, setLocal] = useState(false);
   return (
     <div className="ux-prefs">
-      <details>
+      <details data-panel="help">
         <summary>表示設定・操作ヘルプ</summary>
         <label className="r-check">
           <input
@@ -40,14 +40,14 @@ export function Preferences() {
           日程は停止時・終了時に自動保存します。容量が足りない場合は保存済みの球団史をエクスポートし、端末に空きを作ってから再試行してください。未保存のままページを閉じると変更が失われます。
         </p>
       </details>
-      <details>
+      <details data-panel="version">
         <summary>変更履歴　{version}</summary>
         <p>
           0.9.2　画面と操作の統一、出場索引、救援起用の調整。新規の通常日程では先発兼DH・DHなし・試合中の解除を利用できます。
         </p>
         <p>0.9.1　試合・育成と収支の調整　／　0.9.0　投打・守備分析と比較</p>
       </details>
-      <details>
+      <details data-panel="contact">
         <summary>お問い合わせ・ご意見</summary>
         <label>
           内容（公開されるため個人情報やセーブは含めないでください）

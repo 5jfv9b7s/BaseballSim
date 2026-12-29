@@ -37,20 +37,20 @@ import { AnnualScreen } from './AnnualScreen.tsx';
 import { stageName } from './TournamentPanel.tsx';
 import { Preferences, SaveState } from './Preferences.tsx';
 import './finish.css';
-type Page =
-  'events' | 'annual' | 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
+import { MainMenu, type Page } from './MainMenu.tsx';
+import { Clubs, Choices, YearArrows } from './ClubControls.tsx';
+import './shell.css';
 const pages: [Page, string][] = [
   ['home', 'ホーム'],
   ['schedule', '日程'],
   ['lineup', '編成'],
   ['players', '選手'],
   ['market', '補強'],
-  ['records', '年度記録'],
+  ['records', '記録'],
   ['events', '年間行事'],
   ['annual', '大会・表彰'],
-  ['saves', 'セーブ'],
+  ['saves', 'システム'],
 ];
-const clubOptions = pennantClubs.map((club) => [club.clubId, club.name]);
 
 export default function RebootApp() {
   const worker = useRef<Worker | null>(null),
@@ -213,14 +213,36 @@ export default function RebootApp() {
     }
     return await execute({ kind: 'formation', draft: formation });
   }
+  const [section, selectSection] = useState('');
+  const scrolls = useRef<Partial<Record<Page, number>>>({});
+  async function route(destination: Page, tab = '') {
+    if (!(await navigate(destination))) return;
+    selectSection(tab);
+    if (destination === 'players') {
+      setPlayerId('');
+      setPlayerTab(tab === 'development' || tab === 'analysis' ? tab : 'abilities');
+    }
+    if (destination === 'saves')
+      requestAnimationFrame(() => {
+        const target = document.querySelector<HTMLDetailsElement>(
+          '.ux-prefs details[data-panel="' + tab + '"]',
+        );
+        if (target) {
+          target.open = true;
+          target.scrollIntoView({ block: 'center' });
+        }
+      });
+  }
   async function navigate(destination: Page) {
     if (page === destination) return true;
     if (page === 'lineup' && formationDirty && !(await applyFormation())) return false;
     if (destination === 'lineup' && c?.management) setFormation(formationDraft(c));
     else setFormation(null);
     setShowNews(false);
-    window.scrollTo(0, 0);
+    scrolls.current[page] = window.scrollY;
+    selectSection('');
     setPage(destination);
+    requestAnimationFrame(() => window.scrollTo(0, scrolls.current[destination] ?? 0));
     return true;
   }
   const openPlayer = async (id: string, tab: PlayerInfoTab = 'abilities') => {
@@ -256,28 +278,7 @@ export default function RebootApp() {
           <br />
           <small>ペナントレース</small>
         </div>
-        <nav aria-label="メインメニュー">
-          {pages
-            .filter(
-              ([v]) =>
-                (!!c || v === 'home' || v === 'saves') &&
-                (v !== 'market' || c?.market) &&
-                (v !== 'annual' || c?.annual) &&
-                (v !== 'events' || c?.cycle),
-            )
-            .map(([value, label], index) => (
-              <button
-                key={value}
-                onClick={() => void navigate(value)}
-                aria-current={page === value ? 'page' : undefined}
-              >
-                <span className="r-nav-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span>{label}</span>
-              </button>
-            ))}
-        </nav>
+        <MainMenu current={page} c={c} go={route} />
         {c && (
           <small>
             {club?.name}　{c.season.year}年度
@@ -349,7 +350,8 @@ export default function RebootApp() {
         )}
         {c?.market && page === 'market' && (
           <FrontOffice
-            key={c.careerId}
+            initial={section}
+            key={c.careerId + section}
             c={c}
             act={(action) => void send({ kind: 'market', action })}
             disabled={disabled}
@@ -381,32 +383,28 @@ export default function RebootApp() {
                 : '短縮日程　4球団　／　各32人・6試合'}
             </p>
             <div className="r-start-fields">
-              <label>
-                日程規模
-                <select
-                  aria-label="日程規模"
+              <div>
+                <b>日程規模</b>
+                <Choices
+                  label="日程規模"
                   value={newMode}
-                  onChange={(e) => {
-                    setNewMode(e.target.value as 'pennant' | 'managed');
+                  options={[
+                    ['pennant', '通常'],
+                    ['managed', '短縮'],
+                  ]}
+                  change={(v) => {
+                    setNewMode(v);
                     setNewClub('club-h');
                   }}
-                >
-                  <option value="pennant">通常 · 12球団</option>
-                  <option value="managed">短縮 · 4球団</option>
-                </select>
-              </label>
-              <label>
-                操作する球団
-                <select value={newClub} onChange={(e) => setNewClub(e.target.value)}>
-                  {clubOptions
-                    .filter((_, index) => newMode === 'pennant' || index < 4)
-                    .map(([id, label]) => (
-                      <option key={id} value={id}>
-                        {label}
-                      </option>
-                    ))}
-                </select>
-              </label>
+                />
+              </div>
+              <Clubs
+                label="操作する球団"
+                value={newClub}
+                clubs={pennantClubs.slice(0, newMode === 'managed' ? 4 : 12)}
+                change={setNewClub}
+              />
+              <strong>{pennantClubs.find((t) => t.clubId === newClub)?.name}</strong>
               <label>
                 シード
                 <input value={seed} inputMode="numeric" onChange={(e) => setSeed(e.target.value)} />
@@ -444,7 +442,7 @@ export default function RebootApp() {
             club={club}
             disabled={disabled}
             busy={busy}
-            onNavigate={(destination) => void navigate(destination)}
+            onNavigate={route}
             onAdvance={advance}
             onNews={() => {
               void navigate('events').then(() => setShowNews(true));
@@ -460,20 +458,11 @@ export default function RebootApp() {
               {c.season.farmGames && (
                 <CompetitionSwitch value={level} change={setLevel} label="日程の切替" />
               )}
-              <label>
-                表示年度
-                <select
-                  aria-label="表示年度"
-                  value={activeYear}
-                  onChange={(e) => setYear(Number(e.target.value))}
-                >
-                  {[...c.archives, c.season].map((s) => (
-                    <option key={s.year} value={s.year}>
-                      {s.year}年度
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <YearArrows
+                value={activeYear!}
+                years={[...c.archives, c.season].map((s) => s.year)}
+                change={setYear}
+              />
               {page === 'schedule' &&
                 activeYear === c.season.year &&
                 c.season.phase === 'regular' && (
@@ -632,7 +621,8 @@ export default function RebootApp() {
             </div>
           ) : c.management && formation ? (
             <ManagedFormation
-              key={c.careerId}
+              modeAtStart={section}
+              key={c.careerId + section}
               c={c}
               club={club}
               draft={formation}
@@ -664,7 +654,7 @@ export default function RebootApp() {
           ))}
         {c && page === 'players' && (
           <PlayerDirectory
-            key={c.careerId}
+            key={c.careerId + section}
             c={c}
             playerId={playerId}
             initialTab={playerTab}

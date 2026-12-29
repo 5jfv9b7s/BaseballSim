@@ -10,29 +10,15 @@ import { TeamMark } from './Standings.tsx';
 import { money, playerName } from './format.ts';
 import { homeLeaders } from './home-data.ts';
 import { HomeCardPager, useHomeCardPageSizes } from './HomeCardPaging.tsx';
-import scheduleIcon from '../../ui/icons/schedule.svg';
-import lineupIcon from '../../ui/icons/lineup.svg';
-import teamIcon from '../../ui/icons/team.svg';
-import statsIcon from '../../ui/icons/stats.svg';
-import settingsIcon from '../../ui/icons/settings.svg';
+import { MainMenu, type Route } from './MainMenu.tsx';
+import { Crest } from './ClubControls.tsx';
 import './home-dashboard.css';
 
 import { budget } from '../transfers.ts';
 import { stageName, team as findTeam } from './TournamentPanel.tsx';
 import { HomeEvent, HomeTimeline, latestNews, cycleLabels } from './CycleHub.tsx';
 import { stage } from '../cycle.ts';
-type Destination =
-  'events' | 'annual' | 'market' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
-const menu: { page: Destination; label: string; detail: string; icon: string }[] = [
-  { page: 'schedule', label: '日程', detail: 'カレンダー・結果', icon: scheduleIcon },
-  { page: 'lineup', label: '編成', detail: 'オーダー', icon: lineupIcon },
-  { page: 'players', label: 'チーム', detail: '選手・育成', icon: teamIcon },
-  { page: 'market', label: '補強', detail: '移籍・契約', icon: '' },
-  { page: 'records', label: '成績', detail: '年度記録', icon: statsIcon },
-  { page: 'events', label: '年間行事', detail: 'キャンプ・球宴', icon: scheduleIcon },
-  { page: 'annual', label: '大会・表彰', detail: '歴代記録', icon: '' },
-  { page: 'saves', label: 'システム', detail: 'セーブ・読込', icon: settingsIcon },
-];
+
 const cards = ['日程・結果', '順位', '収支', '打撃', '投手'];
 const dateLabel = (date: string) =>
   new Date(date + 'T00:00:00Z').toLocaleDateString('ja-JP', {
@@ -58,7 +44,7 @@ export function HomeDashboard({
   club: CareerClub;
   disabled: boolean;
   busy: boolean;
-  onNavigate: (page: Destination) => void;
+  onNavigate: Route;
   onAdvance: () => void;
   onNews: () => void;
   onAdvanceTo: (days: number) => void;
@@ -81,8 +67,7 @@ export function HomeDashboard({
   const phase = stage(c.season);
   const event = phase === 'camp' || phase === 'open' || phase === 'stars';
   const news = latestNews(c);
-  const bursts =
-    c.season.calendar?.awakenings.filter((x) => x.club === c.controlledClubId).length ?? 0;
+
   const first = event
     ? cycleLabels[phase]
     : post?.champion
@@ -521,7 +506,7 @@ export function HomeDashboard({
                                 ? rows.findIndex((r) => r.percentage === row.percentage) + 1
                                 : '—'}
                             </span>
-                            <span className="r-color" style={{ background: row.color }} />
+                            <Crest club={row} />
                             {row.name}
                             {row.clubId === club.clubId && <small> 自</small>}
                           </th>
@@ -655,42 +640,7 @@ export function HomeDashboard({
         </section>
       </div>
 
-      <nav className="rh-menu" aria-label="メインメニュー">
-        {menu
-          .filter(
-            (item) =>
-              (item.page !== 'market' || c.market) &&
-              (item.page !== 'annual' || c.annual) &&
-              (item.page !== 'events' || c.cycle),
-          )
-          .map((item) => (
-            <button
-              key={item.page}
-              className={
-                item.page === 'events' ? 'cy-menu' : item.page === 'annual' ? 'an-menu' : undefined
-              }
-              aria-label={item.label}
-              onClick={() => onNavigate(item.page)}
-            >
-              {item.icon ? (
-                <img src={item.icon} alt="" />
-              ) : (
-                <span className="fm-glyph" aria-hidden="true">
-                  {item.page === 'annual' ? '★' : '⇄'}
-                </span>
-              )}
-              <span>
-                {item.label}
-                <small>
-                  {item.page === 'events' && bursts ? '覚醒 ' + bursts + '件' : item.detail}
-                </small>
-              </span>
-              <span className="rh-menu-arrow" aria-hidden="true">
-                ›
-              </span>
-            </button>
-          ))}
-      </nav>
+      <MainMenu dock current="home" c={c} go={onNavigate} />
     </div>
   );
 }

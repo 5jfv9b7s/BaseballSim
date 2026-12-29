@@ -1,3 +1,4 @@
+import { reliefLoad } from '../../config/reboot/relief-load.ts';
 import { enableBalance } from './balance.ts';
 import { springBatch, startCycle } from './cycle.ts';
 import { changeCamp } from './camp.ts';
@@ -167,6 +168,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         newMarket(career);
         career.annual = structuredClone(annualRules);
         enableBalance(career);
+        career.reliefLoad = structuredClone(reliefLoad);
         startCycle(career);
       }
       storageRevision = 0;

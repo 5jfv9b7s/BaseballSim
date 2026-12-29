@@ -110,6 +110,7 @@ export interface CareerSeason {
   draft?: import('./draft-types.ts').DraftState;
 }
 export interface Career {
+  reliefLoad?: typeof import('../../config/reboot/relief-load.ts').reliefLoad;
   balance?: typeof import('../../config/reboot/balance.ts').balanceRules;
   cycle?: import('../../config/reboot/cycle.ts').CycleRules;
   annual?: import('../../config/reboot/annual.ts').AnnualRules;

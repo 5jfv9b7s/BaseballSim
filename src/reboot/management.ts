@@ -559,7 +559,19 @@ export function selectTeam(
           scale(cfg.energyBasePermille, p.energyMilli, 100000) *
           (1 + (((condition - 50000) / 50000) * cfg.conditionSwingPermille) / 1000),
       );
-      return [id, Math.max(starter ? cfg.minimumStarterPitches : cfg.minimumReliefPitches, limit)];
+      const recent = m.players[id]!;
+      const repeated =
+        !starter &&
+        c.reliefLoad &&
+        recent.lastPitchedOn &&
+        daysBetween(recent.lastPitchedOn, date) === 1;
+      return [
+        id,
+        Math.max(
+          starter ? cfg.minimumStarterPitches : cfg.minimumReliefPitches,
+          repeated ? Math.round((limit * c.reliefLoad!.repeatLimitPercent) / 100) : limit,
+        ),
+      ];
     }),
   );
   return {
@@ -592,6 +604,7 @@ export function attachUsageFixture(
   fixture.pitcherUsage = {
     version: 'pitcher-usage-v1',
     roleHandover: true,
+    ...(c.reliefLoad && { load: { ...c.reliefLoad } }),
     limits: { ...teams.away.pitchLimits, ...teams.home.pitchLimits },
   };
   fixture.reliefPolicy = {
@@ -619,7 +632,16 @@ export function attachUsageFixture(
                   p.fatigueMilli >= m.config.restFatigueMilli ||
                   (!!u.lastPitchedOn &&
                     daysBetween(u.lastPitchedOn, currentDate(c)) === 1 &&
-                    u.consecutiveDays >= m.config.preferredConsecutiveReliefDays)
+                    u.consecutiveDays >= m.config.preferredConsecutiveReliefDays &&
+                    !(
+                      c.reliefLoad &&
+                      u.consecutiveDays < c.reliefLoad.consecutiveMaxDays &&
+                      u.recentPitches <= c.reliefLoad.previousMaxPitches &&
+                      p.energyMilli >= m.config.restEnergyMilli &&
+                      plan.relief.some(
+                        (r) => r.playerId === id && (r.role === 'setup' || r.role === 'closer'),
+                      )
+                    ))
                     ? 2
                     : u.condition.conditionMilli < m.config.restConditionMilli
                       ? 1

@@ -33,8 +33,25 @@ export function usageReliefDecision(
     return undefined;
   const decision = selectReliever(state, fixture, side);
   const selected = decision.candidates.find((c) => c.playerId === decision.selectedId);
-  if (!selected || !['closer', 'setup'].includes(selected.role!)) return undefined;
+  if (!selected) return undefined;
   const id = fixture.teams[side].pitcherIds[state.pitcherIndex[side]]!;
+  const load = fixture.pitcherUsage.load;
+  if (load && state.pitcherIndex[side] !== 0) {
+    const role = fixture.reliefPolicy.teams[side].reliefRoles.find((r) => r.playerId === id)?.role;
+    const fresh = decision.candidates.filter((c) => c.eligible && c.restPriority === 0);
+    const protect = role === 'setup' || role === 'closer';
+    const tight = Math.abs(decision.scoreDifference) <= load.closeMargin;
+    const match = selected.role === 'closer' || selected.role === 'setup';
+    if (
+      protect &&
+      selected.restPriority === 0 &&
+      (match || !tight || fresh.length >= load.spareArms) &&
+      (pitches >= load.shortOuting || match || !tight)
+    ) {
+      return { ...decision, reason: '回頭で勝ち継投の負荷・点差と残り救援を考慮し交代' };
+    }
+  }
+  if (!['closer', 'setup'].includes(selected.role!)) return undefined;
   const current = fixture.reliefPolicy.teams[side].reliefRoles.filter(
     (r) => r.playerId === id && reliefMatches(r.conditions, state.inning, decision.scoreDifference),
   );

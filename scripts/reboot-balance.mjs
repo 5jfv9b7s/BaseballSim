@@ -23,8 +23,8 @@ assert.ok(
 );
 assert.ok(Number.isSafeInteger(years) && years > 0, '進行年数が不正です');
 assert.ok(
-  ['base', 'calibrated', 'sample'].includes(version),
-  'base、calibrated または sample を指定してください',
+  ['base', 'calibrated', 'relief', 'sample'].includes(version),
+  'base、calibrated、relief または sample を指定してください',
 );
 const root = '.tmp/reboot-qa/balance/';
 await mkdir(root, { recursive: true });
@@ -34,6 +34,8 @@ c.annual = structuredClone(annualRules);
 if (version !== 'base') {
   const { enableBalance } = await import('../src/reboot/balance.ts');
   enableBalance(c);
+  if (version === 'relief')
+    c.reliefLoad = structuredClone((await import('../config/reboot/relief-load.ts')).reliefLoad);
 }
 startCycle(c);
 c.market.auto = true;

@@ -8,7 +8,7 @@ import { feats } from '../memorial.ts';
 import { standings } from '../stats.ts';
 import { TeamMark } from './Standings.tsx';
 import { money, playerName } from './format.ts';
-import { homeLeaders } from './home-data.ts';
+import { homeLeaders, categories } from './home-data.ts';
 import { HomeCardPager, useHomeCardPageSizes } from './HomeCardPaging.tsx';
 import { MainMenu, type Route } from './MainMenu.tsx';
 import { Crest } from './ClubControls.tsx';
@@ -104,9 +104,12 @@ export function HomeDashboard({
         c.clubs.find((v) => v.clubId === (side === 'home' ? today.homeClubId : today.awayClubId))!,
       )
     : [];
+  const [metric, setMetric] = useState(0);
+  const kind = card === 3 ? 'batting' : 'pitching';
+  const [code, category] = categories[kind][metric]!;
   const leaders = useMemo(
-    () => (card === 3 || card === 4 ? homeLeaders(c, card === 3 ? 'batting' : 'pitching') : []),
-    [c, card],
+    () => (card === 3 || card === 4 ? homeLeaders(c, kind, metric) : []),
+    [c, card, kind, metric],
   );
   const transactions = c.transactions.filter(
     (t) => t.clubId === club.clubId && t.year === c.season.year,
@@ -570,10 +573,26 @@ export function HomeDashboard({
             )}
             {(card === 3 || card === 4) && (
               <>
-                <p className="rh-leader-label">
-                  リーグ上位5人 · {card === 3 ? '打率順 / 1打数以上' : '防御率順 / 1アウト以上'}
-                  <small>規定打席・投球回の判定なし</small>
-                </p>
+                <div className="leader-pick">
+                  <button aria-label="前の部門" onClick={() => setMetric((metric + 7) % 8)}>
+                    ◀
+                  </button>
+                  <b>
+                    {category}　{metric + 1}/8{' '}
+                    <small>
+                      {code === 'pct'
+                        ? (c.annual?.qualifying.winPctWins ?? 1) + '勝以上'
+                        : ['era', 'whip'].includes(code)
+                          ? '規定投球回'
+                          : ['avg', 'obp', 'slg', 'ops'].includes(code)
+                            ? '規定打席'
+                            : 'リーグ上位'}
+                    </small>
+                  </b>
+                  <button aria-label="次の部門" onClick={() => setMetric((metric + 1) % 8)}>
+                    ▶
+                  </button>
+                </div>
                 {leaders.length ? (
                   <div className="rh-table">
                     <table>
@@ -583,9 +602,8 @@ export function HomeDashboard({
                       <thead>
                         <tr>
                           <th>選手</th>
-                          <th>{card === 3 ? '打率' : '防御率'}</th>
-                          <th>{card === 3 ? '本' : '回'}</th>
-                          <th>{card === 3 ? '打点' : '奪三振'}</th>
+                          <th>{category}</th>
+                          <th>{card === 3 ? '打席' : '登板'}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -593,13 +611,14 @@ export function HomeDashboard({
                           <tr key={row.playerId} data-own={row.clubId === club.clubId}>
                             <th scope="row">
                               <button onClick={() => onOpenPlayer(row.playerId)}>
+                                <Crest club={c.clubs.find((t) => t.clubId === row.clubId)!} />{' '}
                                 {row.name}
-                                <small>{row.clubName}</small>
                               </button>
                             </th>
-                            <td>{row.rate}</td>
-                            <td>{row.primary}</td>
-                            <td>{row.secondary}</td>
+                            <td>
+                              <b>{row.rate}</b>
+                            </td>
+                            <td>{row.count}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -608,7 +627,7 @@ export function HomeDashboard({
                 ) : (
                   <div className="rh-empty">
                     <strong>まだ記録がありません</strong>
-                    <p>試合が終わると、ここに成績が並びます。</p>
+                    <p>対象者がいません。部門を切り替えられます。</p>
                   </div>
                 )}
                 <HomeCardPager

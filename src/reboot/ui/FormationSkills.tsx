@@ -1,4 +1,4 @@
-import { PITCH_TYPES } from '../../data/pitch-types/index.ts';
+import { PitchMap } from './PitchMap.tsx';
 import type { CareerPlayer, CareerClub } from '../types.ts';
 import { positionLabels, throwingHandLabel, battingHandLabel } from './format.ts';
 import './formation-skills.css';
@@ -30,28 +30,7 @@ export function FormationSkills({
         </span>
       </header>
       {pitcher ? (
-        <div className="rf-repertoire">
-          {p.pitches.map((pitch) => (
-            <div key={pitch.pitchId} data-pitch={pitch.pitchId}>
-              <div>
-                <strong>{PITCH_TYPES[pitch.pitchTypeCode].name}</strong>
-                <span>
-                  {(pitch.velocity.typicalCentiKph / 100).toFixed(1)} <small>km/h</small>
-                </span>
-              </div>
-              <div>
-                <span>最高 {(pitch.velocity.maxCentiKph / 100).toFixed(1)}</span>
-                <span>
-                  制球 <b>{rating(pitch.control.valueMilli)}</b>
-                </span>
-                <span>
-                  再現性 <b>{rating(pitch.repeatability.valueMilli)}</b>
-                </span>
-                <span>習得 {rating(pitch.acquisitionProgressMilli)}%</span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <PitchMap p={p} key={p.playerId} />
       ) : (
         <>
           <div className="rf-glove">

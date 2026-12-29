@@ -4,6 +4,7 @@ import { injured } from '../management.ts';
 import { springBatch } from '../cycle.ts';
 import { lazy, Suspense, useState } from 'react';
 import { COMMON_ABILITIES, type CommonAbilityCode } from '../../players/abilities.ts';
+import { Crest, Choices } from './ClubControls.tsx';
 import { PitchMap } from './PitchMap.tsx';
 import type { RecordPeriod, RecordKind } from '../records.ts';
 import { PlayerStatistics } from './PlayerStatistics.tsx';
@@ -70,6 +71,7 @@ export function PlayerDetail({
         </button>
       )}
       <div className="rp-profile-header">
+        {p.clubId && <Crest club={c.clubs.find((x) => x.clubId === p.clubId)!} />}
         <PositionBadge position={p.profile.primaryPosition} />
         <div>
           <p className="r-kicker">{p.releasedOn ? '自由契約' : p.retiredOn ? '引退' : '現役'}</p>
@@ -131,7 +133,7 @@ export function PlayerDetail({
       )}
       {tab === 'abilities' && (
         <div className="rp-detail-content">
-          {!!p.pitches.length && <PitchMap key={p.playerId} p={p} c={c} />}
+          {!!p.pitches.length && <PitchMap key={p.playerId} p={p} />}
           {[
             { label: '打撃・走塁', prefixes: ['batting.', 'running.'] },
             { label: '基礎守備能力', prefixes: ['fielding.'] },
@@ -174,27 +176,13 @@ export function PlayerDetail({
       {tab === 'development' && (
         <div className="rp-detail-content">
           {!p.retiredOn && p.clubId === c.controlledClubId && (
-            <label>
-              継続する練習
-              <select
-                aria-label="継続する練習"
-                value={p.training}
-                disabled={disabled || !!springBatch(c.season)}
-                onChange={(e) =>
-                  void send({
-                    kind: 'training',
-                    playerId: p.playerId,
-                    training: e.target.value as CareerPlayer['training'],
-                  })
-                }
-              >
-                {Object.entries(trainingLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Choices
+              label="継続する練習"
+              value={p.training}
+              options={Object.entries(trainingLabels) as [CareerPlayer['training'], string][]}
+              disabled={disabled || !!springBatch(c.season)}
+              change={(training) => void send({ kind: 'training', playerId: p.playerId, training })}
+            />
           )}
           <History c={c} id={p.playerId} />
           <ContractHistory c={c} p={p} />

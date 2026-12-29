@@ -13,6 +13,8 @@ import { GenerationReport } from './GenerationReport.tsx';
 import { Standings } from './Standings.tsx';
 import { PlayerDetail } from './PlayerDetail.tsx';
 import './records.css';
+import { Clubs, Choices, YearArrows, Crest } from './ClubControls.tsx';
+import type { Route } from './MainMenu.tsx';
 
 type Tab = RecordKind | 'draft' | 'team' | 'standings' | 'members' | 'generations';
 const labels: [Tab, string][] = [
@@ -67,14 +69,18 @@ export function RecordLimitations() {
   );
 }
 export function RecordsScreen({
+  go,
   c: source,
   period,
   onPeriod,
 }: {
   c: Career;
   period: RecordPeriod;
+  go: Route;
   onPeriod: (period: RecordPeriod) => void;
 }) {
+  const [menu, show] = useState(true);
+  const [league, selectLeague] = useState('');
   const [level, setLevel] = useState<Competition>('first');
   const c = competitionView(source, level);
   const [tab, setTab] = useState<Tab>('batting');
@@ -94,7 +100,7 @@ export function RecordsScreen({
   const [detailId, setDetailId] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const currentPlayers = useMemo(() => new Map(c.players.map((p) => [p.playerId, p])), [c]);
-  const data = useMemo(() => recordRows(c, period), [c, period]);
+  const data = useMemo(() => (menu ? [] : recordRows(c, period)), [c, period, menu]);
   const metrics =
     tab === 'draft' ||
     tab === 'team' ||
@@ -144,6 +150,8 @@ export function RecordsScreen({
         return (
           (row.name + row.playerId).normalize('NFKC').toLowerCase().includes(q) &&
           (clubId === 'all' || row.clubIds.includes(clubId)) &&
+          (!league ||
+            row.clubIds.some((id) => c.clubs.find((t) => t.clubId === id)?.leagueId === league)) &&
           (status === 'all' ||
             (!!p &&
               (status === 'released'
@@ -162,6 +170,7 @@ export function RecordsScreen({
       );
   }, [
     data,
+    league,
     currentPlayers,
     tab,
     search,
@@ -191,6 +200,7 @@ export function RecordsScreen({
   const index = recordIndex(c);
   const seasonInfo = period === 'career' ? null : index.seasons.get(period);
   const changeTab = (value: Tab) => {
+    show(false);
     setTab(value);
     setPage(0);
     setMinimum(0);
@@ -212,13 +222,15 @@ export function RecordsScreen({
       <div className="r-heading">
         <div>
           <h2>
-            {tab === 'draft'
-              ? '年度別ドラフト結果'
-              : tab === 'team'
-                ? 'チーム成績'
-                : tab === 'standings'
-                  ? 'リーグ順位'
-                  : '全球団の個人成績'}
+            {menu
+              ? 'シーズン記録'
+              : tab === 'draft'
+                ? '年度別ドラフト結果'
+                : tab === 'team'
+                  ? 'チーム成績'
+                  : tab === 'standings'
+                    ? 'リーグ順位'
+                    : '全球団の個人成績'}
           </h2>
           {tab !== 'draft' && (
             <p className="ra-asof">
@@ -242,294 +254,368 @@ export function RecordsScreen({
             }}
           />
         )}
-        <label>
-          表示年度
-          <select
-            aria-label="表示年度"
-            value={period}
-            onChange={(e) => {
-              onPeriod(e.target.value === 'career' ? 'career' : Number(e.target.value));
-              setPage(0);
-            }}
-          >
-            <option value="career">通算</option>
-            {[...c.archives, c.season].map((s) => (
-              <option key={s.year} value={s.year}>
-                {s.year}年度
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="rp-tabs" role="group" aria-label="成績画面の表示">
-        {labels
-          .filter(([k]) => k !== 'draft' || source.draftConfig)
-          .map(([value, label]) => (
-            <button key={value} aria-pressed={tab === value} onClick={() => changeTab(value)}>
-              {label}
-            </button>
-          ))}
-      </div>
-      {tab === 'draft' ? (
-        drafts.length ? (
-          drafts.map((d) => <DraftResults key={d.year} c={source} d={d} onPlayer={setDetailId} />)
-        ) : (
-          <p>この年度のドラフトはまだ行われていません。</p>
-        )
-      ) : tab === 'team' ? (
-        <TeamRecords c={c} period={period} />
-      ) : tab === 'generations' ? (
-        <GenerationReport
-          c={c}
-          period={period}
-          clubId={clubId}
-          onClub={(id) => {
-            setClubId(id);
+        <YearArrows
+          years={[...c.archives, c.season].map((s) => s.year)}
+          value={period === 'career' ? c.season.year : period}
+          career={period === 'career'}
+          change={(y) => {
+            onPeriod(y);
             setPage(0);
           }}
         />
-      ) : tab === 'standings' ? (
-        period === 'career' ? (
-          <p>順位は年度ごとに表示します。表示年度を選択してください。</p>
-        ) : (
-          <Standings c={c} year={period} />
-        )
+        <button
+          aria-pressed={period === 'career'}
+          onClick={() => {
+            onPeriod('career');
+            setPage(0);
+          }}
+        >
+          通算
+        </button>
+      </div>
+      {c.pennant && (
+        <Choices
+          label="対象リーグ"
+          value={league}
+          options={[
+            ['', '両リーグ'],
+            ['east', '東リーグ'],
+            ['west', '西リーグ'],
+          ]}
+          change={(v) => {
+            selectLeague(v);
+            setClubId('all');
+            setPage(0);
+          }}
+        />
+      )}
+      <Clubs
+        clubs={c.clubs.filter((t) => !league || t.leagueId === league)}
+        label="成績の球団"
+        all="all"
+        value={clubId}
+        change={(v) => {
+          setClubId(v);
+          setPage(0);
+        }}
+      />
+      {menu ? (
+        <div className="rec-links">
+          {(
+            [
+              ['チーム成績', ['standings', 'team', 'generations', 'members']],
+              ['個人成績', ['batting', 'pitching', 'fielding']],
+            ] as const
+          ).map(([title, items]) => (
+            <section key={title}>
+              <h3>{title}</h3>
+              {items.map((k) => (
+                <button key={k} onClick={() => changeTab(k)}>
+                  {labels.find((x) => x[0] === k)![1]}
+                  <span aria-hidden="true">›</span>
+                </button>
+              ))}
+              {title === '個人成績' && (
+                <button onClick={() => go('players', 'analysis')}>
+                  比較・詳細分析 <span aria-hidden="true">›</span>
+                </button>
+              )}
+            </section>
+          ))}
+          {source.annual && (
+            <section>
+              <h3>大会・表彰</h3>
+              {['大会表', '年間表彰'].map((s) => (
+                <button key={s} onClick={() => go('annual', s)}>
+                  {s}
+                  <span aria-hidden="true">›</span>
+                </button>
+              ))}
+            </section>
+          )}
+          <section>
+            <h3>歴代記録・メモリアル</h3>
+            {source.annual &&
+              ['メモリアル', '歴代順位', '殿堂'].map((s) => (
+                <button key={s} onClick={() => go('annual', s)}>
+                  {s}
+                  <span aria-hidden="true">›</span>
+                </button>
+              ))}
+            {source.draftConfig && (
+              <button onClick={() => changeTab('draft')}>
+                ドラフト記録<span aria-hidden="true">›</span>
+              </button>
+            )}
+          </section>
+        </div>
       ) : (
         <>
-          <div className="ra-filters">
-            <label>
-              成績の選手検索
-              <input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(0);
-                }}
-                placeholder="名前・選手ID"
-              />
-            </label>
-            <label>
-              {period === 'career' ? '所属履歴の球団' : '当時の球団'}
-              <select
-                aria-label="成績の球団"
-                value={clubId}
-                onChange={(e) => {
-                  setClubId(e.target.value);
-                  setPage(0);
-                }}
-              >
-                <option value="all">全球団</option>
-                {c.clubs.map((club) => (
-                  <option key={club.clubId} value={club.clubId}>
-                    {club.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              現役・引退
-              <select
-                aria-label="現役・引退"
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value);
-                  setPage(0);
-                }}
-              >
-                <option value="all">現役・引退</option>
-                <option value="active">現役のみ</option>
-                <option value="retired">引退選手</option>
-                {source.draftConfig && <option value="released">自由契約</option>}
-              </select>
-            </label>
-            {tab !== 'members' && (
-              <>
+          <div className="option-strip">
+            <button onClick={() => show(true)}>‹ 記録メニュー</button>
+            {labels
+              .filter(
+                ([v]) =>
+                  ['batting', 'pitching', 'fielding'].includes(tab) &&
+                  ['batting', 'pitching', 'fielding'].includes(v),
+              )
+              .map(([v, l]) => (
+                <button aria-pressed={v === tab} key={v} onClick={() => changeTab(v)}>
+                  {l}
+                </button>
+              ))}
+          </div>
+          {tab === 'draft' ? (
+            drafts.length ? (
+              drafts.map((d) => (
+                <DraftResults key={d.year} c={source} d={d} onPlayer={setDetailId} />
+              ))
+            ) : (
+              <p>この年度のドラフトはまだ行われていません。</p>
+            )
+          ) : tab === 'team' ? (
+            <TeamRecords c={c} period={period} leagueId={league} clubId={clubId} />
+          ) : tab === 'generations' ? (
+            <GenerationReport
+              c={c}
+              period={period}
+              clubId={clubId}
+              onClub={(id) => {
+                setClubId(id);
+                setPage(0);
+              }}
+            />
+          ) : tab === 'standings' ? (
+            period === 'career' ? (
+              <p>順位は年度ごとに表示します。表示年度を選択してください。</p>
+            ) : (
+              <Standings c={c} year={period} league={league} target={clubId} />
+            )
+          ) : (
+            <>
+              <div className="ra-filters">
                 <label>
-                  {tab === 'batting'
-                    ? '最小打席数'
-                    : tab === 'pitching'
-                      ? '最小投球回（整数）'
-                      : '最小守備回（整数）'}
+                  成績の選手検索
                   <input
-                    type="number"
-                    min="0"
-                    max="1000000"
-                    step="1"
-                    value={minimum}
+                    value={search}
                     onChange={(e) => {
-                      const n = Number(e.target.value);
-                      setMinimum(Number.isSafeInteger(n) && n >= 0 ? Math.min(n, 1000000) : 0);
+                      setSearch(e.target.value);
                       setPage(0);
                     }}
+                    placeholder="名前・選手ID"
                   />
                 </label>
-                <label className="r-check">
-                  <input
-                    type="checkbox"
-                    checked={recordedOnly}
-                    onChange={(e) => {
-                      setRecordedOnly(e.target.checked);
-                      setPage(0);
-                    }}
-                  />
-                  記録のある選手のみ
-                </label>
-                {byQuota && (
-                  <label className="r-check">
-                    <input
-                      type="checkbox"
-                      checked={qualOnly}
-                      onChange={(e) => {
-                        setQualOnly(e.target.checked);
-                        setPage(0);
-                      }}
-                    />
-                    {tab === 'batting' ? '規定打席' : '規定投球回'}到達のみ
-                  </label>
-                )}
-              </>
-            )}
-          </div>
-          {tab === 'members' && <h3>年度のメンバー</h3>}
-          <div className="ra-table-toolbar">
-            <span>
-              {rows.length}人
-              {period === 'career' && clubId !== 'all' ? ' · 所属履歴で抽出、成績は全所属合算' : ''}
-            </span>
-            <small>
-              {tab === 'members'
-                ? '引退表示・主位置は現在の保持値'
-                : '列名で並べ替え · 選手名から詳細'}
-            </small>
-          </div>
-          <div
-            className="r-table ra-scroll ra-record-table"
-            role="region"
-            aria-label="全球団の個人成績表"
-            tabIndex={0}
-          >
-            <table>
-              <caption className="r-sr-only">
-                {period === 'career' ? '通算' : `${period}年度`}{' '}
-                {tab === 'members' ? '年度のメンバー' : recordKindLabels[tab]}
-              </caption>
-              <thead>
-                <tr>
-                  <th className="ra-sticky">
-                    選手 / {period === 'career' ? '所属履歴' : '当時の球団'}
-                  </th>
-                  {tab === 'members' ? (
-                    <>
-                      <th>現在の主位置</th>
-                      <th>現在の区分</th>
-                    </>
-                  ) : (
-                    metrics.map((m) => (
-                      <th
-                        key={m.key}
-                        aria-sort={
-                          metric?.key === m.key
-                            ? sort.ascending
-                              ? 'ascending'
-                              : 'descending'
-                            : 'none'
-                        }
-                      >
-                        <button
-                          title={m.definition}
-                          onClick={() => {
-                            setSort({
-                              key: m.key,
-                              ascending: metric?.key === m.key ? !sort.ascending : !!m.ascending,
-                            });
+                <Choices
+                  label="現役・引退"
+                  value={status}
+                  options={[
+                    ['all', '全選手'],
+                    ['active', '現役'],
+                    ['retired', '引退'],
+                    ['released', '自由契約'],
+                  ]}
+                  change={(v) => {
+                    setStatus(v);
+                    setPage(0);
+                  }}
+                />
+                {tab !== 'members' && (
+                  <>
+                    <label>
+                      {tab === 'batting'
+                        ? '最小打席数'
+                        : tab === 'pitching'
+                          ? '最小投球回（整数）'
+                          : '最小守備回（整数）'}
+                      <input
+                        type="number"
+                        min="0"
+                        max="1000000"
+                        step="1"
+                        value={minimum}
+                        onChange={(e) => {
+                          const n = Number(e.target.value);
+                          setMinimum(Number.isSafeInteger(n) && n >= 0 ? Math.min(n, 1000000) : 0);
+                          setPage(0);
+                        }}
+                      />
+                    </label>
+                    <label className="r-check">
+                      <input
+                        type="checkbox"
+                        checked={recordedOnly}
+                        onChange={(e) => {
+                          setRecordedOnly(e.target.checked);
+                          setPage(0);
+                        }}
+                      />
+                      記録のある選手のみ
+                    </label>
+                    {byQuota && (
+                      <label className="r-check">
+                        <input
+                          type="checkbox"
+                          checked={qualOnly}
+                          onChange={(e) => {
+                            setQualOnly(e.target.checked);
                             setPage(0);
                           }}
-                        >
-                          {m.label}
-                          {metric?.key === m.key ? (sort.ascending ? ' ▲' : ' ▼') : ''}
-                        </button>
-                      </th>
-                    ))
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((row) => {
-                  const p = currentPlayers.get(row.playerId);
-                  return (
-                    <tr
-                      key={row.playerId}
-                      data-player-id={row.playerId}
-                      data-own={row.clubIds.includes(c.controlledClubId)}
-                    >
+                        />
+                        {tab === 'batting' ? '規定打席' : '規定投球回'}到達のみ
+                      </label>
+                    )}
+                  </>
+                )}
+              </div>
+              {tab === 'members' && <h3>年度のメンバー</h3>}
+              <div className="ra-table-toolbar">
+                <span>
+                  {rows.length}人
+                  {period === 'career' && clubId !== 'all'
+                    ? ' · 所属履歴で抽出、成績は全所属合算'
+                    : ''}
+                </span>
+                <small>
+                  {tab === 'members'
+                    ? '引退表示・主位置は現在の保持値'
+                    : '列名で並べ替え · 選手名から詳細'}
+                </small>
+              </div>
+              <div
+                className="r-table ra-scroll ra-record-table"
+                role="region"
+                aria-label="全球団の個人成績表"
+                tabIndex={0}
+              >
+                <table>
+                  <caption className="r-sr-only">
+                    {period === 'career' ? '通算' : `${period}年度`}{' '}
+                    {tab === 'members' ? '年度のメンバー' : recordKindLabels[tab]}
+                  </caption>
+                  <thead>
+                    <tr>
                       <th className="ra-sticky">
-                        <button
-                          disabled={!p}
-                          onClick={() => setDetailId(row.playerId)}
-                          aria-label={`${row.name}の詳細`}
-                        >
-                          <b>
-                            {row.name}
-                            <span aria-hidden="true"> ›</span>
-                          </b>
-                          <small>
-                            {clubNames(row.clubIds)}
-                            {p?.retiredOn && ' · 引退'}
-                            {p?.releasedOn && ' · 自由契約'}
-                          </small>
-                        </button>
+                        選手 / {period === 'career' ? '所属履歴' : '当時の球団'}
                       </th>
                       {tab === 'members' ? (
                         <>
-                          <td>{p?.profile.primaryPosition ?? '—'}</td>
-                          <td>
-                            {p
-                              ? p.releasedOn
-                                ? '自由契約'
-                                : p.retiredOn
-                                  ? '引退'
-                                  : '現役'
-                              : '未記録'}
-                          </td>
+                          <th>現在の主位置</th>
+                          <th>現在の区分</th>
                         </>
                       ) : (
                         metrics.map((m) => (
-                          <td key={m.key} data-metric={m.key}>
-                            {metricText(m, row.totals)}
-                          </td>
+                          <th
+                            key={m.key}
+                            aria-sort={
+                              metric?.key === m.key
+                                ? sort.ascending
+                                  ? 'ascending'
+                                  : 'descending'
+                                : 'none'
+                            }
+                          >
+                            <button
+                              title={m.definition}
+                              onClick={() => {
+                                setSort({
+                                  key: m.key,
+                                  ascending:
+                                    metric?.key === m.key ? !sort.ascending : !!m.ascending,
+                                });
+                                setPage(0);
+                              }}
+                            >
+                              {m.label}
+                              {metric?.key === m.key ? (sort.ascending ? ' ▲' : ' ▼') : ''}
+                            </button>
+                          </th>
                         ))
                       )}
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {!rows.length && <p>該当する記録がありません。絞り込み条件を変更してください。</p>}
-          <div className="ra-pagination">
-            <span>
-              {rows.length
-                ? `${actualPage * pageSize + 1}—${Math.min(rows.length, (actualPage + 1) * pageSize)} / ${rows.length}人`
-                : '0人'}
-            </span>
-            <button disabled={actualPage === 0} onClick={() => setPage(actualPage - 1)}>
-              前の40人
-            </button>
-            <button
-              disabled={(actualPage + 1) * pageSize >= rows.length}
-              onClick={() => setPage(actualPage + 1)}
-            >
-              次の40人
-            </button>
-          </div>
+                  </thead>
+                  <tbody>
+                    {shown.map((row) => {
+                      const p = currentPlayers.get(row.playerId);
+                      return (
+                        <tr
+                          key={row.playerId}
+                          data-player-id={row.playerId}
+                          data-own={row.clubIds.includes(c.controlledClubId)}
+                        >
+                          <th className="ra-sticky">
+                            <button
+                              disabled={!p}
+                              onClick={() => setDetailId(row.playerId)}
+                              aria-label={`${row.name}の詳細`}
+                            >
+                              <b>
+                                {row.name}
+                                <span aria-hidden="true"> ›</span>
+                              </b>
+                              <small>
+                                {row.clubIds.map((id) => {
+                                  const t = c.clubs.find((x) => x.clubId === id);
+                                  return t ? <Crest key={id} club={t} /> : null;
+                                })}
+                                {clubNames(row.clubIds)}
+                                {p?.retiredOn && ' · 引退'}
+                                {p?.releasedOn && ' · 自由契約'}
+                              </small>
+                            </button>
+                          </th>
+                          {tab === 'members' ? (
+                            <>
+                              <td>{p?.profile.primaryPosition ?? '—'}</td>
+                              <td>
+                                {p
+                                  ? p.releasedOn
+                                    ? '自由契約'
+                                    : p.retiredOn
+                                      ? '引退'
+                                      : '現役'
+                                  : '未記録'}
+                              </td>
+                            </>
+                          ) : (
+                            metrics.map((m) => (
+                              <td key={m.key} data-metric={m.key}>
+                                {metricText(m, row.totals)}
+                              </td>
+                            ))
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {!rows.length && <p>該当する記録がありません。絞り込み条件を変更してください。</p>}
+              <div className="ra-pagination">
+                <span>
+                  {rows.length
+                    ? `${actualPage * pageSize + 1}—${Math.min(rows.length, (actualPage + 1) * pageSize)} / ${rows.length}人`
+                    : '0人'}
+                </span>
+                <button disabled={actualPage === 0} onClick={() => setPage(actualPage - 1)}>
+                  前の40人
+                </button>
+                <button
+                  disabled={(actualPage + 1) * pageSize >= rows.length}
+                  onClick={() => setPage(actualPage + 1)}
+                >
+                  次の40人
+                </button>
+              </div>
+            </>
+          )}
+          {tab === 'fielding' && rows.some((r) => r.totals.fieldingIncomplete) && (
+            <p className="ra-note">
+              一部の試合は守備記録未取得。守備回・刺殺・補殺は取得分のみの集計です。
+            </p>
+          )}
+          <RecordLimitations />
         </>
       )}
-      {tab === 'fielding' && rows.some((r) => r.totals.fieldingIncomplete) && (
-        <p className="ra-note">
-          一部の試合は守備記録未取得。守備回・刺殺・補殺は取得分のみの集計です。
-        </p>
-      )}
-      <RecordLimitations />
       {detail && (
         <dialog
           ref={dialog}

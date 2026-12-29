@@ -8,6 +8,7 @@ import { playerName, positionLabels } from './format.ts';
 import { AnnualDates, TournamentPanel, lg, team } from './TournamentPanel.tsx';
 import './annual.css';
 
+import { Choices, Clubs, YearArrows } from './ClubControls.tsx';
 const tabs = ['大会表', '年間表彰', 'メモリアル', '歴代順位', '殿堂'] as const;
 type Tab = (typeof tabs)[number];
 type Props = {
@@ -351,10 +352,10 @@ function MemorialTable({
     </>
   );
 }
-export function AnnualScreen(props: Props) {
+export function AnnualScreen(props: Props & { initial?: string; year?: number }) {
   const { c, busy, advance, openGame, openPlayer, winter } = props;
-  const [tab, setTab] = useState<Tab>('大会表');
-  const [period, setPeriod] = useState(String(c.season.year));
+  const [tab, setTab] = useState<Tab>(tabs.find((t) => t === props.initial) ?? '大会表');
+  const [period, setPeriod] = useState(String(props.year ?? c.season.year));
   const [league, setLeague] = useState<League | ''>('');
   const [club, setClub] = useState('');
   const all = useMemo(() => [c.season, ...c.archives.slice().reverse()], [c]);
@@ -385,42 +386,38 @@ export function AnnualScreen(props: Props) {
       </nav>
       {tab !== '殿堂' && (
         <div className="an-tools">
-          <select
-            aria-label="大会の年度"
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-          >
-            {tab !== '大会表' && <option value="">全年度</option>}
-            {all.map((s) => (
-              <option key={s.year} value={s.year}>
-                {s.year} 年度
-              </option>
-            ))}
-          </select>
+          <YearArrows
+            value={Number(period) || c.season.year}
+            change={(v) => setPeriod(String(v))}
+            years={all.map((s) => s.year).reverse()}
+            career={!period}
+          />
+          {tab !== '大会表' && (
+            <button aria-pressed={!period} onClick={() => setPeriod('')}>
+              全年度
+            </button>
+          )}
           {filter && (
             <>
-              <select
-                aria-label="リーグ"
+              <Choices
+                label="リーグ"
                 value={league}
-                onChange={(e) => {
-                  setLeague(e.target.value as League | '');
+                options={[
+                  ['', '両リーグ'],
+                  ['east', '東リーグ'],
+                  ['west', '西リーグ'],
+                ]}
+                change={(v) => {
+                  setLeague(v);
                   setClub('');
                 }}
-              >
-                <option value="">両リーグ</option>
-                <option value="east">東リーグ</option>
-                <option value="west">西リーグ</option>
-              </select>
-              <select aria-label="球団" value={club} onChange={(e) => setClub(e.target.value)}>
-                <option value="">全球団</option>
-                {c.clubs
-                  .filter((t) => !league || t.leagueId === league)
-                  .map((t) => (
-                    <option key={t.clubId} value={t.clubId}>
-                      {t.name}
-                    </option>
-                  ))}
-              </select>
+              />
+              <Clubs
+                clubs={c.clubs.filter((t) => !league || t.leagueId === league)}
+                all=""
+                value={club}
+                change={setClub}
+              />
             </>
           )}
         </div>

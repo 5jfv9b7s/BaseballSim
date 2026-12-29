@@ -9,15 +9,24 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => d.accept());
 const shot = async (name) =>
   page.screenshot({ path: resolve(root, 'ux-' + name + '.png'), animations: 'disabled' });
-page.setDefaultTimeout(90000);
+page.setDefaultTimeout(60000);
 const btn = (name) => page.getByRole('button', { name, exact: typeof name === 'string' }).first();
 const idle = () => page.locator('.r-loading,.rs-progress').waitFor({ state: 'hidden' });
-const nav = (name) =>
-  page
-    .getByRole('navigation')
-    .getByRole('button', { name: new RegExp(name) })
-    .first()
-    .click();
+const nav = async (name) => {
+  const dest = {
+    日程: ['ホーム', '日程・試合詳細'],
+    編成: ['編成', '野手オーダー'],
+    選手: ['チーム', '選手一覧'],
+    補強: ['チーム', 'トレード'],
+    セーブ: ['システム', 'セーブ・ロード'],
+  }[name] ?? [name];
+  const main = page.getByRole('navigation', { name: 'メインメニュー' });
+  await main.getByRole('button', { name: dest[0], exact: true }).first().click();
+  if (dest[1])
+    await page.locator('.choice-board').getByRole('button', { name: dest[1], exact: true }).click();
+};
+const choice = (label, name) =>
+  page.getByRole('group', { name: label, exact: true }).getByRole('button', { name, exact: true });
 const bounds = async (key) => {
   const [width, height, x, y] = await page.evaluate(() => [
     innerWidth,
@@ -46,6 +55,7 @@ const mobile = async (enabled) => {
 try {
   await page.goto('http://127.0.0.1:5191/reboot.html', { waitUntil: 'domcontentloaded' });
   await idle();
+  page.setDefaultTimeout(15000);
   await shot('start');
   await page.getByLabel('シード', { exact: true }).fill('920');
   await btn('新しい球団史を始める').press('Enter');
@@ -66,6 +76,18 @@ try {
   await nav('ホーム');
   await shot('opening');
   await nav('編成');
+  await btn('自動編成').click();
+  await btn('一・二軍登録を含めて全体を編成').click();
+  await btn('変更を戻す').click();
+  const reserve = page.locator('[aria-label="一軍控え"] .ru-player').first();
+  const moved = await reserve.locator('button').textContent();
+  const dest = page.locator('.rf-farm .registration-zone');
+  const data = await page.evaluateHandle(() => new DataTransfer());
+  await reserve.dispatchEvent('dragstart', { dataTransfer: data });
+  await dest.waitFor();
+  await dest.dispatchEvent('drop', { dataTransfer: data });
+  await page.locator('.rf-farm .ru-player').filter({ hasText: moved.trim() }).first().waitFor();
+  await btn('変更を戻す').click();
   const first = page.locator('.rf-order-row').first(),
     second = page.locator('.rf-order-row').nth(1);
   const original = await first.getAttribute('data-player-id');
@@ -77,14 +99,14 @@ try {
   await pos(1).dragTo(pos(2));
   assert.equal(await pos(2).textContent(), label);
   await btn('変更を戻す').click();
-  await page.getByLabel('選手区分').selectOption({ label: '投手' });
+  await choice('選手区分', '投手').click();
   const pitcher = page.locator('[aria-label="一軍控え"] .ru-player').first();
   await pitcher.locator('button').press('Enter');
   await btn('1番に選択選手を配置').press('Enter');
 
   assert.notEqual(await first.getAttribute('data-player-id'), original);
   await btn('変更を戻す').click();
-  await page.getByLabel('DH起用').selectOption('dual');
+  await choice('DH起用', '先発兼DH').click();
   await page.evaluate(() => scrollTo(0, 0));
   await bounds('formation');
   await shot('formation');
@@ -98,8 +120,18 @@ try {
   await mobile(false);
   await nav('選手');
   await idle();
-  await page.getByLabel('選手の区分').selectOption('pitchers');
-  const pitches = page.locator('.ux-pitch');
+  await choice('選手の区分', '投手').click();
+  for (let cycle = 0; cycle < 2; cycle++) {
+    await btn('成績').click();
+    assert.equal(await page.locator('.arsenal').count(), 0);
+    await choice('選手の区分', '野手').click();
+    await btn('能力').click();
+    assert.equal(await page.locator('.arsenal').count(), 0);
+    await btn('詳細分析').click();
+    await choice('選手の区分', '投手').click();
+    await btn('能力').click();
+  }
+  const pitches = page.locator('.arsenal');
   await pitches.locator('button').nth(1).press('Enter');
   assert.equal(await pitches.locator('button').nth(1).getAttribute('aria-pressed'), 'true');
   await pitches.evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -109,7 +141,7 @@ try {
   await bounds('pitchmap-touch');
   await shot('pitchmap-mobile');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByLabel('選手の区分').selectOption('all');
+  await choice('選手の区分', '全選手').click();
   await page.getByLabel('並べ替え', { exact: true }).selectOption('年齢順');
   await page.locator('.rp-plate').nth(16).click();
   const top = await page.locator('.rp-list-scroll').evaluate((el) => el.scrollTop);
@@ -119,7 +151,22 @@ try {
   assert.equal(await page.locator('.rp-list-scroll').evaluate((el) => el.scrollTop), top);
   assert.equal(await page.getByLabel('並べ替え', { exact: true }).inputValue(), '年齢順');
   await nav('編成');
-  assert.equal(await page.getByLabel('DH起用').inputValue(), 'dual');
+  assert.equal(await choice('DH起用', '先発兼DH').getAttribute('aria-pressed'), 'true');
+  await nav('記録');
+  await shot('record-menu');
+  await btn('チーム成績').click();
+  const era = page
+    .locator('.rc-club-stats')
+    .first()
+    .getByRole('button', { name: /防御率/ });
+  await era.click();
+  assert.equal(await era.locator('..').getAttribute('aria-sort'), 'ascending');
+  await era.click();
+  assert.equal(await era.locator('..').getAttribute('aria-sort'), 'descending');
+  await shot('team-stats');
+  await mobile(true);
+  await bounds('records-mobile');
+  await mobile(false);
   await nav('補強');
   await page.locator('.fm-slot').first().click();
   await btn('比較に固定').click();

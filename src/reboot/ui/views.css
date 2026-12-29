@@ -1,0 +1,161 @@
+.r-shell .rp-filters {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.r-shell .rp-filters input {
+  max-width: 180px;
+}
+.r-shell .rp-directory-screen > .club-strip,
+.r-shell .ra-records-screen > .club-strip {
+  margin: 10px 0;
+}
+.arsenal {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #386178;
+  background: linear-gradient(145deg, #0c3048, #0a1e32);
+  color: #edfbff;
+  align-self: start;
+}
+.arsenal header,
+.pitch-ratings {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pitch-compass {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0;
+  background: radial-gradient(circle at 50% 28%, #1b5977, transparent 50%);
+}
+.pitch-compass > div {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+}
+.r-shell .pitch-compass button {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 5px 2px;
+  font-size: 13px;
+  line-height: 1.3;
+  background: #163c58;
+  color: #f2faff;
+  border: 1px solid #426d88;
+  border-radius: 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.r-shell .pitch-compass button[aria-pressed='true'] {
+  background: #ffd170;
+  color: #132a43;
+  border-color: #ffe3a2;
+}
+.pitch-compass b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.pitch-grade {
+  display: grid;
+  grid-template-columns: 4em 1fr 3em;
+  gap: 5px;
+  align-items: center;
+  font-size: 14px;
+}
+.pitch-grade meter {
+  width: 100%;
+  accent-color: #49ddbe;
+}
+.pitch-grade b {
+  text-align: right;
+}
+.rec-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 12px;
+}
+.rec-links section {
+  background: #0d263b;
+  border-top: 2px solid #49cace;
+}
+.rec-links h3 {
+  margin: 0;
+  padding: 12px 16px;
+  color: #ffda85;
+  background: #16384f;
+}
+.r-shell .rec-links button {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #42647b;
+  border-radius: 0;
+  min-height: 44px;
+}
+.r-shell .rc-club-stats th button {
+  padding: 4px 6px;
+  white-space: nowrap;
+  background: transparent;
+  color: inherit;
+  border: none;
+}
+.r-shell td[data-grade='★'] {
+  color: #ffd166;
+  background: #523f2455;
+  font-weight: bold;
+}
+.r-shell td[data-grade='▽'] {
+  color: #87d3ff;
+  background: #1472b033;
+}
+.r-shell .leader-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 15px;
+}
+.r-shell .leader-pick button {
+  color: #def8ff;
+  background: #17364d;
+  border: 1px solid #44748b;
+  padding: 5px 12px;
+}
+.r-shell .leader-pick b {
+  color: #ffda84;
+}
+.r-shell .leader-pick small {
+  color: #c7dbe9;
+  margin-left: 8px;
+}
+.r-shell .r-player-detail,
+.r-shell .rp-detail-content {
+  min-width: 0;
+}
+.r-shell .rp-detail-content .arsenal {
+  grid-column: 1/-1;
+}
+@media (max-width: 720px) {
+  .rec-links {
+    grid-template-columns: 1fr;
+  }
+  .r-shell .ra-records-screen > .club-strip,
+  .r-shell .rp-directory-screen > .club-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .r-shell .leader-pick small {
+    display: none;
+  }
+  .r-shell .rp-directory-screen > .club-strip button {
+    min-width: 0;
+  }
+}

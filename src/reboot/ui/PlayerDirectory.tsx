@@ -1,3 +1,4 @@
+import { Clubs, Choices } from './ClubControls.tsx';
 import { useMemo, useState, useRef } from 'react';
 import type { Career, RebootCommand } from '../types.ts';
 import { playerName, positionLabels } from './format.ts';
@@ -37,8 +38,7 @@ export function PlayerDirectory({
   }
   function back() {
     const list = root.current!.querySelector('.rp-list-scroll')!;
-    if (sort !== '登録順')
-      groups.splice(0, groups.length, { id: 'sorted', label: sort, own: false, players: visible });
+
     const selected = list.querySelector<HTMLButtonElement>('[aria-pressed=true]');
     selected?.focus({ preventScroll: true });
     if (scroll.current.player) {
@@ -48,18 +48,34 @@ export function PlayerDirectory({
   }
   const [search, setSearch] = useState('');
   const [paging, setPaging] = useState({ key: '', page: 0 });
-  const [clubId, setClubId] = useState('all');
-  const [role, setRole] = useState('all');
-  const [includeRetired, setIncludeRetired] = useState(
-    c.players.some((p) => p.playerId === playerId && !p.clubId),
+  const initial = c.players.find((v) => v.playerId === playerId);
+  const [clubId, setClubId] = useState(
+    initial ? initial.clubId || (initial.retiredOn ? 'retired' : 'released') : c.controlledClubId,
   );
+  function focusClub(id: string) {
+    setClubId(id);
+    register('');
+    position('');
+    setRole('all');
+    setSearch('');
+    setPaging({ key: '', page: 0 });
+    root.current?.querySelector('.rp-list-scroll')?.scrollTo(0, 0);
+    onSelect('');
+  }
+  const [role, setRole] = useState('all');
+
   const players = useMemo(() => {
     const query = search.normalize('NFKC').replace(/\s/g, '').toLowerCase();
     return c.players
       .filter(
         (p) =>
-          (includeRetired || !!p.clubId) &&
-          (clubId === 'all' || p.clubId === clubId) &&
+          (clubId === 'all'
+            ? !!p.clubId
+            : clubId === 'retired'
+              ? !!p.retiredOn
+              : clubId === 'released'
+                ? !!p.releasedOn && !p.retiredOn
+                : p.clubId === clubId) &&
           (role === 'all' || (role === 'pitchers') === (p.profile.primaryPosition === 'P')) &&
           (!pos || p.profile.primaryPosition === pos) &&
           (!squad || (!!p.clubId && c.management?.players[p.playerId]?.level === squad)) &&
@@ -78,14 +94,14 @@ export function PlayerDirectory({
               ? playerName(a).localeCompare(playerName(b), 'ja')
               : 0,
       );
-  }, [c, search, clubId, role, includeRetired, sort, pos, squad]);
+  }, [c, search, clubId, role, sort, pos, squad]);
   const pageSize = c.pennant ? 60 : Math.max(1, players.length);
-  const key = `${search}/${clubId}/${role}/${includeRetired}/${players.length}`;
+  const key = `${search}/${clubId}/${role}/${players.length}`;
   const pageKey = key + [sort, pos, squad].join('/');
   const currentPage =
     paging.key === pageKey
       ? Math.min(paging.page, Math.max(0, Math.ceil(players.length / pageSize) - 1))
-      : 0;
+      : Math.max(0, Math.floor(players.findIndex((p) => p.playerId === playerId) / pageSize));
   const visible = players.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const groups = [
     ...c.clubs.filter((v) => v.clubId === c.controlledClubId),
@@ -108,7 +124,17 @@ export function PlayerDirectory({
     visible.find((p) => p.playerId === playerId) ?? groups.flatMap((g) => g.players)[0];
   return (
     <section ref={root} className="rp-directory-screen" aria-label="選手一覧と詳細">
+      <Clubs clubs={c.clubs} all="all" label="所属球団" value={clubId} change={focusClub} />
       <div className="rp-filters">
+        <Choices
+          label="退団選手"
+          options={[
+            ['released', '自由契約'],
+            ['retired', '引退選手'],
+          ]}
+          value={clubId}
+          change={focusClub}
+        />
         <label>
           選手検索
           <input
@@ -117,45 +143,33 @@ export function PlayerDirectory({
             placeholder="名前・選手ID"
           />
         </label>
-        <label>
-          所属球団
-          <select aria-label="所属球団" value={clubId} onChange={(e) => setClubId(e.target.value)}>
-            <option value="all">全球団</option>
-            {c.clubs.map((v) => (
-              <option key={v.clubId} value={v.clubId}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          選手の区分
-          <select aria-label="選手の区分" value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="all">投手・野手</option>
-            <option value="pitchers">投手</option>
-            <option value="batters">野手</option>
-          </select>
-        </label>
-        <label>
-          守備位置
-          <select aria-label="主な守備位置" value={pos} onChange={(e) => position(e.target.value)}>
-            <option value="">全位置</option>
-            {Object.entries(positionLabels).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        {c.management && (
-          <label>
-            登録
-            <select aria-label="登録区分" value={squad} onChange={(e) => register(e.target.value)}>
-              <option value="">全登録</option>
-              <option value="first">一軍</option>
-              <option value="farm">二軍</option>
-            </select>
-          </label>
+        <Choices
+          label="選手の区分"
+          options={[
+            ['all', '全選手'],
+            ['pitchers', '投手'],
+            ['batters', '野手'],
+          ]}
+          value={role}
+          change={setRole}
+        />
+        <Choices
+          label="主な守備位置"
+          value={pos}
+          options={[['', '全位置'], ...Object.entries(positionLabels)]}
+          change={position}
+        />
+        {c.management && clubId !== 'released' && clubId !== 'retired' && (
+          <Choices
+            label="登録区分"
+            options={[
+              ['', '全登録'],
+              ['first', '一軍'],
+              ['farm', '二軍'],
+            ]}
+            value={squad}
+            change={register}
+          />
         )}
         <label>
           並べ替え
@@ -164,14 +178,6 @@ export function PlayerDirectory({
               <option key={v}>{v}</option>
             ))}
           </select>
-        </label>
-        <label className="r-check">
-          <input
-            type="checkbox"
-            checked={includeRetired}
-            onChange={(e) => setIncludeRetired(e.target.checked)}
-          />
-          {c.draftConfig ? '引退・自由契約選手も表示' : '引退選手も表示'}
         </label>
       </div>
       <div className="r-directory">
@@ -230,6 +236,7 @@ export function PlayerDirectory({
         </div>
         {selected ? (
           <PlayerDetail
+            key={selected.playerId + initialTab}
             c={c}
             back={back}
             p={selected}
@@ -245,7 +252,7 @@ export function PlayerDirectory({
                 position('');
                 register('');
                 setSearch('');
-                setClubId('all');
+                focusClub('all');
                 setRole('all');
               }}
             >

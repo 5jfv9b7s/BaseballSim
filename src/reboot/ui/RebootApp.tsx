@@ -40,6 +40,7 @@ import './finish.css';
 import { MainMenu, type Page } from './MainMenu.tsx';
 import { Clubs, Choices, YearArrows } from './ClubControls.tsx';
 import './shell.css';
+import './views.css';
 const pages: [Page, string][] = [
   ['home', 'ホーム'],
   ['schedule', '日程'],
@@ -591,6 +592,8 @@ export default function RebootApp() {
         )}
         {c?.annual && page === 'annual' && (
           <AnnualScreen
+            initial={section}
+            year={activeYear}
             key={c.careerId + '-' + c.season.year}
             c={c}
             busy={disabled}
@@ -602,6 +605,7 @@ export default function RebootApp() {
         )}
         {c && page === 'records' && (
           <RecordsScreen
+            go={route}
             key={c.careerId}
             c={c}
             period={recordCareer ? 'career' : activeYear!}

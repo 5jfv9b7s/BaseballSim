@@ -10,6 +10,7 @@ import {
   careerDate,
 } from '../src/reboot/career.ts';
 import {
+  formationChanges,
   formationDraft,
   commitFormation,
   selectTeam,
@@ -34,6 +35,32 @@ test('R2は元の能力・個別持ち球・適性を保持した32人、R1は60
     assert.equal(c.players.filter((p) => p.clubId === club.clubId).length, 32);
   validateCareer(c);
 });
+test('一・二軍の下書きは確定前の名簿・履歴を変えず、同人数の交換も検出する', () => {
+  const c = make();
+  const saved = formationDraft(c);
+  const draft = structuredClone(saved);
+  const before = structuredClone(c.management);
+  const down = draft.firstIds.pop()!;
+  const up = c.players.find(
+    (p) => p.clubId === c.controlledClubId && !saved.firstIds.includes(p.playerId),
+  )!.playerId;
+  draft.firstIds.push(up);
+
+  assert.deepEqual(formationChanges(saved, draft), {
+    promoted: [up],
+    demoted: [down],
+    registration: true,
+    dirty: true,
+  });
+  draft.firstIds.pop();
+  draft.firstIds.unshift(down);
+  assert.equal(formationChanges(saved, draft).dirty, false);
+  draft.rotation.reverse();
+  assert.equal(formationChanges(saved, draft).registration, false);
+  assert.equal(formationChanges(saved, draft).dirty, true);
+  assert.deepEqual(c.management, before);
+});
+
 test('編成の往復移動は抹消を発生させず、最終差分だけ10日の待機を記録', () => {
   const c = make(),
     d = formationDraft(c),

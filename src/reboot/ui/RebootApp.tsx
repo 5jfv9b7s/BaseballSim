@@ -14,7 +14,7 @@ import type { RebootCommand, RebootResponse, FormationDraft } from '../types.ts'
 import type { GameRecord } from '../../game/types.ts';
 import { FormationScreen } from './FormationScreen.tsx';
 import { ManagedFormation } from './ManagedFormation.tsx';
-import { formationDraft, validateFormation } from '../management.ts';
+import { formationChanges, formationDraft, validateFormation } from '../management.ts';
 import { FielderLog, FielderBox } from './FielderPanel.tsx';
 import { GameUsagePanel } from './GameUsagePanel.tsx';
 import { PlayerDirectory } from './PlayerDirectory.tsx';
@@ -74,7 +74,7 @@ export default function RebootApp() {
   const [seed, setSeed] = useState('20261223'),
     [newClub, setNewClub] = useState('club-h');
   const [newMode, setNewMode] = useState<'pennant' | 'managed'>('pennant');
-  const [formation, setFormation] = useState<FormationDraft | null>(null);
+  const [edits, setEdits] = useState<FormationDraft | null>(null);
   const [playerId, setPlayerId] = useState('');
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
   const [level, setLevel] = useState<Competition>('first');
@@ -87,9 +87,27 @@ export default function RebootApp() {
   const [pauseRequested, setPauseRequested] = useState(false);
   const [showNews, setShowNews] = useState(false);
   const [target, selectTarget] = useState<number | null>(null);
-  const c = reply?.view?.career,
-    unsaved = !!reply?.view?.unsaved,
-    disabled = busy || stopped || unsaved;
+  const c = reply?.view?.career;
+  const unsaved = !!reply?.view?.unsaved;
+  const locked = busy || stopped || unsaved;
+
+  // 編成画面の外でも一・二軍の下書きを保持する。保存済みの名簿とは分離する。
+  const needsFormation = page === 'lineup' || !!edits;
+  const savedFormation = useMemo(
+    () => (c?.management && needsFormation ? formationDraft(c) : null),
+    [c, needsFormation],
+  );
+  const formation = edits ?? savedFormation;
+  const changes = useMemo(
+    () => (savedFormation && edits ? formationChanges(savedFormation, edits) : null),
+    [savedFormation, edits],
+  );
+  const formationDirty = !!changes?.dirty;
+  const registrationPending = !!changes?.registration;
+  const registrationSummary = changes?.registration
+    ? `一軍へ ${changes.promoted.length}人・二軍へ ${changes.demoted.length}人`
+    : '';
+  const disabled = locked || registrationPending;
   const spring = c ? springBatch(c.season) : null;
   const batchAdvance = useRef(false);
   useEffect(attachSound, []);
@@ -151,18 +169,24 @@ export default function RebootApp() {
 
   const setTarget = (days: number | null) =>
     selectTarget(days === null ? null : (spring?.days ?? days));
-  const formationKey = (d: FormationDraft) =>
-    JSON.stringify({ ...d, firstIds: [...d.firstIds].sort() });
-  const formationDirty = !!(
-    c?.management &&
-    formation &&
-    formationKey(formation) !== formationKey(formationDraft(c))
-  );
+  function editFormation(next: FormationDraft | null) {
+    setEdits(next);
+    setError('');
+  }
+
   async function send(command: RebootCommand) {
     await execute(command);
   }
   async function execute(command: RebootCommand): Promise<boolean> {
     if (!worker.current || pending.current || stopped) return false;
+    // 名簿の前提が変わる操作は、編成の確定か取消を待つ。
+    if (
+      registrationPending &&
+      ['advance', 'market', 'new', 'load', 'rollover', 'draft'].includes(command.kind)
+    ) {
+      setError('一・二軍の変更を確定するか、変更を戻してください。');
+      return false;
+    }
     const id = 'reboot-request-' + ++requestNumber.current;
     setBusy(true);
     showTransfer(undefined);
@@ -221,6 +245,9 @@ export default function RebootApp() {
         }
         setReply(response);
         setError(response.ok ? '' : (response.error ?? '処理できませんでした。'));
+        // 保存だけが失敗した場合も、反映済みの編成は二重に適用しない。
+        if (pending.current?.kind === 'formation' && (response.ok || response.view?.unsaved))
+          setEdits(null);
         if (response.game) setGame(response.game);
         if (
           response.ok &&
@@ -255,6 +282,7 @@ export default function RebootApp() {
     setYear(null);
     setLevel('first');
     setScheduleLeague(undefined);
+    setEdits(null);
   }, [c?.careerId, c?.season.year]);
   useEffect(() => {
     if (!unsaved && !busy && !formationDirty) return;
@@ -306,16 +334,17 @@ export default function RebootApp() {
       });
   }
   async function navigate(destination: Page, entry?: { id: string; tab: PlayerInfoTab }) {
-    if (page !== destination && page === 'lineup' && formationDirty && !(await applyFormation()))
-      return false;
+    // 登録の変更を伴わない打順・役割だけは従来どおり退出時にまとめて保存。
+    if (page !== destination && page === 'lineup' && !registrationPending) {
+      if (formationDirty && !(await applyFormation())) return false;
+      setEdits(null);
+    }
     // 初回描画で所属先を決めるため、遷移先と対象選手を同じ更新で渡す。
     if (destination === 'players') {
       setPlayerId(entry?.id ?? '');
       setPlayerTab(entry?.tab ?? 'abilities');
     }
     if (page === destination) return true;
-    if (destination === 'lineup' && c?.management) setFormation(formationDraft(c));
-    else setFormation(null);
     setShowNews(false);
     scrolls.current[page] = window.scrollY;
     selectSection('');
@@ -386,6 +415,20 @@ export default function RebootApp() {
               )}
             </div>
           </header>
+        )}
+        {registrationPending && page !== 'lineup' && (
+          <section className="ru-pending" aria-label="未確定の編成">
+            <span>
+              <b>編成未確定</b>　{registrationSummary}
+            </span>
+            <button onClick={() => void route('lineup')}>編成に戻る</button>
+            <button disabled={locked} onClick={() => editFormation(null)}>
+              変更を戻す
+            </button>
+            <button className="r-primary" disabled={locked} onClick={() => void applyFormation()}>
+              編成を確定
+            </button>
+          </section>
         )}
         {error && (
           <div className="r-error" role="alert">
@@ -708,13 +751,11 @@ export default function RebootApp() {
               club={club}
               draft={formation}
               dirty={formationDirty}
-              disabled={disabled}
+              registrationSummary={registrationSummary}
+              disabled={locked}
               unsaved={unsaved}
-              onChange={setFormation}
-              onReset={() => {
-                setFormation(formationDraft(c));
-                setError('');
-              }}
+              onChange={editFormation}
+              onReset={() => editFormation(null)}
               onApply={() => void applyFormation()}
               onOpenPlayer={openPlayer}
             />
@@ -741,7 +782,7 @@ export default function RebootApp() {
             initialTab={playerTab}
             onSelect={setPlayerId}
             send={send}
-            disabled={disabled}
+            disabled={locked}
           />
         )}
         {page === 'saves' && (
@@ -750,7 +791,7 @@ export default function RebootApp() {
               <h2>保存した球団史</h2>
               {c && (
                 <button
-                  disabled={busy || stopped}
+                  disabled={busy || stopped || registrationPending}
                   onClick={() => void send({ kind: 'save', slot: 'manual' })}
                 >
                   現在のプレイを手動保存

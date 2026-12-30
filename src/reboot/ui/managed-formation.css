@@ -1,3 +1,35 @@
+.ru-pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 5px 10px;
+  background: #153348;
+  border-left: 3px solid var(--ux-gold);
+  font-size: 14px;
+}
+.ru-pending > span {
+  margin-right: auto;
+}
+.ru-pending b {
+  color: var(--ux-gold);
+}
+.ru-pending button {
+  padding: 6px 10px;
+  min-height: 36px;
+}
+@media (max-width: 720px) {
+  .ru-pending button {
+    flex: 1;
+    min-height: 44px;
+    padding-inline: 3px;
+  }
+  .ru-pending > span {
+    flex-basis: 100%;
+  }
+}
+
 .ru-edit-bar {
   display: flex;
   flex-wrap: wrap;

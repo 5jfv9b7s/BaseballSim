@@ -43,6 +43,12 @@ const mobile = async (enabled) => {
 };
 try {
   await page.addInitScript(() => {
+    window.formationWrites = 0;
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, ...args) {
+      if (message.kind === 'formation') window.formationWrites++;
+      return post.call(this, message, ...args);
+    };
     window.musicStarts = [];
     window.effectStarts = 0;
     for (const kind of [AudioBufferSourceNode, OscillatorNode]) {
@@ -137,6 +143,8 @@ try {
   await btn('自動編成').click();
   await btn('一・二軍登録を含めて全体を編成').click();
   await btn('変更を戻す').click();
+  const writes = () => page.evaluate(() => window.formationWrites);
+  const savedWrites = await writes();
   const reserve = page.locator('[aria-label="一軍控え"] .ru-player').first();
   const moved = await reserve.locator('button').textContent();
   const dest = page.locator('.rf-farm .registration-zone');
@@ -147,7 +155,21 @@ try {
   await shot('registration');
   await dest.dispatchEvent('drop', { dataTransfer: data });
   await page.locator('.rf-farm .ru-player').filter({ hasText: moved.trim() }).first().waitFor();
-  await btn('変更を戻す').click();
+  // 有効な抹消案のまま選手詳細・ホーム・日程を見ても登録しない。
+  await page.locator('.ru-screen .rp-text-button').filter({ hasText: 'を開く' }).first().click();
+  await page.locator('.rp-profile-header').waitFor();
+  await nav('ホーム');
+  await page.locator('.ru-pending').waitFor();
+  assert.ok(await page.locator('.rh-play').isDisabled());
+  await shot('pending-home');
+  await nav('日程');
+  assert.equal(await writes(), savedWrites);
+  await btn('編成に戻る').click();
+  const draftPlayer = page.locator('.rf-farm .ru-player').filter({ hasText: moved.trim() }).first();
+  await draftPlayer.locator('button').click();
+  await page.locator('.ux-move>button').click();
+  assert.ok(await btn('編成を確定').isDisabled());
+  assert.equal(await writes(), savedWrites);
   // 一時的な32人目の追加で、既存登録を勝手に外さない。
   const raise = page.locator('.rf-farm .ru-player').first();
   const extra = await raise.getAttribute('data-player-id');
@@ -160,10 +182,25 @@ try {
     .locator('[aria-label="一軍控え"] .ru-player[data-player-id="' + extra + '"]')
     .waitFor();
   assert.match(await page.locator('.ru-screen').innerText(), /一軍 32 \/ 31人/);
+  assert.equal(await page.locator('.ru-validation').count(), 0);
   await nav('日程');
-  await page.locator('.r-error').waitFor();
-  assert.equal(await page.locator('.rs-board').count(), 0);
-  await btn('変更を戻す').click();
+  await page.locator('.rs-board').waitFor();
+  assert.equal(await page.locator('.r-error').count(), 0);
+  await btn('編成を確定').click();
+  assert.match(await page.locator('.r-error').innerText(), /31人/);
+  assert.equal(await writes(), savedWrites);
+  await btn('編成に戻る').click();
+  assert.match(await page.locator('.ru-screen').innerText(), /一軍 32 \/ 31人/);
+  await nav('日程');
+  const cancelDraft = await mobile(true);
+  await bounds('pending-mobile');
+  await cancelDraft(btn('変更を戻す'));
+  await page.locator('.ru-pending').waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('.r-error').count(), 0);
+  assert.equal(await writes(), savedWrites);
+  await mobile(false);
+  await nav('編成');
+  assert.ok(await btn('編成を確定').isDisabled());
   const first = page.locator('.rf-order-row').first(),
     second = page.locator('.rf-order-row').nth(1);
   const original = await first.getAttribute('data-player-id');
@@ -259,9 +296,25 @@ try {
   await down.locator('button').click();
   await page.locator('.ux-move>button').click();
   await page.locator('.rf-farm .ru-player[data-player-id="' + id + '"]').waitFor();
+  const beforeCommit = await writes();
+  await nav('日程');
+  await nav('編成');
+  assert.equal(await writes(), beforeCommit);
   await btn('編成を確定').click();
   await idle();
   await page.getByText('保存済みの編成', { exact: true }).waitFor();
+  assert.equal(await writes(), beforeCommit + 1);
+  // 本当に抹消した選手の制限は、一軍に仮置きした時点ではなく確定時に検査。
+  await page
+    .locator('.rf-farm .ru-player[data-player-id="' + id + '"] button')
+    .first()
+    .click();
+  await page.locator('.ux-move>button').click();
+  assert.equal(await page.locator('.ru-validation,.r-error').count(), 0);
+  await btn('編成を確定').click();
+  assert.match(await page.locator('.r-error').innerText(), /再登録/);
+  assert.equal(await writes(), beforeCommit + 1);
+  await btn('変更を戻す').click();
   await nav('記録');
   await shot('record-menu');
   await btn('年間表彰').click();
@@ -339,7 +392,9 @@ try {
   await restored.waitFor();
   await restored.locator('button').click();
   await page.locator('.ux-move>button').click();
-  await page.locator('.ru-validation').filter({ hasText: '再登録' }).waitFor();
+  assert.equal(await page.locator('.ru-validation,.r-error').count(), 0);
+  await btn('編成を確定').click();
+  assert.match(await page.locator('.r-error').innerText(), /再登録/);
   await btn('変更を戻す').click();
   assert.deepEqual(errors, []);
   console.log('OK');

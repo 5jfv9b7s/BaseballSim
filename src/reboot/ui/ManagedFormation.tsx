@@ -32,6 +32,7 @@ export function ManagedFormation({
   club,
   draft,
   dirty,
+  registrationSummary,
   disabled,
   unsaved,
   onChange,
@@ -44,6 +45,7 @@ export function ManagedFormation({
   modeAtStart?: string;
   draft: FormationDraft;
   dirty: boolean;
+  registrationSummary: string;
   disabled: boolean;
   unsaved: boolean;
   onChange: (d: FormationDraft) => void;
@@ -94,6 +96,7 @@ export function ManagedFormation({
   const preview = useMemo(() => {
     if (c.season.phase !== 'regular') return { selection: null, error: '' };
     try {
+      // 起用見込みは複製した名簿で計算。保存を担当するWorkerには送信しない。
       const projected = previewRegistration(commitFormation(c, draft));
       return { selection: selectTeam(projected, club.clubId, currentDate(c)), error: '' };
     } catch (e) {
@@ -295,9 +298,11 @@ export function ManagedFormation({
         <span aria-live="polite">
           {unsaved
             ? '確定済み・保存待ち（上の保存を再試行）'
-            : dirty
-              ? '変更中 · 画面を離れると確定・保存'
-              : '保存済みの編成'}
+            : registrationSummary
+              ? `未確定 · ${registrationSummary}（確定時に登録）`
+              : dirty
+                ? '変更中 · 画面を離れると確定・保存'
+                : '保存済みの編成'}
         </span>
         {usesSelection(c.pennant?.config) && (
           <button
@@ -337,7 +342,7 @@ export function ManagedFormation({
           {issue && <strong role="alert">{issue}</strong>}
         </div>
       )}
-      {preview.error && (
+      {preview.error && !registrationSummary && (
         <p className="ru-validation" role="alert">
           {preview.error}
         </p>
@@ -392,23 +397,24 @@ export function ManagedFormation({
               </select>
             </label>
           )}
-          <strong>
-            次戦{' '}
-            {preview.selection?.dh?.mode === 'none'
-              ? '投手が打席'
-              : preview.selection?.dh?.mode === 'dual'
-                ? '先発兼DH'
-                : '通常DH'}{' '}
-            · {draft.lineup.findIndex((s) => s.position === 'DH') + 1}番{' '}
-            {preview.selection &&
-              playerName(
+          {preview.selection && (
+            <strong>
+              次戦{' '}
+              {preview.selection.dh?.mode === 'none'
+                ? '投手が打席'
+                : preview.selection.dh?.mode === 'dual'
+                  ? '先発兼DH'
+                  : '通常DH'}{' '}
+              · {draft.lineup.findIndex((s) => s.position === 'DH') + 1}番{' '}
+              {playerName(
                 own.find(
                   (v) =>
                     v.playerId ===
                     preview.selection!.lineup.find((s) => s.position === 'DH')!.playerId,
                 )!,
               )}
-          </strong>
+            </strong>
+          )}
           {draft.dh.mode !== 'standard' && <small>DH枠は当日の先発に自動交代</small>}
         </div>
       )}
@@ -754,6 +760,8 @@ export function ManagedFormation({
           <div className="rf-change ru-controls">
             <p>
               {first.has(p.playerId) ? '一軍登録' : '二軍'}
+              {first.has(p.playerId) !== (c.management!.players[p.playerId]!.level === 'first') &&
+                '（仮）'}
               {c.management!.players[p.playerId]!.eligibleOn &&
                 ` · 再登録可能日 ${c.management!.players[p.playerId]!.eligibleOn}`}
             </p>
@@ -1040,7 +1048,8 @@ export function ManagedFormation({
           ドラッグと選択欄で編集できます。野手同士の打順交換は守備位置ごと移動し、控えは枠の位置を引き継ぎます。
         </span>
         <small>
-          移動は暫定です。確定後の抹消は10日間の再登録制限。ローテーションの並びを変えると先頭から再開します。
+          一・二軍の移動は「編成を確定」まで下書きです。抹消を確定すると再登録まで{cfg.reentryDays}
+          日間かかります。ローテーションの並びを変えると先頭から再開します。
           {c.season.farmGames
             ? '二軍は登録選手から自動で起用します。'
             : 'この保存では二軍の試合はありません。'}

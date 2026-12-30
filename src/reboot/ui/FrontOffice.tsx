@@ -390,7 +390,9 @@ function Trades({ c, act, disabled }: Props) {
             <strong>
               {v.counter ? '対案' : '他球団からの打診'}　回答期限 {v.expires}
             </strong>
-            <button onClick={() => act({ kind: 'reject' })}>見送る</button>
+            <button disabled={disabled} onClick={() => act({ kind: 'reject' })}>
+              見送る
+            </button>
           </>
         )}
         <Clubs

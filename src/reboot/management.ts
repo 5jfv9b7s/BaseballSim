@@ -242,7 +242,18 @@ export function validateFormation(c: Career, clubId: string, d: FormationDraft) 
 export function currentDate(c: Career) {
   return c.season.dates[c.season.dayIndex] ?? `${c.season.year}-11-30`;
 }
-/** 編成退出時の最終差分だけで登録履歴と10日の待機を作る。 */
+/** 保存済みの編成との差分。登録順や編集中の往復は登録変更に数えない。 */
+export function formationChanges(saved: FormationDraft, draft: FormationDraft) {
+  const before = new Set(saved.firstIds);
+  const after = new Set(draft.firstIds);
+  const promoted = draft.firstIds.filter((id) => !before.has(id));
+  const demoted = saved.firstIds.filter((id) => !after.has(id));
+  const registration = promoted.length > 0 || demoted.length > 0;
+  const key = (d: FormationDraft) => JSON.stringify({ ...d, firstIds: [...d.firstIds].sort() });
+  return { promoted, demoted, registration, dirty: registration || key(saved) !== key(draft) };
+}
+
+/** 確定された最終差分だけで登録履歴と再登録待機を作る。 */
 export function commitFormation(career: Career, draft: FormationDraft) {
   ensure(
     career.management && career.season.phase === 'regular',

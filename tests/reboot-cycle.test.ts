@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { scheduleStops } from '../src/reboot/annual-calendar.ts';
+import { beginAdvance } from '../src/reboot/schedule.ts';
 import { annualRules } from '../config/reboot/annual.ts';
 import { createCareer, playDay, validateCareer } from '../src/reboot/career.ts';
 import { newMarket } from '../src/reboot/market.ts';
@@ -24,6 +26,43 @@ function create(id = 'cycle', enabled = true) {
   if (enabled) startCycle(c);
   return c;
 }
+
+test('日程スキップは交流戦の初戦を残し、最終戦を含める。終了した目標だけを消す', () => {
+  const c = create();
+  const s = c.season;
+  const labels = () => scheduleStops(c).map((v) => v.label);
+  const stars = ['球宴選考日まで', '球宴第1戦まで', '球宴終了まで'];
+  assert.deepEqual(labels(), ['キャンプ終了まで']);
+  s.dayIndex += scheduleStops(c)[0]!.days;
+  assert.deepEqual(labels(), ['オープン戦終了まで']);
+  s.dayIndex += scheduleStops(c)[0]!.days;
+
+  assert.deepEqual(labels(), ['交流戦前', '交流戦後', ...stars]);
+  const before = scheduleStops(c)[0]!;
+  assert.equal(beginAdvance(c, before.days).targetDate, '2026-06-09');
+  s.dayIndex += before.days - 1;
+  assert.equal(scheduleStops(c)[0]!.days, 1);
+  s.dayIndex++;
+  assert.equal(currentDate(c), '2026-06-10');
+  assert.deepEqual(labels(), ['交流戦後', ...stars]);
+  const after = scheduleStops(c)[0]!;
+  assert.equal(beginAdvance(c, after.days).targetDate, '2026-06-29');
+  s.dayIndex += after.days - 1;
+  assert.equal(scheduleStops(c)[0]!.days, 1);
+  s.dayIndex++;
+  assert.equal(currentDate(c), '2026-06-30');
+  assert.deepEqual(labels(), stars);
+});
+
+test('年間行事のない旧日程も対戦カードから交流戦を判断し、短縮日程には表示しない', () => {
+  const c = create('legacy-interleague', false);
+  assert.deepEqual(
+    scheduleStops(c).map((v) => v.label),
+    ['交流戦前', '交流戦後'],
+  );
+  assert.deepEqual(scheduleStops(createCareer('short', 811, 'club-h')), []);
+});
+
 test('春の16試合は全12球団、球宴の前後を含む4日間は一軍・二軍とも休止', () => {
   const c = create(),
     s = c.season,

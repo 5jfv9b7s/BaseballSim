@@ -113,6 +113,17 @@ try {
   await nav('日程');
   await checkLeague('東');
   await league('西').click();
+  const stops = page.locator('.cy-stops button');
+  assert.equal(await stops.count(), 5);
+  await stops.filter({ hasText: '交流戦前' }).press('Enter');
+  assert.match(await page.getByRole('dialog').innerText(), /06\/09まで.*最大70日/);
+  await btn('キャンセル').click();
+  const tapStop = await mobile(true);
+  await bounds('interleague-mobile');
+  await tapStop(stops.filter({ hasText: '交流戦後' }));
+  assert.match(await page.getByRole('dialog').innerText(), /06\/29まで.*最大90日/);
+  await tapStop(btn('キャンセル'));
+  await mobile(false);
   await nav('ホーム');
   await shot('opening');
   await page.locator('.rh-play').click();

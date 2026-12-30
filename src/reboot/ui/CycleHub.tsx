@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import type { Career, CareerSeason } from '../types.ts';
+import type { Career } from '../types.ts';
 import { playerName } from './format.ts';
 import { daysBetween } from '../management.ts';
 import { springBatch, stage, starName } from '../cycle.ts';
-import { annualCalendar } from '../annual-calendar.ts';
+import { annualCalendar, scheduleStops } from '../annual-calendar.ts';
 import { campRoster, growthTotal, type CampAction } from '../camp.ts';
 import { CampPanel, BurstLog, burstLabel, points } from './CampPanel.tsx';
 import { EventGames } from './EventGames.tsx';
@@ -32,19 +32,7 @@ export function latestNews(c: Career) {
     ? burstLabel[x.kind] + '　' + playerName(c.players.find((p) => p.playerId === x.id)!)
     : '';
 }
-function stops(s: CareerSeason) {
-  const a = s.calendar!;
-  const spring = springBatch(s);
-  if (spring) return [spring];
-  const stars = a.games.filter((g) => g.event === 'stars');
-  return [
-    { label: '球宴選考日まで', date: a.breakStart },
-    { label: '球宴第1戦まで', date: stars[0]!.date },
-    { label: '球宴終了まで', date: stars[1]!.date },
-  ]
-    .map((v) => ({ ...v, days: s.dates.indexOf(v.date) - s.dayIndex + 1 }))
-    .filter((v) => v.days > 0);
-}
+
 export function EventStops({
   c,
   busy,
@@ -54,10 +42,10 @@ export function EventStops({
   busy: boolean;
   advance: (days: number) => void;
 }) {
-  const targets = stops(c.season);
+  const targets = scheduleStops(c);
   return targets.length ? (
     <div className="an-tools cy-stops">
-      {targets.slice(0, 3).map((t) => (
+      {targets.map((t) => (
         <button key={t.label} disabled={busy} onClick={() => advance(t.days)}>
           {t.label} <small>{md(t.date)}</small>
         </button>
@@ -75,7 +63,7 @@ export function HomeEvent({
   const s = c.season,
     a = s.calendar!,
     phase = stage(s);
-  const stop = stops(s)[0];
+  const stop = scheduleStops(c)[0];
   const club = c.controlledClubId;
   const players = campRoster(s, club);
   const training = Object.entries(a.training).filter(([id]) => players.has(id));

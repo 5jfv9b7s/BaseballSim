@@ -110,6 +110,10 @@ export default function RebootApp() {
     : '';
   const disabled = locked || registrationPending;
   const spring = c ? springBatch(c.season) : null;
+  const targetDate =
+    c && target !== null && target !== 366 && !c.season.post
+      ? c.season.dates[c.season.dayIndex + target - 1]
+      : undefined;
   const batchAdvance = useRef(false);
   useEffect(attachSound, []);
   useEffect(() => {
@@ -593,7 +597,7 @@ export default function RebootApp() {
                 activeYear === c.season.year &&
                 c.season.phase === 'regular' && (
                   <div className="r-actions">
-                    {c.cycle && <EventStops c={c} busy={disabled} advance={setTarget} />}
+                    <EventStops c={c} busy={disabled} advance={setTarget} />
                     {!spring && (
                       <>
                         {c.annual && !c.season.post && (
@@ -864,6 +868,7 @@ export default function RebootApp() {
                 </>
               ) : (
                 <>
+                  {targetDate && <strong>{targetDate.slice(5).replace('-', '/')}まで　</strong>}
                   {target === 366
                     ? c?.annual
                       ? '日本シリーズの終了まで進めます。'

@@ -9,7 +9,7 @@ const types = {
   mp3: 'audio/mpeg',
 };
 
-function readBuild(dir: string) {
+export function readBuild(dir: string) {
   // 公開対象を先にメモリへ読み込む。リクエストからファイルパスを組み立てない。
   const html = readFileSync(join(dir, 'reboot.html'));
   const assets = new Map<string, { type: string; body: Buffer }>();

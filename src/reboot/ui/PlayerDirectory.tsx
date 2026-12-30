@@ -171,14 +171,12 @@ export function PlayerDirectory({
             change={register}
           />
         )}
-        <label>
-          並べ替え
-          <select aria-label="並べ替え" value={sort} onChange={(e) => orderBy(e.target.value)}>
-            {['登録順', '名前順', '年齢順', '疲労順'].map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
+        <Choices
+          label="並べ替え"
+          value={sort}
+          options={['登録順', '名前順', '年齢順', '疲労順'].map((v) => [v, v] as const)}
+          change={orderBy}
+        />
       </div>
       <div className="r-directory">
         <div className="rp-directory-list" aria-label="選手を選択">

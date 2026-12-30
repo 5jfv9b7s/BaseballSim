@@ -377,7 +377,6 @@ export function AnnualScreen(props: Props & { initial?: string; year?: number })
               setTab(label);
               if (label === 'メモリアル' || label === '歴代順位') setPeriod('');
               if (label === '大会表' && !period) setPeriod(String(c.season.year));
-              if (label === 'メモリアル' || label === '歴代順位') setPeriod('');
             }}
           >
             {label}

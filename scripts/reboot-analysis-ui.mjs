@@ -1,3 +1,4 @@
+import { openMenu } from './reboot-navigation.mjs';
 import { inspectBuild } from './reboot-analysis-browser.mjs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -25,13 +26,7 @@ const click = async (name) => {
 };
 const idle = () =>
   page.locator('.r-loading,.rs-progress').waitFor({ state: 'hidden', timeout: 480000 });
-const nav = async (name) => {
-  await page
-    .getByRole('navigation')
-    .getByRole('button', { name: new RegExp(name) })
-    .first()
-    .click();
-};
+const nav = (name) => openMenu(page, name);
 const status = () =>
   page.evaluate(() => {
     const c = window.last?.view?.career;
@@ -74,7 +69,7 @@ try {
   await click('新しい球団史を始める');
   await idle();
   await shot('home');
-  await click('補強');
+  await nav('補強');
   await page.getByLabel('補強・FAをおまかせ').click();
   await idle();
 
@@ -104,7 +99,7 @@ try {
   await nav('ホーム');
   await measure('start');
   assert.equal((await status()).date, '2026-02-01');
-  await click('年間行事');
+  await nav('年間行事');
   await click('投手');
   await page.getByLabel('重点練習', { exact: true }).selectOption('physical.recovery');
   await idle();
@@ -113,7 +108,7 @@ try {
   await measure('camp');
   await mobile('camp');
   await reload();
-  await click('年間行事');
+  await nav('年間行事');
   await click('投手');
   assert.equal(
     await page.getByLabel('重点練習', { exact: true }).inputValue(),
@@ -138,7 +133,7 @@ try {
   await nav('日程');
   await advance(/1週間進める/);
   await reload();
-  await nav('チーム');
+  await nav('選手');
   const dx = page.locator('.dx');
   const display = async (key, mobile = false) => {
     if (mobile) await page.setViewportSize({ width: 390, height: 844 });
@@ -160,7 +155,10 @@ try {
     if (mobile) await page.setViewportSize({ width: 1440, height: 900 });
   };
   const view = async (arm) => {
-    await page.getByLabel('選手の区分').selectOption(arm ? 'pitchers' : 'batters');
+    await page
+      .getByRole('group', { name: '選手の区分' })
+      .getByRole('button', { name: arm ? '投手' : '野手', exact: true })
+      .click();
     const name = await page.evaluate((arm) => {
       const c = window.last.view.career;
       const a = c.season.games.flatMap((g) => g.result?.[arm ? 'pitching' : 'batting'] ?? []);

@@ -20,6 +20,8 @@ export default defineConfig({
       },
     },
   ],
+  // 2026年度の名簿を新規開始時にだけ取得する。
+  worker: { format: 'es' },
   cacheDir: '.tmp/vite-reboot',
   server: {
     host: '127.0.0.1',

@@ -1,3 +1,4 @@
+import { cue } from './sound.ts';
 import { Choices } from './ClubControls.tsx';
 import { suggestFormation } from '../suggest-formation.ts';
 import { FielderPolicy } from './FielderPanel.tsx';
@@ -119,12 +120,14 @@ export function ManagedFormation({
     onChange(d);
   }
   function level(id: string, toFirst: boolean) {
+    cue('move');
     edit((d) => {
       d.firstIds = d.firstIds.filter((v) => v !== id);
       if (toFirst) d.firstIds.push(id);
     });
   }
   function positionSwap(a: number, b: number) {
+    if (a !== b) cue('move');
     if (a !== b)
       edit((d) => {
         const x = d.lineup[a]!,
@@ -135,6 +138,7 @@ export function ManagedFormation({
   }
   function exchange(a: string, b: string) {
     if (!canEdit || a === b) return;
+    cue('move');
     edit((d) => {
       const swap = (id: string) => (id === a ? b : id === b ? a : id);
       if (first.has(a) !== first.has(b)) d.firstIds = d.firstIds.map(swap);
@@ -149,6 +153,7 @@ export function ManagedFormation({
     setSelected(a);
   }
   function put(id: string, index: number) {
+    cue('move');
     edit((d) => {
       const existing = d.lineup.findIndex((s) => s.playerId === id);
       if (existing >= 0)
@@ -243,7 +248,7 @@ export function ManagedFormation({
           dropLevel(e, toFirst);
         }}
       >
-        {toFirst ? '＋ 一軍登録' : '↓ 二軍へ抹消'}　交換なし
+        {toFirst ? '＋ 一軍登録' : '↓ 二軍へ'}　<small>交換なし</small>
       </div>
     );
   }
@@ -755,61 +760,60 @@ export function ManagedFormation({
             <button disabled={!canEdit} onClick={() => level(p.playerId, !first.has(p.playerId))}>
               {first.has(p.playerId) ? '二軍へ移す' : '一軍へ登録'}
             </button>
-            <label>
-              登録の固定指定
-              <select
-                aria-label="登録の固定指定"
-                disabled={!canEdit}
-                value={draft.pins[p.playerId]}
-                onChange={(e) =>
-                  edit((d) => {
-                    d.pins[p.playerId] = e.target.value as 'auto' | 'first' | 'farm';
-                  })
-                }
-              >
-                <option value="auto">固定なし</option>
-                <option value="first">一軍固定</option>
-                <option value="farm">二軍固定</option>
-              </select>
-            </label>
+            <b>登録の固定指定</b>
+            <Choices
+              label="登録の固定指定"
+              disabled={!canEdit}
+              value={draft.pins[p.playerId] ?? 'auto'}
+              options={[
+                ['auto', '固定なし'],
+                ['first', '一軍固定'],
+                ['farm', '二軍固定'],
+              ]}
+              change={(value) =>
+                edit((d) => {
+                  d.pins[p.playerId] = value;
+                })
+              }
+            />
             {pitcher && mode === 'pitchers' ? (
               <>
-                <label>
-                  投手の役割
-                  <select
-                    aria-label="投手の役割"
-                    disabled={!canEdit}
-                    value={
-                      draft.rotation.includes(p.playerId)
-                        ? 'starter'
-                        : (draft.relief.find((r) => r.playerId === p.playerId)?.role ?? 'none')
-                    }
-                    onChange={(e) =>
-                      edit((d) => {
-                        d.rotation = d.rotation.filter((id) => id !== p.playerId);
-                        d.relief = d.relief.filter((r) => r.playerId !== p.playerId);
-                        if (e.target.value === 'starter') d.rotation.push(p.playerId);
-                        else if (e.target.value !== 'none') {
-                          const role = e.target.value as ReliefRole;
-                          d.relief.push({
-                            playerId: p.playerId,
-                            role,
-                            priority: 1,
-                            conditions: structuredClone(c.management!.reliefConfig.templates[role]),
-                          });
-                        }
-                      })
-                    }
-                  >
-                    <option value="none">未設定</option>
-                    <option value="starter">先発</option>
-                    {Object.entries(reliefRoleLabels).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <b>投手の役割</b>
+                <Choices
+                  label="投手の役割"
+                  disabled={!canEdit}
+                  value={
+                    draft.rotation.includes(p.playerId)
+                      ? 'starter'
+                      : (draft.relief.find((r) => r.playerId === p.playerId)?.role ?? 'none')
+                  }
+                  options={[
+                    ['none', '未設定'],
+                    ['starter', '先発'],
+                    ...Object.entries(reliefRoleLabels),
+                  ]}
+                  change={(value) =>
+                    edit((d) => {
+                      if (
+                        (d.rotation.includes(p.playerId) && value === 'starter') ||
+                        d.relief.some((r) => r.playerId === p.playerId && r.role === value)
+                      )
+                        return;
+                      d.rotation = d.rotation.filter((id) => id !== p.playerId);
+                      d.relief = d.relief.filter((r) => r.playerId !== p.playerId);
+                      if (value === 'starter') d.rotation.push(p.playerId);
+                      else if (value !== 'none') {
+                        const role = value as ReliefRole;
+                        d.relief.push({
+                          playerId: p.playerId,
+                          role,
+                          priority: 1,
+                          conditions: structuredClone(c.management!.reliefConfig.templates[role]),
+                        });
+                      }
+                    })
+                  }
+                />
                 {draft.relief
                   .filter((r) => r.playerId === p.playerId)
                   .map((r) => (
@@ -953,29 +957,20 @@ export function ManagedFormation({
                     </label>
                   )}
                   {slot >= 0 && (
-                    <label>
-                      守備位置
-                      <select
-                        aria-label="守備位置"
-                        value={draft.lineup[slot]!.position}
-                        disabled={!canEdit}
-                        onChange={(e) =>
-                          edit((d) => {
-                            const other = d.lineup.findIndex((s) => s.position === e.target.value);
-                            [d.lineup[slot]!.position, d.lineup[other]!.position] = [
-                              d.lineup[other]!.position,
-                              d.lineup[slot]!.position,
-                            ];
-                          })
-                        }
-                      >
-                        {draft.lineup.map((s) => (
-                          <option key={s.position} value={s.position}>
-                            {positionLabels[s.position]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <Choices
+                      label="守備位置"
+                      disabled={!canEdit}
+                      value={draft.lineup[slot]!.position}
+                      options={draft.lineup.map(
+                        (s) => [s.position, positionLabels[s.position]] as const,
+                      )}
+                      change={(position) =>
+                        positionSwap(
+                          slot,
+                          draft.lineup.findIndex((s) => s.position === position),
+                        )
+                      }
+                    />
                   )}
                 </>
               )

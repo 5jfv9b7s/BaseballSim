@@ -1,3 +1,4 @@
+import { openMenu } from './reboot-navigation.mjs';
 import { inspectBuild } from './reboot-analysis-browser.mjs';
 import { resolve } from 'node:path';
 import { deserialize } from 'node:v8';
@@ -77,20 +78,10 @@ try {
   await click(/^自動保存/);
   console.log('selected auto');
   await page.locator('.r-loading').waitFor({ state: 'hidden' });
-  await page
-    .getByRole('navigation')
-    .getByRole('button', { name: /年間行事/ })
-    .first()
-    .waitFor();
-  await page
-    .getByRole('navigation')
-    .getByRole('button', { name: /ホーム/ })
-    .first()
-    .click();
   await page.locator('.rh-home').waitFor();
   const load = Date.now() - t;
   console.log('load', load);
-  await click('チーム');
+  await openMenu(page, '選手');
   const dx = page.locator('.dx');
   async function timed(mode, phase, fn) {
     const begin = performance.now();
@@ -110,10 +101,12 @@ try {
   }
   for (const mode of ['bat', 'arm']) {
     const row = bench.results.find((r) => r.mode === mode);
-    const retired = page.locator('.rp-filters input[type=checkbox]');
-    await retired.check();
     const search = page.locator('.rp-filters input').first();
-    await search.fill(row.id);
+    for (const target of ['全球団', '引退選手', '自由契約']) {
+      await click(target);
+      await search.fill(row.id);
+      if (await page.locator('.rp-directory-list .rp-plate').count()) break;
+    }
     await page
       .locator('.rp-directory-list .rp-plate')
       .filter({ hasText: row.name })
@@ -132,12 +125,7 @@ try {
     await click('能力');
   }
   // 旧10年保存を実ブラウザーで手動保存・再読込・ファイル退避。
-  const system = async () =>
-    page
-      .getByRole('navigation')
-      .getByRole('button', { name: /セーブ/ })
-      .first()
-      .click();
+  const system = () => openMenu(page, 'セーブ');
   await system();
   await click('現在のプレイを手動保存');
   await page.locator('.r-loading').waitFor({ state: 'hidden' });

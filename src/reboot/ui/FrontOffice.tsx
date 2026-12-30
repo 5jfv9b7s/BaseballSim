@@ -1,4 +1,4 @@
-import { Clubs, Crest } from './ClubControls.tsx';
+import { Clubs, Crest, Choices } from './ClubControls.tsx';
 import { ExitStats, lastLevel } from './EventGames.tsx';
 import { useState, type ReactNode } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
@@ -122,27 +122,21 @@ function List({
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
-        <select
-          aria-label="守備位置で絞り込み"
+        <Choices
+          label="守備位置で絞り込み"
           value={pos}
-          onChange={(e) => setPos(e.target.value)}
-        >
-          <option value="">全ポジション</option>
-          {[...FIELD_POSITIONS, 'DH' as const].map((v) => (
-            <option key={v} value={v}>
-              {positionLabels[v]}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="候補の並べ替え"
+          change={setPos}
+          options={[
+            ['', '全位置'],
+            ...[...FIELD_POSITIONS, 'DH' as const].map((p) => [p, positionLabels[p]] as const),
+          ]}
+        />
+        <Choices
+          label="候補の並べ替え"
           value={order}
-          onChange={(e) => setOrder(e.target.value)}
-        >
-          {['標準', '若い順', '年俸順'].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
+          change={setOrder}
+          options={['標準', '若い順', '年俸順'].map((x) => [x, x] as const)}
+        />
         <b>{filtered.length}人</b>
         <button disabled={!current && !compare} onClick={() => pin(compare ? '' : selected)}>
           {compare ? '比較解除' : '比較に固定'}
@@ -241,16 +235,18 @@ function OfferBox({
   return (
     <div className="fm-offer">
       <Amount label="年俸" value={pay} set={setPay} />
-      <label>
+      <div>
         契約年数
-        <select value={years} onChange={(e) => setYears(Number(e.target.value))}>
-          {Array.from({ length: c.market!.rules.pay.maxYears }, (_, i) => (
-            <option key={i} value={i + 1}>
-              {i + 1}年
-            </option>
-          ))}
-        </select>
-      </label>
+        <Choices
+          label="契約年数"
+          value={String(years)}
+          change={(v) => setYears(Number(v))}
+          options={Array.from(
+            { length: c.market!.rules.pay.maxYears },
+            (_, i) => [String(i + 1), i + 1 + '年'] as const,
+          )}
+        />
+      </div>
       {!renew && <Amount label="契約金" value={bonus} set={setBonus} />}
       <strong>
         {valid
@@ -448,10 +444,15 @@ function Trades({ c, act, disabled }: Props) {
       </div>
       <div className="fm-bar">
         <div className="fm-row">
-          <select aria-label="支払球団" value={pay ? 'pay' : 'get'} onChange={() => setPay(!pay)}>
-            <option value="pay">自球団が支払い</option>
-            <option value="get">相手が支払い</option>
-          </select>
+          <Choices
+            label="支払球団"
+            value={pay ? 'pay' : 'get'}
+            change={(v) => setPay(v === 'pay')}
+            options={[
+              ['pay', '自球団が支払い'],
+              ['get', '相手が支払い'],
+            ]}
+          />
           <Amount label="金銭" value={cash} set={setCash} />
         </div>
         <div className="fm-rate">
@@ -501,19 +502,30 @@ function Search({ c, disabled, act }: Props) {
     k: 'nation' | 'pos' | 'bats' | 'throws' | 'ability',
     label: string,
     items: Record<string, string>,
-  ) => (
-    <label>
-      {label}
-      <select value={f[k] ?? ''} onChange={(e) => set({ ...f, [k]: e.target.value })}>
-        <option value="">指定なし</option>
-        {Object.entries(items).map(([v, s]) => (
-          <option key={v} value={v}>
-            {s}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  ) =>
+    k === 'throws' || k === 'bats' || k === 'pos' ? (
+      <div>
+        {label}
+        <Choices
+          label={label}
+          value={f[k] ?? ''}
+          options={[['', '指定なし'], ...Object.entries(items)]}
+          change={(v) => set({ ...f, [k]: v })}
+        />
+      </div>
+    ) : (
+      <label>
+        {label}
+        <select value={f[k] ?? ''} onChange={(e) => set({ ...f, [k]: e.target.value })}>
+          <option value="">指定なし</option>
+          {Object.entries(items).map(([v, s]) => (
+            <option key={v} value={v}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
   const [cash, setCash] = useState('');
   return (
     <div className="fm-search">

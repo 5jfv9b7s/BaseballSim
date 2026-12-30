@@ -1,3 +1,4 @@
+import { openMenu } from './reboot-navigation.mjs';
 import { inspectBuild } from './reboot-analysis-browser.mjs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -25,13 +26,7 @@ const click = async (name) => {
 };
 const idle = () =>
   page.locator('.r-loading,.rs-progress').waitFor({ state: 'hidden', timeout: 480000 });
-const nav = async (name) => {
-  await page
-    .getByRole('navigation')
-    .getByRole('button', { name: new RegExp(name) })
-    .first()
-    .click();
-};
+const nav = (name) => openMenu(page, name);
 const status = () =>
   page.evaluate(() => {
     const c = window.last?.view?.career;
@@ -74,7 +69,7 @@ try {
   await click('新しい球団史を始める');
   await idle();
   await shot('home');
-  await click('補強');
+  await nav('補強');
   await page.getByLabel('補強・FAをおまかせ').click();
   await idle();
 
@@ -94,11 +89,11 @@ try {
     assert.equal((await status()).date, year + '-04-01');
     if (year === 2026) {
       await nav('編成');
-      await page.getByLabel('DH起用').selectOption('dual');
+      await click('先発兼DH');
       await nav('補強');
       await idle();
       await page.locator('.fm-slot').first().click();
-      await page.locator('.fm-list button').first().click();
+      await page.locator('.fm-list .fm-scroll button').first().click();
       await click('この選手を選択');
       await click('海外調査');
       await click(/調査開始/);
@@ -123,7 +118,7 @@ try {
     await idle();
     await click('FA交渉を締め切る');
     await idle();
-    const offer = page.locator('.fm-offer button:enabled').first();
+    const offer = page.locator('.fm-offer button.fm-action:enabled').first();
     if (await offer.count()) {
       await offer.click();
       await idle();
@@ -133,7 +128,7 @@ try {
     await click('おまかせ更改・翌年度へ');
     await idle();
     assert.equal((await status()).date, year + 1 + '-02-01');
-    await nav('システム|セーブ');
+    await nav('セーブ');
     await click('現在のプレイを手動保存');
     await idle();
     await reload();
@@ -148,9 +143,10 @@ try {
     }));
     console.log('DB', year, Date.now() - timed, JSON.stringify(result));
   }
-  await nav('大会・表彰');
+  await nav('記録');
   await click('年間表彰');
-  await page.getByLabel('大会の年度').selectOption('2026');
+  await click('前年度');
+  await click('前年度');
   assert.ok(await page.locator('.an-medal').count());
   await click('大会表');
   await page.locator('.an-games button').last().click();

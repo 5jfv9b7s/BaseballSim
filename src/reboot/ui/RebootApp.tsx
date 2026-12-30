@@ -1,3 +1,5 @@
+import { attachSound, soundtrack, cue } from './sound.ts';
+import { feats } from '../memorial.ts';
 import { SystemPanel } from './SystemPanel.tsx';
 import { REBOOT_VERSION } from '../types.ts';
 import { CompetitionSwitch } from './CompetitionSwitch.tsx';
@@ -88,6 +90,64 @@ export default function RebootApp() {
     unsaved = !!reply?.view?.unsaved,
     disabled = busy || stopped || unsaved;
   const spring = c ? springBatch(c.season) : null;
+  const batchAdvance = useRef(false);
+  useEffect(attachSound, []);
+  useEffect(() => {
+    const scene = !c ? 'title' : seasonFlow || page === 'market' ? 'event' : 'menu';
+    if (busy && busyKind === 'advance' && batchAdvance.current) {
+      const timer = setTimeout(() => soundtrack('schedule'), 350);
+      return () => clearTimeout(timer);
+    }
+    soundtrack(scene);
+  }, [!!c, page, seasonFlow, busy, busyKind]);
+  useEffect(() => {
+    if (error) cue('error');
+  }, [error]);
+
+  // 完了した操作だけを通知。日程の途中経過や再開・読込では再通知しない。
+  const prior = useRef<typeof c>(undefined);
+  useEffect(() => {
+    const before = prior.current;
+    prior.current = c;
+    if (
+      !before ||
+      !c ||
+      before.careerId !== c.careerId ||
+      before.season.year !== c.season.year ||
+      busyKind === 'load' ||
+      busyKind === 'new'
+    )
+      return;
+    const current = c.season,
+      previous = before.season;
+    if (
+      (current.post?.champion && !previous.post?.champion) ||
+      (current.awards?.length && !previous.awards?.length)
+    )
+      cue('award');
+    else if (
+      busyKind === 'advance' &&
+      feats({
+        ...current,
+        games: current.games.filter((g, i) => g.result && !previous.games[i]?.result),
+      }).length
+    )
+      cue('record');
+    else if (
+      c.market?.log
+        .slice(before.market?.log.length ?? 0)
+        .some((m) => m.to === c.controlledClubId) ||
+      (busyKind === 'market' &&
+        c.players.some(
+          (p) =>
+            p.clubId === c.controlledClubId &&
+            p.deal &&
+            p.deal.year !== before.players.find((v) => v.playerId === p.playerId)?.deal?.year,
+        ))
+    )
+      cue('contract');
+  }, [c]);
+
   const setTarget = (days: number | null) =>
     selectTarget(days === null ? null : (spring?.days ?? days));
   const formationKey = (d: FormationDraft) =>
@@ -105,6 +165,7 @@ export default function RebootApp() {
     const id = 'reboot-request-' + ++requestNumber.current;
     setBusy(true);
     showTransfer(undefined);
+    batchAdvance.current = command.kind === 'advance' && command.days > 1;
     setBusyKind(command.kind);
     if (command.kind === 'advance' && c) {
       setProgress(beginAdvance(competitionView(c, command.competition ?? 'first'), command.days));
@@ -160,7 +221,11 @@ export default function RebootApp() {
         setReply(response);
         setError(response.ok ? '' : (response.error ?? '処理できませんでした。'));
         if (response.game) setGame(response.game);
-        if (response.ok && pending.current?.kind === 'rollover') setPage('home');
+        if (
+          response.ok &&
+          (pending.current?.kind === 'rollover' || pending.current?.kind === 'load')
+        )
+          setPage('home');
       }
       const wait = pending.current;
       pending.current = null;
@@ -234,9 +299,15 @@ export default function RebootApp() {
         }
       });
   }
-  async function navigate(destination: Page) {
+  async function navigate(destination: Page, entry?: { id: string; tab: PlayerInfoTab }) {
+    if (page !== destination && page === 'lineup' && formationDirty && !(await applyFormation()))
+      return false;
+    // 初回描画で所属先を決めるため、遷移先と対象選手を同じ更新で渡す。
+    if (destination === 'players') {
+      setPlayerId(entry?.id ?? '');
+      setPlayerTab(entry?.tab ?? 'abilities');
+    }
     if (page === destination) return true;
-    if (page === 'lineup' && formationDirty && !(await applyFormation())) return false;
     if (destination === 'lineup' && c?.management) setFormation(formationDraft(c));
     else setFormation(null);
     setShowNews(false);
@@ -247,9 +318,7 @@ export default function RebootApp() {
     return true;
   }
   const openPlayer = async (id: string, tab: PlayerInfoTab = 'abilities') => {
-    if (!(await navigate('players'))) return;
-    setPlayerId(id);
-    setPlayerTab(tab);
+    await navigate('players', { id, tab });
   };
   const openGame = (id: string) => {
     if (!busy) void send({ kind: 'game', gameId: id });
@@ -380,7 +449,7 @@ export default function RebootApp() {
             </h2>
             <p>
               {newMode === 'pennant'
-                ? '通常日程　12球団・2リーグ　／　各70人・一軍143試合・二軍120試合'
+                ? '2026年参考・架空12球団　／　各70人・一軍143試合・二軍120試合'
                 : '短縮日程　4球団　／　各32人・6試合'}
             </p>
             <div className="r-start-fields">
@@ -594,7 +663,7 @@ export default function RebootApp() {
           <AnnualScreen
             initial={section}
             year={activeYear}
-            key={c.careerId + '-' + c.season.year}
+            key={c.careerId + '-' + c.season.year + section}
             c={c}
             busy={disabled}
             advance={setTarget}

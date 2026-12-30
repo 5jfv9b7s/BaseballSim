@@ -1,3 +1,4 @@
+import { AudioSettings } from './AudioSettings.tsx';
 import { useState } from 'react';
 import { REBOOT_VERSION, type SavedPlay } from '../types.ts';
 const version = REBOOT_VERSION.replace('reboot-prototype-', '');
@@ -13,6 +14,7 @@ export function Preferences() {
   const [local, setLocal] = useState(false);
   return (
     <div className="ux-prefs">
+      <AudioSettings />
       <details data-panel="help">
         <summary>表示設定・操作ヘルプ</summary>
         <label className="r-check">
@@ -42,6 +44,9 @@ export function Preferences() {
       </details>
       <details data-panel="version">
         <summary>変更履歴　{version}</summary>
+        <p>
+          0.9.2.1　5つのメニュー、球団マーク、登録移動・自動編成、持ち球の方向図、順位と記録、音響設定。通常の新規開始は2026年を参考にした架空840人。
+        </p>
         <p>
           0.9.2　画面と操作の統一、出場索引、救援起用の調整。新規の通常日程では先発兼DH・DHなし・試合中の解除を利用できます。
         </p>

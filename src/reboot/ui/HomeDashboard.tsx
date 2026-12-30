@@ -59,6 +59,9 @@ export function HomeDashboard({
     [c, club.leagueId],
   );
   const own = rows.find((r) => r.clubId === club.clubId)!;
+  const rankOf = (row: typeof own) =>
+    row.percentage === null ? null : 1 + rows.findIndex((r) => r.percentage === row.percentage);
+  const rank = rankOf(own);
   const post = c.season.post;
   const live = post && !post.champion;
   const lead = rows[0]!;
@@ -75,12 +78,11 @@ export function HomeDashboard({
       : live
         ? stageName[post.stage]
         : own.games
-          ? rows.indexOf(own) +
-            1 +
-            '位　' +
-            (lead === own ? '2位と' : '首位まで') +
-            gap.toFixed(1) +
-            '差'
+          ? rank === null
+            ? '順位未定'
+            : rank === 1 && gap === 0
+              ? '同率首位'
+              : rank + '位　' + (rank === 1 ? '2位と' : '首位まで') + gap.toFixed(1) + '差'
           : '開幕戦';
   const recent = c.season.awards ?? c.archives.at(-1)?.awards;
   const mvp = recent?.find((a) => a.title === 'MVP' && a.league === club.leagueId);
@@ -130,7 +132,7 @@ export function HomeDashboard({
   const last = games.filter((g) => g.result).at(-1);
   const size = card === 0 ? sizes.schedule : sizes.leaders;
   const total = card === 0 ? games.length : leaders.length;
-  const pagingKey = `${c.season.year}/${date}/${card}/${size}`;
+  const pagingKey = `${c.season.year}/${date}/${card}/${metric}/${size}`;
   const currentIndex = Math.max(
     0,
     games.findIndex((g) => g.date === date),
@@ -216,11 +218,7 @@ export function HomeDashboard({
           <div>
             <h1>
               {club.name}{' '}
-              <small className="ux-rank">
-                {own.percentage === null
-                  ? '順位未定'
-                  : 1 + rows.filter((v) => (v.percentage ?? -1) > own.percentage!).length + '位'}
-              </small>
+              <small className="ux-rank">{rank === null ? '順位未定' : rank + '位'}</small>
             </h1>
             <p>
               <b>{own.wins}</b> 勝 <b>{own.losses}</b> 敗 <b>{own.draws}</b> 分{' '}
@@ -504,11 +502,7 @@ export function HomeDashboard({
                       {rows.map((row) => (
                         <tr key={row.clubId} data-own={row.clubId === club.clubId}>
                           <th scope="row">
-                            <span className="rh-rank">
-                              {row.games
-                                ? rows.findIndex((r) => r.percentage === row.percentage) + 1
-                                : '—'}
-                            </span>
+                            <span className="rh-rank">{rankOf(row) ?? '—'}</span>
                             <Crest club={row} />
                             {row.name}
                             {row.clubId === club.clubId && <small> 自</small>}

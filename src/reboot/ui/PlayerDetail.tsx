@@ -1,3 +1,4 @@
+import locations from '../../data/initial-2026/seibu/locations.json' with { type: 'json' };
 import { factorNames } from '../retirement.ts';
 import type { Competition } from '../types.ts';
 import { injured } from '../management.ts';
@@ -96,7 +97,16 @@ export function PlayerDetail({
             ? `${p.releasedOn} 自由契約`
             : `${p.retiredOn} 引退`}{' '}
         ／ {p.draft.origin === 'assessed-2026' ? '出身地' : '出生地'}　
-        {p.profile.birthplace.countryCode} {p.profile.birthplace.regionId ?? ''}
+        {p.draft.origin === 'assessed-2026'
+          ? (locations.regions.find((r) => r.regionId === p.profile.birthplace.regionId)?.name ??
+            (p.profile.birthplace.countryCode === 'JP'
+              ? '日本（地域未記録）'
+              : new Intl.DisplayNames('ja', { type: 'region' }).of(
+                  p.profile.birthplace.countryCode,
+                )))
+          : [p.profile.birthplace.countryCode, p.profile.birthplace.regionId]
+              .filter(Boolean)
+              .join(' ')}
       </p>
       <p className="ra-asof">
         {departed ? `能力・状態は退団時の保持値（${departed}）` : `現在能力・状態：${date}`} ／

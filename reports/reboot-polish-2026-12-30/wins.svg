@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="540" viewBox="0 0 950 540" font-family="sans-serif" fill="#f3f8fc" font-size="15">
+<title>新旧名簿の一軍勝利数　2シード各2年、球団あたり143試合</title>
+<rect width="950" height="540" rx="5" fill="#102536"/>
+<text x="26" y="37" font-size="20" font-weight="bold">一軍勝利数　球団ごとの分布</text>
+<text x="26" y="66" fill="#b3d8ec">横線は4季の最小〜最大　● は平均　｜　各143試合</text>
+<text x="628" y="44" fill="#abc9e6">● 旧名簿</text>
+<text x="740" y="44" fill="#ffcd64">● 0.9.2.1</text><path stroke="#365268" d="M112 109V515"/><text x="112" y="98" text-anchor="middle">30</text><path stroke="#365268" d="M204 109V515"/><text x="204" y="98" text-anchor="middle">40</text><path stroke="#365268" d="M296 109V515"/><text x="296" y="98" text-anchor="middle">50</text><path stroke="#365268" d="M388 109V515"/><text x="388" y="98" text-anchor="middle">60</text><path stroke="#365268" d="M480 109V515"/><text x="480" y="98" text-anchor="middle">70</text><path stroke="#365268" d="M572 109V515"/><text x="572" y="98" text-anchor="middle">80</text><path stroke="#365268" d="M664 109V515"/><text x="664" y="98" text-anchor="middle">90</text><path stroke="#365268" d="M756 109V515"/><text x="756" y="98" text-anchor="middle">100</text><text x="810" y="98">旧平均</text><text x="880" y="98">新平均</text><text x="26" y="136">星原</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M470.79999999999995 127H599.5999999999999"/><circle cx="542.0999999999999" cy="127" r="5"/><text x="830" y="136" text-anchor="middle">76.8</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M516.8 138H572"/><circle cx="539.8" cy="138" r="5"/><text x="900" y="136" text-anchor="middle">76.5</text></g>
+<text x="26" y="168">青凪</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M194.8 159H332.79999999999995"/><circle cx="279.9" cy="159" r="5"/><text x="830" y="168" text-anchor="middle">48.3</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M572 170H737.5999999999999"/><circle cx="680.0999999999999" cy="170" r="5"/><text x="900" y="168" text-anchor="middle">91.8</text></g>
+<text x="26" y="200">湖白</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M470.79999999999995 191H581.2"/><circle cx="519.0999999999999" cy="191" r="5"/><text x="830" y="200" text-anchor="middle">74.3</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M305.2 202H461.59999999999997"/><circle cx="369.59999999999997" cy="202" r="5"/><text x="900" y="200" text-anchor="middle">58.0</text></g>
+<text x="26" y="232">朝霧</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M415.59999999999997 223H553.5999999999999"/><circle cx="496.09999999999997" cy="223" r="5"/><text x="830" y="232" text-anchor="middle">71.8</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M461.59999999999997 234H654.8"/><circle cx="544.4" cy="234" r="5"/><text x="900" y="232" text-anchor="middle">77.0</text></g>
+<text x="26" y="264">湊</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M470.79999999999995 255H599.5999999999999"/><circle cx="544.4" cy="255" r="5"/><text x="830" y="264" text-anchor="middle">77.0</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M360.4 266H544.4"/><circle cx="443.2" cy="266" r="5"/><text x="900" y="264" text-anchor="middle">66.0</text></g>
+<text x="26" y="296">大和</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M415.59999999999997 287H507.59999999999997"/><circle cx="463.9" cy="287" r="5"/><text x="830" y="296" text-anchor="middle">68.3</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M176.39999999999998 298H342"/><circle cx="273" cy="298" r="5"/><text x="900" y="296" text-anchor="middle">47.5</text></g>
+<text x="26" y="328">北斗</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M406.4 319H507.59999999999997"/><circle cx="461.59999999999997" cy="319" r="5"/><text x="830" y="328" text-anchor="middle">68.0</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M424.79999999999995 330H590.4"/><circle cx="498.4" cy="330" r="5"/><text x="900" y="328" text-anchor="middle">72.0</text></g>
+<text x="26" y="360">桜ヶ丘</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M397.2 351H562.8"/><circle cx="493.79999999999995" cy="351" r="5"/><text x="830" y="360" text-anchor="middle">71.5</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M388 362H535.2"/><circle cx="468.5" cy="362" r="5"/><text x="900" y="360" text-anchor="middle">68.8</text></g>
+<text x="26" y="392">西野</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M378.79999999999995 383H608.8"/><circle cx="521.4" cy="383" r="5"/><text x="830" y="392" text-anchor="middle">74.5</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M360.4 394H461.59999999999997"/><circle cx="427.09999999999997" cy="394" r="5"/><text x="900" y="392" text-anchor="middle">64.3</text></g>
+<text x="26" y="424">青嵐</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M424.79999999999995 415H526"/><circle cx="480" cy="415" r="5"/><text x="830" y="424" text-anchor="middle">70.0</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M286.79999999999995 426H434"/><circle cx="360.4" cy="426" r="5"/><text x="900" y="424" text-anchor="middle">57.0</text></g>
+<text x="26" y="456">南風</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M332.79999999999995 447H489.2"/><circle cx="390.29999999999995" cy="447" r="5"/><text x="830" y="456" text-anchor="middle">60.3</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M562.8 458H645.5999999999999"/><circle cx="608.8" cy="458" r="5"/><text x="900" y="456" text-anchor="middle">84.0</text></g>
+<text x="26" y="488">高嶺</text><g fill="#abc9e6"><path stroke="#abc9e6" stroke-width="3" d="M452.4 479H581.2"/><circle cx="500.7" cy="479" r="5"/><text x="830" y="488" text-anchor="middle">72.3</text></g>
+<g fill="#ffcd64"><path stroke="#ffcd64" stroke-width="3" d="M314.4 490H480"/><circle cx="378.79999999999995" cy="490" r="5"/><text x="900" y="488" text-anchor="middle">59.0</text></g>
+</svg>

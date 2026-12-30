@@ -36,6 +36,7 @@ const links: Partial<Record<Page, [Page, string, string?][]>> = {
   ],
   saves: [
     ['saves', 'セーブ・ロード'],
+    ['saves', '音響設定', 'audio'],
     ['saves', '設定・操作ヘルプ', 'help'],
     ['saves', '変更履歴', 'version'],
     ['saves', 'お問い合わせ・ご意見', 'contact'],

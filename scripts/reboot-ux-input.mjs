@@ -1,3 +1,4 @@
+import { openMenu } from './reboot-navigation.mjs';
 import { inspectBuild } from './reboot-analysis-browser.mjs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -12,19 +13,7 @@ const shot = async (name) =>
 page.setDefaultTimeout(60000);
 const btn = (name) => page.getByRole('button', { name, exact: typeof name === 'string' }).first();
 const idle = () => page.locator('.r-loading,.rs-progress').waitFor({ state: 'hidden' });
-const nav = async (name) => {
-  const dest = {
-    日程: ['ホーム', '日程・試合詳細'],
-    編成: ['編成', '野手オーダー'],
-    選手: ['チーム', '選手一覧'],
-    補強: ['チーム', 'トレード'],
-    セーブ: ['システム', 'セーブ・ロード'],
-  }[name] ?? [name];
-  const main = page.getByRole('navigation', { name: 'メインメニュー' });
-  await main.getByRole('button', { name: dest[0], exact: true }).first().click();
-  if (dest[1])
-    await page.locator('.choice-board').getByRole('button', { name: dest[1], exact: true }).click();
-};
+const nav = (name) => openMenu(page, name);
 const choice = (label, name) =>
   page.getByRole('group', { name: label, exact: true }).getByRole('button', { name, exact: true });
 const bounds = async (key) => {
@@ -53,13 +42,30 @@ const mobile = async (enabled) => {
   };
 };
 try {
+  await page.addInitScript(() => {
+    window.musicStarts = [];
+    window.effectStarts = 0;
+    for (const kind of [AudioBufferSourceNode, OscillatorNode]) {
+      const original = kind.prototype.start;
+      kind.prototype.start = function (...args) {
+        if (kind === AudioBufferSourceNode)
+          window.musicStarts.push(Math.round(this.buffer.duration));
+        else window.effectStarts++;
+        return original.apply(this, args);
+      };
+    }
+  });
   await page.goto('http://127.0.0.1:5191/reboot.html', { waitUntil: 'domcontentloaded' });
   await idle();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(32000);
   await shot('start');
+  assert.deepEqual(await page.evaluate(() => window.musicStarts), []);
   await page.getByLabel('シード', { exact: true }).fill('920');
+  await page.getByLabel('シード', { exact: true }).press('End');
+  await page.waitForFunction(() => window.musicStarts.includes(34));
   await btn('新しい球団史を始める').press('Enter');
   await idle();
+  await page.waitForFunction(() => window.musicStarts.includes(58));
   await bounds('home');
   assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), 900);
   await shot('home-final');
@@ -75,6 +81,28 @@ try {
   }
   await nav('ホーム');
   await shot('opening');
+  await page.locator('.rh-play').click();
+  await idle();
+  for (const card of ['打撃', '投手']) {
+    await choice('情報カードを選択', card).click();
+    const labels = new Set();
+    for (let i = 0; i < 8; i++) {
+      labels.add((await page.locator('.leader-pick b').innerText()).split(/\s/)[0]);
+      await btn('次の部門').click();
+    }
+    assert.equal(labels.size, 8);
+  }
+  await shot('leaders');
+  assert.ok(
+    (await page.locator('.an-ticker b').textContent()).includes(
+      await page.locator('.ux-rank').textContent(),
+    ),
+  );
+  const other = page.locator('.rh-table tr[data-own="false"] button').first();
+  const rival = (await other.textContent()).trim();
+  await other.click();
+  assert.equal((await page.locator('.rp-profile-header h2').textContent()).trim(), rival);
+  assert.equal(await choice('所属球団', '青凪ハーバーズ').getAttribute('aria-pressed'), 'false');
   await nav('編成');
   await btn('自動編成').click();
   await btn('一・二軍登録を含めて全体を編成').click();
@@ -85,8 +113,23 @@ try {
   const data = await page.evaluateHandle(() => new DataTransfer());
   await reserve.dispatchEvent('dragstart', { dataTransfer: data });
   await dest.waitFor();
+  await dest.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await shot('registration');
   await dest.dispatchEvent('drop', { dataTransfer: data });
   await page.locator('.rf-farm .ru-player').filter({ hasText: moved.trim() }).first().waitFor();
+  await btn('変更を戻す').click();
+  // 一時的な32人目の追加で、既存登録を勝手に外さない。
+  const raise = page.locator('.rf-farm .ru-player').first();
+  const extra = await raise.getAttribute('data-player-id');
+  const register = page.locator('[aria-label="一軍控え"] .registration-zone');
+  const transfer = await page.evaluateHandle(() => new DataTransfer());
+  await raise.dispatchEvent('dragstart', { dataTransfer: transfer });
+  await register.waitFor();
+  await register.dispatchEvent('drop', { dataTransfer: transfer });
+  await page
+    .locator('[aria-label="一軍控え"] .ru-player[data-player-id="' + extra + '"]')
+    .waitFor();
+  assert.match(await page.locator('.ru-screen').innerText(), /一軍 32 \/ 31人/);
   await btn('変更を戻す').click();
   const first = page.locator('.rf-order-row').first(),
     second = page.locator('.rf-order-row').nth(1);
@@ -117,6 +160,15 @@ try {
   assert.equal(await pos(2).textContent(), label);
   await bounds('formation-touch');
   await shot('touch');
+  const mobileArm = page.locator('.rf-farm .ru-player').first();
+  const mobileId = await mobileArm.getAttribute('data-player-id');
+  await tap(mobileArm.locator('button'));
+  await tap(page.locator('.ux-move>button'));
+  await page
+    .locator('[aria-label="一軍控え"] .ru-player[data-player-id="' + mobileId + '"]')
+    .waitFor();
+  await tap(page.locator('.ux-move>button'));
+  await page.locator('.rf-farm .ru-player[data-player-id="' + mobileId + '"]').waitFor();
   await mobile(false);
   await nav('選手');
   await idle();
@@ -142,18 +194,37 @@ try {
   await shot('pitchmap-mobile');
   await page.setViewportSize({ width: 1440, height: 900 });
   await choice('選手の区分', '全選手').click();
-  await page.getByLabel('並べ替え', { exact: true }).selectOption('年齢順');
+  await choice('並べ替え', '年齢順').click();
   await page.locator('.rp-plate').nth(16).click();
   const top = await page.locator('.rp-list-scroll').evaluate((el) => el.scrollTop);
   await btn('比較する').click();
   await page.getByLabel('比較選手追加').waitFor();
   await btn(/一覧に戻る/).click();
   assert.equal(await page.locator('.rp-list-scroll').evaluate((el) => el.scrollTop), top);
-  assert.equal(await page.getByLabel('並べ替え', { exact: true }).inputValue(), '年齢順');
+  assert.equal(await choice('並べ替え', '年齢順').getAttribute('aria-pressed'), 'true');
   await nav('編成');
   assert.equal(await choice('DH起用', '先発兼DH').getAttribute('aria-pressed'), 'true');
+  await btn('投手オーダー').click();
+  await btn('自動編成').click();
+  await btn('現在の一軍で投手を編成').click();
+  if (await btn('変更を戻す').isEnabled()) await btn('変更を戻す').click();
+  await btn('野手オーダー').click();
+  const down = page.locator('[aria-label="一軍控え"] .ru-player').first();
+  const id = await down.getAttribute('data-player-id');
+  await down.locator('button').click();
+  await page.locator('.ux-move>button').click();
+  await page.locator('.rf-farm .ru-player[data-player-id="' + id + '"]').waitFor();
+  await btn('編成を確定').click();
+  await idle();
+  await page.getByText('保存済みの編成', { exact: true }).waitFor();
   await nav('記録');
   await shot('record-menu');
+  await btn('年間表彰').click();
+  await page
+    .locator('.an-tabs button[aria-pressed=true]')
+    .filter({ hasText: '年間表彰' })
+    .waitFor();
+  await nav('記録');
   await btn('チーム成績').click();
   const era = page
     .locator('.rc-club-stats')
@@ -179,16 +250,50 @@ try {
   await btn('現在のプレイを手動保存').click();
   await idle();
   await shot('save');
+  await page.locator('[data-panel=audio] summary').click();
+  await page.getByLabel('BGM音量', { exact: true }).press('ArrowLeft');
+  await btn('ミュート').click();
+  await btn('消音を解除').waitFor();
+  assert.equal(
+    JSON.parse(await page.evaluate(() => localStorage.getItem('reboot-audio-v1'))).music,
+    54,
+  );
+  await shot('audio');
+  await btn('消音を解除').click();
+  await page.locator('[data-panel=audio] summary').click();
   const download = page.waitForEvent('download');
   await btn('エクスポート').click();
   const path = await (await download).path();
   await idle();
+  const started = Date.now();
   await page.locator('input[type=file]').setInputFiles(path);
-  await idle();
+  await page.locator('.r-loading,.rs-progress').waitFor({ state: 'hidden', timeout: 240000 });
+  console.log('import ms', Date.now() - started);
   await page.locator('.r-save-slot').nth(5).waitFor();
   await bounds('system');
   await mobile(true);
   await bounds('system-touch');
+  const sound = await page.evaluate(() => ({
+    music: window.musicStarts,
+    effects: window.effectStarts,
+  }));
+  console.log('sound', JSON.stringify(sound));
+  assert.ok(sound.effects > 0 && sound.music.includes(48) && sound.music.includes(43));
+  await mobile(false);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await idle();
+  await btn('保存したプレイを選ぶ').click();
+  await page.locator('[data-panel=audio] summary').click();
+  assert.equal(await page.getByLabel('BGM音量', { exact: true }).inputValue(), '54');
+  await btn(/^手動保存 2026/).click();
+  await idle();
+  await nav('編成');
+  const restored = page.locator('.rf-farm .ru-player[data-player-id="' + id + '"]');
+  await restored.waitFor();
+  await restored.locator('button').click();
+  await page.locator('.ux-move>button').click();
+  await page.locator('.ru-validation').filter({ hasText: '再登録' }).waitFor();
+  await btn('変更を戻す').click();
   assert.deepEqual(errors, []);
   console.log('OK');
 } catch (e) {

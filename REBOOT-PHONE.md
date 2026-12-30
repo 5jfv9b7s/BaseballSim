@@ -56,6 +56,12 @@ Windows上の独立した一時ブラウザープロファイルで確認しま�
 
 公開URLの自動確認は認証画面までです。PIN入力後の実機プレイは次の項目で確認します。自動試験は `node --test tests/reboot-phone.test.ts tests/reboot-mobile.test.ts` で再実行できます。起動中にPlaywrightでプレイ確認を繰り返す場合は `.tmp/reboot-phone/phone.log` の `Local port` の数字を `REBOOT_PHONE_PORT` に設定し、`node scripts/reboot-mobile.mjs` を実行します。テストデータは `.tmp/reboot-qa/mobile/` に出力します。
 
+### 新規開始時の選手データ読み込み
+
+初期名簿の動的読み込みに失敗する事例を受け、2026年の選手データをWorkerに同梱しました。更新前の画面を開いていた場合は、同じURLで再読み込みしてから新規開始してください。初回のWorkerは約1.64 MB（圧縮前）です。840人の生成は通常日程の新規開始時に行います。
+
+更新後の静的配信で、旧名簿モジュールの要求を遮断する設定にしてPixel 7相当のChromiumとiPhone 13相当のWebKitを確認しました。どちらも旧モジュールへの要求は0件で、新規開始、2月1日の自動保存、再読み込み後の再開まで成功しました。初期名簿・配信・保存の関連テスト5件と型検査も成功しました。
+
 ## 実機で確認する項目
 
 - [ ] Android ChromeまたはiOS Safariで認証後にタイトルが開く。新規開始で球団を選択し、キャンプを終えて日程を進められる。

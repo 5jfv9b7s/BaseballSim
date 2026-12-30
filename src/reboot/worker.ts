@@ -1,5 +1,8 @@
 // WebKitで保存モジュールからWorkerの入口が再読込され、受付状態が初期化されるのを防ぐ。
 import * as transfer from './portable.ts';
+// 認証付きの配信でも新規開始時に追加のモジュール取得を必要としない。
+// 名簿の生成自体は通常日程の新規開始時に限る。
+import { assessedRoster } from '../data/reboot/initial-2026/index.ts';
 import { flexRules } from '../../config/reboot/flex.ts';
 import { reliefLoad } from '../../config/reboot/relief-load.ts';
 import { enableBalance } from './balance.ts';
@@ -177,9 +180,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         request.mode ?? 'managed',
         undefined,
         true,
-        request.mode === 'pennant'
-          ? (await import('../data/reboot/initial-2026/index.ts')).assessedRoster()
-          : undefined,
+        request.mode === 'pennant' ? assessedRoster() : undefined,
       );
       if (career.draftConfig) {
         newMarket(career);

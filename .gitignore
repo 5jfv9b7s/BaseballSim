@@ -25,6 +25,7 @@ Desktop.ini
 
 # Local game backups
 *.bssave
+*.pennant
 
 # Cloudflare test build and local Wrangler state
 dist-cloudflare-test/

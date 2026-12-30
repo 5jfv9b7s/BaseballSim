@@ -9,7 +9,10 @@ import { openMenu } from './reboot-navigation.mjs';
 const root = resolve('.tmp/reboot-qa/mobile');
 await mkdir(root, { recursive: true });
 const dir = resolve('dist-reboot');
-const url = 'http://127.0.0.1:5196/reboot.html';
+// 実機テスト用の配信を使う場合も、自動検証は別プロファイルのローカル接続で行う。
+const port = process.env.REBOOT_PHONE_PORT;
+if (port && !/^\d{1,5}$/.test(port)) throw Error('Invalid local port');
+const url = 'http://127.0.0.1:' + (port || 5196) + '/reboot.html';
 const desktopFile = resolve(root, 'desktop.pennant');
 const results = [];
 const pick = (page, label) =>
@@ -55,7 +58,7 @@ async function inspect(type, label, device, run) {
   const profile = await type.launchPersistentContext('', { ...device, headless: true });
   const browser = profile.browser();
   const page = profile.pages()[0] ?? (await profile.newPage());
-  if (type === chromium)
+  if (!port && type === chromium)
     await page.context().route('http://127.0.0.1:5196/**', (route) => {
       const target = new URL(route.request().url());
       const path = resolve(dir, '.' + target.pathname);
@@ -91,6 +94,7 @@ async function inspect(type, label, device, run) {
   });
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    assert.ok(await page.evaluate(() => isSecureContext && !!crypto.subtle));
     await page.getByLabel('シード', { exact: true }).waitFor();
     await idle(page);
     console.log(label, browser?.version());
@@ -351,7 +355,7 @@ for (const [type, label, device] of [
   if (process.env.PHONE && process.env.PHONE !== label) continue;
   const { defaultBrowserType, ...profile } = devices[device];
   const server =
-    type === webkit
+    !port && type === webkit
       ? await preview({
           configFile: 'vite.reboot.config.ts',
           preview: { host: '127.0.0.1', port: 5196, strictPort: true },

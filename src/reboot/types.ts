@@ -173,6 +173,7 @@ export interface CareerView {
   career: Career;
   unsaved: boolean;
   storageRevision: number;
+  snapshotId?: string;
 }
 export type RebootCommand =
   | { kind: 'camp'; action: import('./camp.ts').CampAction }

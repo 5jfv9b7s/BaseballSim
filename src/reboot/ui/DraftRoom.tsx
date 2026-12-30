@@ -1,3 +1,4 @@
+import { useDraftField } from './drafts.ts';
 import { ExitStats, lastLevel } from './EventGames.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
@@ -92,14 +93,15 @@ export function DraftRoom({
   const roster = c.players.filter((p) => p.clubId === own);
   const cfg = c.draftConfig!,
     limits = cfg.limits;
-  const [release, setRelease] = useState(() =>
+  const [release, setRelease] = useDraftField(
+    'draft.releases',
     d.releases.filter((id) => roster.some((p) => p.playerId === id)),
   );
   const [tab, setTab] = useState<View>('main');
   const [selected, setSelected] = useState(''),
     [compare, setCompare] = useState('');
-  const [declined, setDeclined] = useState<string[]>([]);
-  const [changes, setChanges] = useState<Record<string, string>>({});
+  const [declined, setDeclined] = useDraftField<string[]>('draft.declined', []);
+  const [changes, setChanges] = useDraftField<Record<string, string>>('draft.salaries', {});
   const [ack, setAck] = useState(false);
   const [confirm, setConfirm] = useState<DraftAction | null>(null);
   const meeting = d.stage === 'meeting',

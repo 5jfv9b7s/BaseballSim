@@ -62,7 +62,7 @@ export function MainMenu({
   const active =
     current === 'annual'
       ? 'records'
-      : current === 'events'
+      : current === 'events' || current === 'schedule'
         ? 'home'
         : current === 'market'
           ? 'players'
@@ -80,7 +80,11 @@ export function MainMenu({
           <span aria-hidden="true">›</span>
         </button>
       )}
-      <nav className={dock ? 'rh-menu main-five' : 'main-five'} aria-label="メインメニュー">
+      <nav
+        data-playing={!!c}
+        className={dock ? 'rh-menu main-five' : 'main-five'}
+        aria-label="メインメニュー"
+      >
         {main
           .filter(([id]) => c || id === 'home' || id === 'saves')
           .map(([id, name, sub, icon]) => (

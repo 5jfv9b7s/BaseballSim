@@ -1,3 +1,4 @@
+import { useDraftField } from './drafts.ts';
 import { Clubs, Crest, Choices } from './ClubControls.tsx';
 import { ExitStats, lastLevel } from './EventGames.tsx';
 import { useState, type ReactNode } from 'react';
@@ -207,6 +208,7 @@ function Amount({ label, value, set }: { label: string; value: string; set: (s: 
   );
 }
 function OfferBox({
+  playerId,
   c,
   initial,
   label,
@@ -216,6 +218,7 @@ function OfferBox({
   disabled,
 }: {
   c: Career;
+  playerId: string;
   initial: Terms;
   label: string;
   action: (terms: Terms) => void;
@@ -223,9 +226,10 @@ function OfferBox({
   ceiling?: number;
   disabled: boolean;
 }) {
-  const [pay, setPay] = useState(salaryText(initial.salaryYen)),
-    [years, setYears] = useState(initial.years),
-    [bonus, setBonus] = useState(salaryText(initial.bonusYen));
+  const field = label + ':' + playerId;
+  const [pay, setPay] = useDraftField(field + '.salary', salaryText(initial.salaryYen)),
+    [years, setYears] = useDraftField(field + '.years', initial.years),
+    [bonus, setBonus] = useDraftField(field + '.bonus', salaryText(initial.bonusYen));
   const t = { salaryYen: salaryToYen(pay), bonusYen: salaryToYen(bonus), years };
   const cost = t.salaryYen * years + t.bonusYen;
   const valid =
@@ -320,13 +324,14 @@ function Trades({ c, act, disabled }: Props) {
   const own = c.controlledClubId,
     m = c.market!,
     v = m.proposal;
-  const [other, setOther] = useState(
+  const [other, setOther] = useDraftField(
+    'trade.other',
     v?.trade.other ?? c.clubs.find((t) => t.clubId !== own)!.clubId,
   );
-  const [send, setSend] = useState(v?.trade.send ?? []),
-    [receive, setReceive] = useState(v?.trade.receive ?? []);
-  const [cash, setCash] = useState(salaryText(Math.abs(v?.trade.cashYen ?? 0))),
-    [pay, setPay] = useState((v?.trade.cashYen ?? 0) >= 0);
+  const [send, setSend] = useDraftField('trade.send', v?.trade.send ?? []),
+    [receive, setReceive] = useDraftField('trade.receive', v?.trade.receive ?? []);
+  const [cash, setCash] = useDraftField('trade.cash', salaryText(Math.abs(v?.trade.cashYen ?? 0))),
+    [pay, setPay] = useDraftField('trade.pay', (v?.trade.cashYen ?? 0) >= 0);
   const [pick, setPick] = useState<{ own: boolean; i: number }>(),
     [selected, select] = useState(''),
     [preview, setPreview] = useState('');
@@ -487,7 +492,7 @@ function Trades({ c, act, disabled }: Props) {
   );
 }
 function Search({ c, disabled, act }: Props) {
-  const [f, set] = useState<Scout>({}),
+  const [f, set] = useDraftField<Scout>('scout.options', {}),
     m = c.market!;
   const input = (k: 'min' | 'max' | 'floor', label: string) => (
     <label>
@@ -528,7 +533,7 @@ function Search({ c, disabled, act }: Props) {
         </select>
       </label>
     );
-  const [cash, setCash] = useState('');
+  const [cash, setCash] = useDraftField('scout.cash', '');
   return (
     <div className="fm-search">
       {select('nation', '国籍', nations)}
@@ -658,6 +663,7 @@ function Roster({ c, act, disabled, tab }: Props & { tab: string }) {
               </p>
             ) : (
               <OfferBox
+                playerId={p.playerId}
                 key={p.playerId}
                 c={c}
                 initial={{ salaryYen: asking(p), years: 1, bonusYen: 0 }}
@@ -880,7 +886,7 @@ function Protect({ c, act, disabled }: Props) {
     d = w.declarations[w.cursor]!,
     b = w.pending!.offer;
   const own = b.club === c.controlledClubId;
-  const [ids, set] = useState(w.pending!.protected);
+  const [ids, set] = useDraftField('winter.protected', w.pending!.protected);
   const pool = own ? protectable(c, d, b.club) : unprotected(c);
   const [chosen, select] = useState('');
   const p = pool.find((q) => q.playerId === chosen) ?? pool[0];
@@ -1098,6 +1104,7 @@ export function WinterOffice({
                         </p>
                       ) : (
                         <OfferBox
+                          playerId={p.playerId}
                           c={c}
                           key={p.playerId + String(f)}
                           initial={bid ?? { salaryYen: f ? a.old : a.wish, years: 1, bonusYen: 0 }}

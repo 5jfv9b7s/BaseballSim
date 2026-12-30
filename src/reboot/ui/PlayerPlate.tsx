@@ -29,12 +29,14 @@ export function PlayerPlate({
   p,
   position = p.profile.primaryPosition,
   selected,
+  action = 'の情報',
   disabled,
   onSelect,
 }: {
   p: CareerPlayer;
   position?: Position;
   selected: boolean;
+  action?: string;
   disabled?: boolean;
   onSelect: () => void;
 }) {
@@ -43,7 +45,7 @@ export function PlayerPlate({
       className="rp-plate"
       aria-pressed={selected}
       disabled={disabled}
-      aria-label={`${playerName(p)}の情報`}
+      aria-label={`${playerName(p)}${action}`}
       onClick={onSelect}
     >
       <PositionBadge position={position} />

@@ -6,7 +6,19 @@ import { readFile, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const root = resolve('.tmp/reboot-qa');
 process.env.TEMP = process.env.TMP = resolve(root, 'temp');
-const { browser, page } = await inspectBuild();
+const phone = process.env.REBOOT_MOBILE === '1';
+const { browser, page } = await inspectBuild(
+  phone
+    ? {
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 2,
+      }
+    : {},
+);
+const heapMiB = () =>
+  page.evaluate(() => Math.round(performance.memory.usedJSHeapSize / 104857.6) / 10);
 page.setDefaultTimeout(120000);
 const rootURL = 'http://127.0.0.1:5192/reboot.html';
 page.on('dialog', (d) => d.accept());
@@ -80,7 +92,8 @@ try {
   await page.locator('.r-loading').waitFor({ state: 'hidden' });
   await page.locator('.rh-home').waitFor();
   const load = Date.now() - t;
-  console.log('load', load);
+  const loadedHeap = await heapMiB();
+  console.log('load', load, loadedHeap);
   await openMenu(page, '選手');
   const dx = page.locator('.dx');
   async function timed(mode, phase, fn) {
@@ -119,7 +132,9 @@ try {
     const select = dx.getByLabel('分析対象年度');
     await timed(mode, 'career', () => select.selectOption('career'));
     await dx.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    await page.screenshot({ path: resolve(root, 'analysis-ten-' + mode + '.png') });
+    await page.screenshot({
+      path: resolve(root, (phone ? 'phone-ten-' : 'analysis-ten-') + mode + '.png'),
+    });
     await timed(mode, '2035-cache', () => select.selectOption('2035'));
     await timed(mode, 'career-cache', () => select.selectOption('career'));
     await click('能力');
@@ -127,8 +142,10 @@ try {
   // 旧10年保存を実ブラウザーで手動保存・再読込・ファイル退避。
   const system = () => openMenu(page, 'セーブ');
   await system();
+  const writeStart = Date.now();
   await click('現在のプレイを手動保存');
   await page.locator('.r-loading').waitFor({ state: 'hidden' });
+  const writeMs = Date.now() - writeStart;
   await click(/^手動保存 /);
   await page.locator('.r-loading').waitFor({ state: 'hidden' });
   if (!(await page.locator('.r-save-slot').count())) await system();
@@ -142,10 +159,15 @@ try {
     .click();
   const path = await (await download).path();
   const bytes = (await (await import('node:fs/promises')).stat(path)).size;
-  console.log('backup', bytes, Date.now() - start);
+  const exportMs = Date.now() - start;
+  const savedHeap = await heapMiB();
+  console.log('backup', bytes, exportMs, savedHeap, { writeMs });
   assert.ok(bytes > 500 * 1024 * 1024);
   assert.deepEqual(errors, []);
-  await writeFile(resolve(root, 'edge92.json'), JSON.stringify({ load, log, errors }, null, 2));
+  await writeFile(
+    resolve(root, phone ? 'phone-long.json' : 'edge92.json'),
+    JSON.stringify({ load, loadedHeap, writeMs, exportMs, bytes, savedHeap, log, errors }, null, 2),
+  );
 } catch (e) {
   console.error(e);
   await page.screenshot({ path: resolve(root, 'analysis-ten-error.png') }).catch(() => {});

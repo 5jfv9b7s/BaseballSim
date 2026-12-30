@@ -1,3 +1,4 @@
+import { useDraftField } from './drafts.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { Career, CareerClub } from '../types.ts';
 import { playerName as name, money, salaryText, salaryToYen } from './format.ts';
@@ -21,7 +22,7 @@ export function OffseasonDialog({
   onConfirm: (salaries: Record<string, number>) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [salaries, setSalaries] = useState<Record<string, string>>({});
+  const [salaries, setSalaries] = useDraftField<Record<string, string>>('salaries', {});
   const [ack, setAck] = useState(false);
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal();
@@ -109,7 +110,7 @@ export function OffseasonDialog({
                       disabled={disabled}
                       value={contractSalaries[p.playerId]}
                       onChange={(e) => {
-                        setSalaries((old) => ({ ...old, [p.playerId]: e.target.value }));
+                        setSalaries({ ...salaries, [p.playerId]: e.target.value });
                         setAck(false);
                       }}
                     />

@@ -82,7 +82,6 @@ export function SystemPanel({
             hidden
             ref={input}
             type="file"
-            accept=".pennant,application/octet-stream"
             aria-label="バックアップファイル"
             onChange={(e) => {
               const file = e.target.files?.[0];
@@ -94,7 +93,7 @@ export function SystemPanel({
           <button disabled={disabled} onClick={() => input.current?.click()}>
             インポート
           </button>
-          <small>端末間の移行用 · .pennant</small>
+          <small>PC・スマートフォン共通　.pennant</small>
         </div>
       </section>
       {low ? (
@@ -104,7 +103,8 @@ export function SystemPanel({
       ) : null}
       {notice && <p role="status">{notice}</p>}
       <p className="r-storage-note">
-        各枠の容量は共通データを含みます。変換・取込は元の保存を残し、別の球団史を追加します。
+        移行元で保存枠をエクスポートし、移行先で .pennant
+        ファイルを選びます。取込・変換は別の球団史に追加されます。下書きと音量設定は移行されません。各枠の容量には共通データを含みます。
       </p>
       {!plays.length && <p>新版の保存はまだありません。</p>}
       <div className="r-saves">

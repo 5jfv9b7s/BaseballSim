@@ -159,6 +159,10 @@ export async function importSlot(file: Blob, progress?: (done: number, total: nu
     { ref: Awaited<ReturnType<typeof readDictionary>>; shared: Block }
   >();
   for (const b of blocks.values()) {
+    // WebKit の IndexedDB に File.slice() の参照を渡すと再出力時に
+    // 元ファイル全体が各ブロックに混入する。保存する圧縮片だけ独立させる。
+    if (b.kind === 'fixed' || b.kind === 'game')
+      b.payload = new Blob([await b.payload.arrayBuffer()]);
     if (b.kind === 'fixed') {
       ensure(b.blockId === header.careerId + ':fixed:' + b.digest, fail);
       dicts.set(b.digest, {

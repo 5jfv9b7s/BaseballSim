@@ -458,7 +458,7 @@ export async function saveCareer(
       },
     );
     storageTiming.writeMs += performance.now() - writeStart;
-    return { career, revision };
+    return { career, revision, snapshotId };
   } finally {
     db.close();
   }
@@ -491,7 +491,7 @@ export async function loadCareer(careerId: string, slot: SaveSlot, lazy = false)
           block?.careerId === careerId && block.kind === 'career',
           '世界ブロックがありません。',
         );
-        return { local, block };
+        return { local, block, snapshotId: snapshot.snapshotId };
       },
     );
     storageTiming.readMs += performance.now() - start;
@@ -500,7 +500,7 @@ export async function loadCareer(careerId: string, slot: SaveSlot, lazy = false)
       (await db.local_worlds.get(careerId))?.revision === source.local.revision,
       '読込中に別タブで更新されました。',
     );
-    return { career, revision: source.local.revision };
+    return { career, revision: source.local.revision, snapshotId: source.snapshotId };
   } finally {
     db.close();
   }

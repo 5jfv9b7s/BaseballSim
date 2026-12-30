@@ -66,6 +66,7 @@ let playing:
 let request: AbortController | undefined;
 const offsets: Partial<Record<Scene, number>> = {};
 let last = -Infinity;
+let background = false;
 
 function levels() {
   if (!ctx) return;
@@ -88,7 +89,15 @@ export function changeVolume(next: Volume) {
   }
 }
 export function cue(name: Cue) {
-  if (!ctx || ctx.state !== 'running' || volume.muted || !volume.master || !volume.effect) return;
+  if (
+    background ||
+    !ctx ||
+    ctx.state !== 'running' ||
+    volume.muted ||
+    !volume.master ||
+    !volume.effect
+  )
+    return;
   const start = ctx.currentTime;
   if (start - last < 0.055 && (name === 'select' || name === 'decide')) return;
   last = start;
@@ -121,7 +130,7 @@ function fade() {
   playing = undefined;
 }
 function refresh() {
-  if (!ctx) return;
+  if (!ctx || background) return;
   if (volume.muted || !volume.master || !volume.music) {
     request?.abort();
     request = undefined;
@@ -140,7 +149,7 @@ function refresh() {
     })
     .then((data) => ac.decodeAudioData(data))
     .then((buffer) => {
-      if (controller.signal.aborted || ctx !== ac) return;
+      if (background || controller.signal.aborted || ctx !== ac) return;
       const node = ac.createBufferSource(),
         gain = ac.createGain();
       node.buffer = buffer;
@@ -170,7 +179,10 @@ export function soundtrack(next: Scene) {
 }
 
 export function attachSound() {
+  background = document.hidden;
   const unlock = () => {
+    if (document.hidden) return;
+    background = false;
     try {
       if (!ctx) {
         const ac = new AudioContext();
@@ -201,19 +213,38 @@ export function attachSound() {
           : 'decide',
     );
   };
-  const pause = () => {
+  const suspend = () => {
+    if (background) return;
+    background = true;
+    request?.abort();
+    request = undefined;
     if (!ctx) return;
-    void (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(0, ctx.currentTime);
+    void ctx.suspend().catch(() => {});
   };
+  const resume = () => {
+    if (document.hidden) return;
+    background = false;
+    if (!ctx) return;
+    levels();
+    void ctx.resume().catch(() => {});
+    refresh();
+  };
+  const visibility = () => (document.hidden ? suspend() : resume());
+  window.addEventListener('pagehide', suspend);
+  window.addEventListener('pageshow', resume);
   document.addEventListener('pointerup', unlock, true);
   document.addEventListener('keydown', unlock, true);
   document.addEventListener('click', click, true);
-  document.addEventListener('visibilitychange', pause);
+  document.addEventListener('visibilitychange', visibility);
   return () => {
     document.removeEventListener('pointerup', unlock, true);
     document.removeEventListener('keydown', unlock, true);
     document.removeEventListener('click', click, true);
-    document.removeEventListener('visibilitychange', pause);
+    document.removeEventListener('visibilitychange', visibility);
+    window.removeEventListener('pagehide', suspend);
+    window.removeEventListener('pageshow', resume);
     request?.abort();
     request = undefined;
     fade();

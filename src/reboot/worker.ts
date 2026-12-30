@@ -1,3 +1,5 @@
+// WebKitで保存モジュールからWorkerの入口が再読込され、受付状態が初期化されるのを防ぐ。
+import * as transfer from './portable.ts';
 import { flexRules } from '../../config/reboot/flex.ts';
 import { reliefLoad } from '../../config/reboot/relief-load.ts';
 import { enableBalance } from './balance.ts';
@@ -31,6 +33,7 @@ import { REBOOT_VERSION, type Career, type RebootRequest, type RebootResponse } 
 let career: Career | null = null,
   revision = 0,
   storageRevision = 0;
+let snapshotId: string | undefined;
 let unsaved = false,
   busy = false,
   paused = false;
@@ -49,6 +52,7 @@ async function save(slot: 'auto' | 'manual') {
   const result = await saveCareer(career, [...pendingGames.values()], storageRevision, slot);
   career = deferArchives(result.career);
   storageRevision = result.revision;
+  snapshotId = result.snapshotId;
   unsaved = false;
   pendingGames.clear();
 }
@@ -64,7 +68,7 @@ async function respond(
     revision,
     ok,
     error,
-    view: career ? { version: REBOOT_VERSION, career, storageRevision, unsaved } : null,
+    view: career ? { version: REBOOT_VERSION, career, storageRevision, snapshotId, unsaved } : null,
     plays: [],
     ...extra,
     ...(game ? { game } : {}),
@@ -143,7 +147,6 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
           done,
           total,
         });
-      const transfer = await import('./portable.ts');
       const extra: Pick<RebootResponse, 'backup' | 'notice'> = {};
       if (request.kind === 'export') {
         extra.backup = await transfer.exportSlot(request.careerId, request.slot, report);
@@ -187,6 +190,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         startCycle(career);
       }
       storageRevision = 0;
+      snapshotId = undefined;
       pendingGames.clear();
       unsaved = true;
       await save('auto');
@@ -195,6 +199,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       const loaded = await loadCareer(request.careerId, request.slot, true);
       career = loaded.career;
       storageRevision = loaded.revision;
+      snapshotId = loaded.snapshotId;
       pendingGames.clear();
       unsaved = false;
     } else {
@@ -232,7 +237,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
           publishProgress();
           try {
             for (let day = 0; day < days && career.season.phase === 'regular'; day++) {
-              if (!spring && paused) break;
+              if (paused) break;
               const date = career.season.dates[career.season.dayIndex]!;
               if (day > 0) {
                 progress = {
@@ -266,7 +271,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
                 matches: dayMatches(competitionView(career, level), date),
               };
               publishProgress();
-              if (!spring && (paused || career.market?.interrupt)) break;
+              if (paused || (!spring && career.market?.interrupt)) break;
               await new Promise((resolve) => setTimeout(resolve, 0));
             }
           } catch (failure) {

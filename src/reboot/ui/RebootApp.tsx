@@ -1,3 +1,4 @@
+import { finishDrafts, recoverFormation, remember, Snapshot, storageWarning } from './drafts.ts';
 import { attachSound, soundtrack, cue } from './sound.ts';
 import { feats } from '../memorial.ts';
 import { SystemPanel } from './SystemPanel.tsx';
@@ -44,6 +45,7 @@ import { Clubs, Choices, YearArrows } from './ClubControls.tsx';
 import './shell.css';
 import './views.css';
 import './new-game.css';
+import './mobile.css';
 const pages: [Page, string][] = [
   ['home', 'ホーム'],
   ['schedule', '日程'],
@@ -63,19 +65,35 @@ export default function RebootApp() {
   const pending = useRef<{
     id: string;
     kind: RebootCommand['kind'];
+    snapshot?: string;
+    retry: boolean;
     resolve: (ok: boolean) => void;
   } | null>(null);
   const [reply, setReply] = useState<RebootResponse | null>(null),
     [busy, setBusy] = useState(false),
     [stopped, setStopped] = useState(false);
-  const [transfer, showTransfer] = useState<{ done: number; total: number }>();
-  const [busyKind, setBusyKind] = useState<RebootCommand['kind']>('query');
   const [error, setError] = useState(''),
     [page, setPage] = useState<Page>('home');
+  const [download, setDownload] = useState<{ url: string; name: string }>();
+  useEffect(
+    () => () => {
+      if (download) URL.revokeObjectURL(download.url);
+    },
+    [download],
+  );
+  useEffect(() => {
+    if (page !== 'saves') setDownload(undefined);
+  }, [page]);
+
+  const [transfer, showTransfer] = useState<{ done: number; total: number }>();
+  const [busyKind, setBusyKind] = useState<RebootCommand['kind']>('query');
+
   const [seed, setSeed] = useState('20261223'),
     [newClub, setNewClub] = useState('club-h');
   const [newMode, setNewMode] = useState<StartMode>('pennant');
   const [edits, setEdits] = useState<FormationDraft | null>(null);
+  const [draftWarning, setDraftWarning] = useState(false);
+  const [restored, setRestored] = useState(false);
   const [playerId, setPlayerId] = useState('');
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
   const [level, setLevel] = useState<Competition>('first');
@@ -175,6 +193,9 @@ export default function RebootApp() {
   const setTarget = (days: number | null) =>
     selectTarget(days === null ? null : (spring?.days ?? days));
   function editFormation(next: FormationDraft | null) {
+    const changed = next && savedFormation && formationChanges(savedFormation, next).dirty;
+    remember(reply?.view?.snapshotId, 'formation', changed ? next : null);
+    setRestored(false);
     setEdits(next);
     setError('');
   }
@@ -187,7 +208,7 @@ export default function RebootApp() {
     // 名簿の前提が変わる操作は、編成の確定か取消を待つ。
     if (
       registrationPending &&
-      ['advance', 'market', 'new', 'load', 'rollover', 'draft'].includes(command.kind)
+      ['advance', 'market', 'new', 'load', 'rollover', 'draft', 'training'].includes(command.kind)
     ) {
       setError('一・二軍の変更を確定するか、変更を戻してください。');
       return false;
@@ -195,6 +216,7 @@ export default function RebootApp() {
     const id = 'reboot-request-' + ++requestNumber.current;
     setBusy(true);
     showTransfer(undefined);
+    if (command.kind === 'export') setDownload(undefined);
     batchAdvance.current = command.kind === 'advance' && command.days > 1;
     setBusyKind(command.kind);
     if (command.kind === 'advance' && c) {
@@ -203,7 +225,13 @@ export default function RebootApp() {
     }
     setError('');
     return await new Promise<boolean>((resolve) => {
-      pending.current = { id, kind: command.kind, resolve };
+      pending.current = {
+        id,
+        kind: command.kind,
+        snapshot: reply?.view?.snapshotId,
+        retry: unsaved,
+        resolve,
+      };
       try {
         worker.current!.postMessage({
           ...command,
@@ -245,20 +273,36 @@ export default function RebootApp() {
           link.download =
             'BaseballSim-' + new Date().toISOString().replace(/[:.]/g, '-') + '.pennant';
           link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          setDownload({ url, name: link.download });
           delete response.backup;
         }
         setReply(response);
         setError(response.ok ? '' : (response.error ?? '処理できませんでした。'));
+        const command = pending.current;
+        if (response.ok && response.view && command) {
+          const { snapshotId } = response.view;
+          if (command.kind === 'new' || command.kind === 'load') {
+            const draft = command.kind === 'load' ? recoverFormation(response.view) : null;
+            setEdits(draft);
+            setRestored(!!draft);
+            selectSection('');
+            scrolls.current = {};
+            setPage(draft ? 'lineup' : 'home');
+            requestAnimationFrame(() => window.scrollTo(0, 0));
+          } else if (command.snapshot && snapshotId && command.snapshot !== snapshotId) {
+            finishDrafts(
+              command.snapshot,
+              command.kind === 'save' && !command.retry ? snapshotId : undefined,
+            );
+          }
+        }
         // 保存だけが失敗した場合も、反映済みの編成は二重に適用しない。
-        if (pending.current?.kind === 'formation' && (response.ok || response.view?.unsaved))
+        if (command?.kind === 'formation' && (response.ok || response.view?.unsaved)) {
           setEdits(null);
+          setRestored(false);
+        }
         if (response.game) setGame(response.game);
-        if (
-          response.ok &&
-          (pending.current?.kind === 'rollover' || pending.current?.kind === 'load')
-        )
-          setPage('home');
+        if (response.ok && command?.kind === 'rollover') setPage('home');
       }
       const wait = pending.current;
       pending.current = null;
@@ -287,7 +331,6 @@ export default function RebootApp() {
     setYear(null);
     setLevel('first');
     setScheduleLeague(undefined);
-    setEdits(null);
   }, [c?.careerId, c?.season.year]);
   useEffect(() => {
     if (!unsaved && !busy && !formationDirty) return;
@@ -372,6 +415,27 @@ export default function RebootApp() {
     else if (spring) setTarget(spring.days);
     else void send({ kind: 'advance', days: 1 });
   };
+  useEffect(() => {
+    const warn = () => setDraftWarning(true);
+    const suspend = () => {
+      if (pending.current?.kind === 'advance') {
+        setPauseRequested(true);
+        worker.current?.postMessage({ kind: 'pause' });
+      }
+    };
+    const visibility = () => {
+      if (document.hidden) suspend();
+    };
+    window.addEventListener(storageWarning, warn);
+    window.addEventListener('pagehide', suspend);
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      window.removeEventListener(storageWarning, warn);
+      window.removeEventListener('pagehide', suspend);
+      document.removeEventListener('visibilitychange', visibility);
+    };
+  }, []);
+
   const pause = () => {
     setPauseRequested(true);
     worker.current?.postMessage({ kind: 'pause' });
@@ -381,22 +445,24 @@ export default function RebootApp() {
       style={{ '--club': club?.color ?? '#138c9d' } as React.CSSProperties}
       className={`r-shell${c && page === 'home' ? ' r-home-shell' : ''}`}
     >
-      <aside className="r-sidebar">
-        <div className="r-brand">
-          <span className="r-diamond" />
-          PENNANT
-          <br />
-          <small>ペナントレース</small>
-        </div>
-        <MainMenu current={page} c={c} go={route} />
-        {c && (
-          <small>
-            {club?.name}
+      {!(c && page === 'home') && (
+        <aside className="r-sidebar">
+          <div className="r-brand">
+            <span className="r-diamond" />
+            PENNANT
             <br />
-            {c.season.year}年度
-          </small>
-        )}
-      </aside>
+            <small>ペナントレース</small>
+          </div>
+          <MainMenu current={page} c={c} go={route} />
+          {c && (
+            <small>
+              {club?.name}
+              <br />
+              {c.season.year}年度
+            </small>
+          )}
+        </aside>
+      )}
       <main className="r-main">
         {!(c && page === 'home') && (
           <header className="r-top">
@@ -420,6 +486,16 @@ export default function RebootApp() {
               )}
             </div>
           </header>
+        )}
+        {draftWarning && (
+          <div className="r-error" role="alert">
+            下書きを端末に残せません。閉じる前に内容を確定してください。
+          </div>
+        )}
+        {restored && (
+          <div className="ru-pending" role="status">
+            前回の編成を下書きに戻しました。内容を確認してください。
+          </div>
         )}
         {registrationPending && page !== 'lineup' && (
           <section className="ru-pending" aria-label="未確定の編成">
@@ -475,13 +551,15 @@ export default function RebootApp() {
           </div>
         )}
         {c?.market && page === 'market' && (
-          <FrontOffice
-            initial={section}
-            key={c.careerId + section}
-            c={c}
-            act={(action) => void send({ kind: 'market', action })}
-            disabled={disabled}
-          />
+          <Snapshot.Provider value={reply?.view?.snapshotId}>
+            <FrontOffice
+              initial={section}
+              key={c.careerId + section}
+              c={c}
+              act={(action) => void send({ kind: 'market', action })}
+              disabled={disabled}
+            />
+          </Snapshot.Provider>
         )}
         {unsaved && (
           <div className="r-error" role="alert">
@@ -766,6 +844,7 @@ export default function RebootApp() {
               onChange={editFormation}
               onReset={() => editFormation(null)}
               onApply={() => void applyFormation()}
+              onSchedule={() => void navigate('schedule')}
               onOpenPlayer={openPlayer}
             />
           ) : (
@@ -791,7 +870,7 @@ export default function RebootApp() {
             initialTab={playerTab}
             onSelect={setPlayerId}
             send={send}
-            disabled={locked}
+            disabled={disabled}
           />
         )}
         {page === 'saves' && (
@@ -807,6 +886,15 @@ export default function RebootApp() {
                 </button>
               )}
             </div>
+            {download && (
+              <div className="file-ready" role="status">
+                <a href={download.url} download={download.name}>
+                  ファイルを保存する
+                </a>
+                <span>ダウンロードが始まらない場合にタップ</span>
+                <button onClick={() => setDownload(undefined)}>閉じる</button>
+              </div>
+            )}
             <Preferences />
             {reply && (
               <SystemPanel
@@ -1036,43 +1124,45 @@ export default function RebootApp() {
           </section>
         </div>
       )}
-      {c?.market && c.season.draft?.stage === 'ready' && seasonFlow && (
-        <WinterOffice
-          c={c}
-          act={(action) => void send({ kind: 'market', action })}
-          disabled={disabled}
-          error={error}
-          close={() => setSeasonFlow(false)}
-        />
-      )}
-      {c && c.season.draft && (!c.market || c.season.draft.stage !== 'ready') && seasonFlow && (
-        <DraftRoom
-          c={c}
-          disabled={disabled}
-          error={error}
-          close={() => setSeasonFlow(false)}
-          act={(action) => void send({ kind: 'draft', year: c.season.year, action })}
-          roll={(salaries) => void send({ kind: 'rollover', year: c.season.year, salaries })}
-        />
-      )}
-      {c && club && !c.season.draft && c.season.phase === 'offseason' && (
-        <OffseasonDialog
-          key={`${c.careerId}/${c.season.year}`}
-          c={c}
-          club={club}
-          open={seasonFlow}
-          disabled={disabled}
-          onClose={() => setSeasonFlow(false)}
-          onOpenPlayer={(id) => {
-            setSeasonFlow(false);
-            void openPlayer(id);
-          }}
-          onConfirm={(salaries) => {
-            setSeasonFlow(false);
-            void send({ kind: 'rollover', year: c.season.year, salaries });
-          }}
-        />
-      )}
+      <Snapshot.Provider value={reply?.view?.snapshotId}>
+        {c?.market && c.season.draft?.stage === 'ready' && seasonFlow && (
+          <WinterOffice
+            c={c}
+            act={(action) => void send({ kind: 'market', action })}
+            disabled={disabled}
+            error={error}
+            close={() => setSeasonFlow(false)}
+          />
+        )}
+        {c && c.season.draft && (!c.market || c.season.draft.stage !== 'ready') && seasonFlow && (
+          <DraftRoom
+            c={c}
+            disabled={disabled}
+            error={error}
+            close={() => setSeasonFlow(false)}
+            act={(action) => void send({ kind: 'draft', year: c.season.year, action })}
+            roll={(salaries) => void send({ kind: 'rollover', year: c.season.year, salaries })}
+          />
+        )}
+        {c && club && !c.season.draft && c.season.phase === 'offseason' && (
+          <OffseasonDialog
+            key={`${c.careerId}/${c.season.year}`}
+            c={c}
+            club={club}
+            open={seasonFlow}
+            disabled={disabled}
+            onClose={() => setSeasonFlow(false)}
+            onOpenPlayer={(id) => {
+              setSeasonFlow(false);
+              void openPlayer(id);
+            }}
+            onConfirm={(salaries) => {
+              setSeasonFlow(false);
+              void send({ kind: 'rollover', year: c.season.year, salaries });
+            }}
+          />
+        )}
+      </Snapshot.Provider>
       {busy &&
         (busyKind === 'advance' && c && progress ? (
           <ScheduleProgress

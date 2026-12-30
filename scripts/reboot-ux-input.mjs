@@ -235,12 +235,15 @@ try {
   await bounds('formation');
   await shot('formation');
   const tap = await mobile(true);
+  await tap(btn('詳細表示'));
   await tap(pos(1));
   await tap(pos(2));
   await page.waitForTimeout(150);
   assert.equal(await pos(2).textContent(), label);
   await bounds('formation-touch');
   await shot('touch');
+  const pane = (name) => choice('編成の表示先', name);
+  await tap(pane('二軍'));
   const mobileArm = page.locator('.rf-farm .ru-player').first();
   const mobileId = await mobileArm.getAttribute('data-player-id');
   await tap(mobileArm.locator('button'));

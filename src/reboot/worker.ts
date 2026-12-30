@@ -172,6 +172,11 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         request.seed,
         request.controlledClubId,
         request.mode ?? 'managed',
+        undefined,
+        true,
+        request.mode === 'pennant'
+          ? (await import('../data/reboot/initial-2026/index.ts')).assessedRoster()
+          : undefined,
       );
       if (career.draftConfig) {
         newMarket(career);

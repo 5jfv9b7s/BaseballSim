@@ -31,13 +31,18 @@ const analysis = ['old', 'analysis', 'repeat'].includes(tag ?? '');
 const id =
   (analysis ? 'analysis-' : baseline ? 'baseline-' : tag === 'balance' ? 'balance-' : 'cycle-') +
   seed;
-let c = newMarket(createCareer(id, seed, 'club-h', 'pennant'));
+const data =
+  tag === 'initial'
+    ? (await import('../src/data/reboot/initial-2026/index.ts')).assessedRoster()
+    : undefined;
+let c = newMarket(createCareer(id, seed, 'club-h', 'pennant', undefined, true, data));
+const initial = new Set(c.players.map((p) => p.playerId));
 c.annual = structuredClone(annualRules);
-if (tag === 'ux') {
+if (tag === 'ux' || tag === 'initial') {
   c.flex = structuredClone((await import('../config/reboot/flex.ts')).flexRules);
   c.reliefLoad = structuredClone((await import('../config/reboot/relief-load.ts')).reliefLoad);
 }
-if (tag === 'balance' || tag === 'ux') {
+if (tag === 'balance' || tag === 'ux' || tag === 'initial') {
   const { enableBalance } = await import('../src/reboot/balance.ts');
   enableBalance(c);
 }
@@ -222,7 +227,34 @@ for (let i = 0; i < years; i++) {
       root + tag + '-refs.json',
       JSON.stringify(Object.fromEntries(allGames(archive).map((g) => [g.gameId, g.recordRef]))),
     );
+  const batting = (records: typeof first) => {
+    const sum = (key: 'hits' | 'atBats' | 'runs' | 'homeRuns' | 'strikeouts') =>
+      [...records.values()].reduce((n, r) => n + (r.totals.batting?.[key] ?? 0), 0);
+    return {
+      hits: sum('hits'),
+      ab: sum('atBats'),
+      runs: sum('runs'),
+      hr: sum('homeRuns'),
+      k: sum('strikeouts'),
+    };
+  };
   const row = {
+    first: batting(first),
+    farm: batting(farm),
+    wins: c.clubs.map(
+      (t) =>
+        s.games.filter(
+          (g) =>
+            g.result?.winner ===
+            (t.clubId === g.homeClubId ? 'home' : t.clubId === g.awayClubId ? 'away' : null),
+        ).length,
+    ),
+    nextPlayers: c.players.filter((p) => p.clubId).length,
+    nextOriginal: c.players.filter((p) => p.clubId && initial.has(p.playerId)).length,
+    newPlayersInFirst: [...first.values()].filter(
+      ({ playerId, totals: t }) =>
+        !initial.has(playerId) && (t.batting || t.pitching || t.fieldingGames),
+    ).length,
     ...(analysis
       ? { springMoves: archive.transfers?.filter((m) => m.date < archive.calendar!.opening).length }
       : {}),
@@ -271,7 +303,7 @@ for (let i = 0; i < years; i++) {
   rows.push(row);
   console.log(year, games, row.champion, row.awards, row.seconds, row.slot);
   await writeFile(
-    root + (analysis ? tag + '-' + seed : id) + '.json',
+    root + (tag === 'initial' ? 'initial-' + seed : analysis ? tag + '-' + seed : id) + '.json',
     JSON.stringify(rows, null, 2),
   );
   global.gc?.();

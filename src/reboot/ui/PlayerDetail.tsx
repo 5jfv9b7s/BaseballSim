@@ -95,7 +95,8 @@ export function PlayerDetail({
           : p.releasedOn
             ? `${p.releasedOn} 自由契約`
             : `${p.retiredOn} 引退`}{' '}
-        ／ 出生地：{p.profile.birthplace.countryCode}・{p.profile.birthplace.regionId ?? '未記録'}
+        ／ {p.draft.origin === 'assessed-2026' ? '出身地' : '出生地'}　
+        {p.profile.birthplace.countryCode} {p.profile.birthplace.regionId ?? ''}
       </p>
       <p className="ra-asof">
         {departed ? `能力・状態は退団時の保持値（${departed}）` : `現在能力・状態：${date}`} ／

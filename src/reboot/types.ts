@@ -34,6 +34,7 @@ export interface CareerPlayer {
     year: number | null;
     round: number | null;
     origin:
+      | 'assessed-2026'
       | 'legacy-fictional'
       | 'prototype-replacement'
       | 'prototype-roster-extension'

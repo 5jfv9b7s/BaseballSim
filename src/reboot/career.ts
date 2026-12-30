@@ -153,9 +153,11 @@ export function createCareer(
   mode: 'managed' | 'legacy' | 'pennant' = 'managed',
   config: PennantConfig = pennantConfig,
   enableDraft = true,
+  roster?: ReturnType<typeof import('../data/reboot/initial-2026/index.ts').assessedRoster>,
 ): Career {
   integer(seed, 1, 0xffffffff, 'seed');
-  const data = mode === 'pennant' ? initialPennantData() : initialData(mode === 'managed');
+  const data =
+    mode === 'pennant' ? (roster ?? initialPennantData()) : initialData(mode === 'managed');
   ensure(
     data.clubs.some((club) => club.clubId === controlledClubId),
     '操作球団がありません。',
@@ -169,7 +171,7 @@ export function createCareer(
     matchConfig: createMatchConfig(),
     errorConfig: createErrorConfig(),
     performanceConfig: structuredClone(performanceConfig),
-    pitchProfiles: createPitchProfileConfig(),
+    pitchProfiles: roster?.pitchProfiles ?? createPitchProfileConfig(),
     rng: {
       streamId: `${careerId}:development`,
       algorithmVersion: 'xorshift32-v1',
@@ -182,7 +184,8 @@ export function createCareer(
       fullState: { word: scheduledSeed(seed, 'generation') },
       drawCount: 0,
     },
-    ...data,
+    players: data.players,
+    clubs: data.clubs,
     season: null as unknown as CareerSeason,
     archives: [],
     transactions: [],

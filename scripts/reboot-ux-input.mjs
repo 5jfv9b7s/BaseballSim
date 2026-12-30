@@ -74,11 +74,39 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), 720);
   await page.setViewportSize({ width: 1440, height: 900 });
   await nav('日程');
-  for (const label of [/キャンプ終了まで/, /オープン戦終了まで/]) {
-    await btn(label).click();
-    await btn('進める').click();
-    await idle();
-  }
+  const league = (side) => choice('順位を表示するリーグ', side + 'リーグ');
+  const checkLeague = async (side) => {
+    assert.equal(await league(side).getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.rs-board-heading select').count(), 0);
+    const table = page.locator('.rs-standings tbody');
+    assert.equal(await table.locator('tr').count(), 6);
+    const club = side === '東' ? '青凪' : '北斗';
+    assert.ok((await table.innerText()).includes(club));
+    assert.ok((await page.locator('.rs-legend').innerText()).includes(club));
+  };
+  await checkLeague('東');
+  await league('西').press('Enter');
+  await checkLeague('西');
+  await choice('日程の切替', '二軍').click();
+  await checkLeague('西');
+  await choice('日程の切替', '一軍').click();
+  await shot('schedule');
+  await btn(/キャンプ終了まで/).click();
+  await btn('進める').click();
+  await idle();
+  await btn(/オープン戦終了まで/).click();
+  await btn('進める').click();
+  const during = page.locator('.rs-progress').getByRole('group', { name: '順位を表示するリーグ' });
+  assert.equal(
+    await during.getByRole('button', { name: '西リーグ' }).getAttribute('aria-pressed'),
+    'true',
+  );
+  await during.getByRole('button', { name: '東リーグ' }).click();
+  await idle();
+  // 進行中に変更したリーグは年間行事から日程へ戻ったあとも維持する。
+  await nav('日程');
+  await checkLeague('東');
+  await league('西').click();
   await nav('ホーム');
   await shot('opening');
   await page.locator('.rh-play').click();
@@ -103,6 +131,8 @@ try {
   await other.click();
   assert.equal((await page.locator('.rp-profile-header h2').textContent()).trim(), rival);
   assert.equal(await choice('所属球団', '青凪ハーバーズ').getAttribute('aria-pressed'), 'false');
+  await nav('日程');
+  await checkLeague('西');
   await nav('編成');
   await btn('自動編成').click();
   await btn('一・二軍登録を含めて全体を編成').click();
@@ -130,6 +160,9 @@ try {
     .locator('[aria-label="一軍控え"] .ru-player[data-player-id="' + extra + '"]')
     .waitFor();
   assert.match(await page.locator('.ru-screen').innerText(), /一軍 32 \/ 31人/);
+  await nav('日程');
+  await page.locator('.r-error').waitFor();
+  assert.equal(await page.locator('.rs-board').count(), 0);
   await btn('変更を戻す').click();
   const first = page.locator('.rf-order-row').first(),
     second = page.locator('.rf-order-row').nth(1);
@@ -169,6 +202,18 @@ try {
     .waitFor();
   await tap(page.locator('.ux-move>button'));
   await page.locator('.rf-farm .ru-player[data-player-id="' + mobileId + '"]').waitFor();
+  await tap(page.locator('.schedule-shortcut'));
+  await idle();
+  await checkLeague('西');
+  await tap(league('東'));
+  await checkLeague('東');
+  await bounds('schedule-touch');
+  assert.ok((await league('東').boundingBox()).height >= 44);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await bounds('schedule-small');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await shot('schedule-touch');
   await mobile(false);
   await nav('選手');
   await idle();
@@ -238,6 +283,8 @@ try {
   await mobile(true);
   await bounds('records-mobile');
   await mobile(false);
+  await nav('日程');
+  await checkLeague('東');
   await nav('補強');
   await page.locator('.fm-slot').first().click();
   await btn('比較に固定').click();

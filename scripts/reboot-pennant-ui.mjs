@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { openMenu } from './reboot-navigation.mjs';
 import assert from 'node:assert/strict';
 const dir = resolve('.tmp/reboot-qa');
 await mkdir(resolve(dir, 'temp'), { recursive: true });
@@ -166,7 +167,7 @@ try {
   assert.equal(await page.locator('.rp-directory-list .rp-plate').count(), 60);
   await page.getByLabel('選手一覧のページ').getByRole('button', { name: '次へ' }).click();
   assert.equal(await page.locator('.rp-directory-list .rp-plate').count(), 10);
-  await nav().getByRole('button', { name: '日程', exact: true }).click();
+  await openMenu(page, '日程');
   await page
     .getByRole('region', { name: '自球団の月間日程' })
     .getByRole('button', { name: /2026-04-07 休養日/ })
@@ -182,7 +183,10 @@ try {
     await cell.evaluate((el) => getComputedStyle(el).backgroundColor),
     'rgb(43, 82, 108)',
   );
-  await page.getByLabel('順位を表示するリーグ').selectOption('west');
+  await page
+    .getByRole('group', { name: '順位を表示するリーグ' })
+    .getByRole('button', { name: '西リーグ' })
+    .click();
   assert.equal(await page.locator('.rs-standings tbody tr').count(), 6);
   await page.screenshot({
     animations: 'disabled',
@@ -210,7 +214,7 @@ try {
     button(page.getByRole('group', { name: label, exact: true }), level).click();
   await page.locator('[aria-label="二軍野手"] [data-player-id] button').first().click();
   await page.getByLabel('二軍の直近成績').waitFor();
-  await button(nav(), '日程').click();
+  await openMenu(page, '日程');
   await switchLevel('日程の切替', '二軍');
   assert.match(await page.locator('.rs-standings caption').innerText(), /二軍順位/);
   const calendar = page.getByRole('region', { name: '自球団の月間日程' });
@@ -259,8 +263,8 @@ try {
   await button(page, '一覧へ戻る').click();
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const name of ['ホーム', '編成', '選手', '日程', '年度記録']) {
-      await nav().getByRole('button', { name, exact: true }).click();
+    for (const name of ['ホーム', '編成', '選手', '日程', '記録']) {
+      await openMenu(page, name);
       const fits = await page.evaluate(() => ({
         width: document.documentElement.scrollWidth,
         screen: innerWidth,

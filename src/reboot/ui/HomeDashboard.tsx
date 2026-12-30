@@ -209,10 +209,19 @@ export function HomeDashboard({
         )}
       </div>
       <header className="rh-header">
-        <div className="rh-date">
-          <span>{c.season.year}</span>
-          <time dateTime={date}>{dateLabel(date)}</time>
-        </div>
+        <button
+          className="rh-date"
+          aria-label="日程"
+          aria-describedby="schedule-date"
+          onClick={() => onNavigate('schedule')}
+        >
+          <span>
+            {c.season.year} <b>日程 ›</b>
+          </span>
+          <time id="schedule-date" dateTime={date}>
+            {dateLabel(date)}
+          </time>
+        </button>
         <div className="rh-club">
           <TeamMark club={club} />
           <div>

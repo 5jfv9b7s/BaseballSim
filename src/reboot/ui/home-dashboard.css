@@ -45,13 +45,27 @@
   padding: 0 0 24px;
   border-bottom: 1px solid #92b0c34d;
 }
-.rh-date {
-  padding-right: 28px;
-  border-right: 1px solid #a0bad64a;
+.rh-header .rh-date {
   display: grid;
   gap: 4px;
+  padding: 3px 10px;
+  border: 1px solid #528699;
+  background: #0c2b41;
+  color: inherit;
+  text-align: left;
+}
+.rh-header .rh-date:hover {
+  background: #164b61;
+  border-color: var(--r-accent);
+}
+.rh-date b {
+  color: var(--r-accent);
+  letter-spacing: normal;
 }
 .rh-date > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 16px;
   letter-spacing: 0.15em;
   color: #b7cee1;
@@ -683,8 +697,8 @@
   .rh-header {
     gap: 16px 14px;
   }
-  .rh-date {
-    padding-right: 14px;
+  .rh-header .rh-date {
+    padding-inline: 6px;
   }
   .rh-date time {
     font-size: 26px;
@@ -853,9 +867,6 @@
     grid-template-columns: auto minmax(0, 1fr) minmax(180px, 240px);
     gap: 20px;
     padding-bottom: 10px;
-  }
-  .rh-date {
-    padding-right: 20px;
   }
   .rh-date time {
     font-size: 32px;

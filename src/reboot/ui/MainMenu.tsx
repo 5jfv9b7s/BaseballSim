@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Career } from '../types.ts';
+import homeIcon from '../../ui/icons/home.svg';
 import scheduleIcon from '../../ui/icons/schedule.svg';
 import lineupIcon from '../../ui/icons/lineup.svg';
 import teamIcon from '../../ui/icons/team.svg';
@@ -9,7 +10,7 @@ export type Page =
   'events' | 'annual' | 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
 export type Route = (page: Page, section?: string) => void;
 const main = [
-  ['home', 'ホーム', '日程・年間行事', scheduleIcon],
+  ['home', 'ホーム', '日程・年間行事', homeIcon],
   ['lineup', '編成', '野手・投手', lineupIcon],
   ['players', 'チーム', '選手・育成・補強', teamIcon],
   ['records', '記録', '成績・大会・表彰', statsIcon],
@@ -61,13 +62,24 @@ export function MainMenu({
   const active =
     current === 'annual'
       ? 'records'
-      : current === 'events' || current === 'schedule'
+      : current === 'events'
         ? 'home'
         : current === 'market'
           ? 'players'
           : current;
   return (
     <>
+      {c && !dock && (
+        <button
+          className="schedule-shortcut"
+          aria-current={current === 'schedule' ? 'page' : undefined}
+          onClick={() => go('schedule')}
+        >
+          <img src={scheduleIcon} alt="" />
+          日程
+          <span aria-hidden="true">›</span>
+        </button>
+      )}
       <nav className={dock ? 'rh-menu main-five' : 'main-five'} aria-label="メインメニュー">
         {main
           .filter(([id]) => c || id === 'home' || id === 'saves')

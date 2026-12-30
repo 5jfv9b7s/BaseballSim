@@ -4,7 +4,7 @@ import { SystemPanel } from './SystemPanel.tsx';
 import { REBOOT_VERSION } from '../types.ts';
 import { CompetitionSwitch } from './CompetitionSwitch.tsx';
 import { competitionView } from '../competition.ts';
-import type { Competition } from '../types.ts';
+import type { CareerClub, Competition } from '../types.ts';
 import { PennantCalendar } from './PennantCalendar.tsx';
 import { pennantClubs } from '../../data/reboot/clubs.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -78,6 +78,7 @@ export default function RebootApp() {
   const [playerId, setPlayerId] = useState('');
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
   const [level, setLevel] = useState<Competition>('first');
+  const [scheduleLeague, setScheduleLeague] = useState<CareerClub['leagueId']>();
   const [recordCareer, setRecordCareer] = useState(false);
   const [year, setYear] = useState<number | null>(null),
     [game, setGame] = useState<GameRecord | null>(null);
@@ -253,6 +254,7 @@ export default function RebootApp() {
     setSeasonFlow(false);
     setYear(null);
     setLevel('first');
+    setScheduleLeague(undefined);
   }, [c?.careerId, c?.season.year]);
   useEffect(() => {
     if (!unsaved && !busy && !formationDirty) return;
@@ -264,6 +266,10 @@ export default function RebootApp() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [unsaved, busy, formationDirty]);
   const club = c?.clubs.find((v) => v.clubId === c.controlledClubId);
+  const leagueSwitch = {
+    league: c?.pennant ? (scheduleLeague ?? club?.leagueId) : undefined,
+    onLeagueChange: setScheduleLeague,
+  };
   const activeYear =
     c && [...c.archives, c.season].find((s) => s.year === year) ? year! : c?.season.year;
   const schedule = c && competitionView(c, level);
@@ -351,7 +357,9 @@ export default function RebootApp() {
         <MainMenu current={page} c={c} go={route} />
         {c && (
           <small>
-            {club?.name}　{c.season.year}年度
+            {club?.name}
+            <br />
+            {c.season.year}年度
           </small>
         )}
       </aside>
@@ -578,7 +586,7 @@ export default function RebootApp() {
                 <button onClick={() => void navigate('annual')}>大会表・表彰・歴代記録へ ›</button>
               </div>
             )}
-            {board && <RankBoard board={board} ownId={c.controlledClubId} />}
+            {board && <RankBoard board={board} ownId={c.controlledClubId} {...leagueSwitch} />}
             {page === 'schedule' &&
               activeYear === c.season.year &&
               c.season.phase === 'offseason' && (
@@ -1017,6 +1025,7 @@ export default function RebootApp() {
       {busy &&
         (busyKind === 'advance' && c && progress ? (
           <ScheduleProgress
+            {...leagueSwitch}
             c={competitionView(c, progress.board.competition ?? 'first')}
             progress={progress}
             pauseRequested={pauseRequested}

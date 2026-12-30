@@ -66,6 +66,39 @@
 .r-start-fields label {
   min-width: 0;
 }
+.r-sidebar > small {
+  margin-top: 14px;
+  line-height: 1.6;
+}
+.r-sidebar .r-brand:has(+ .schedule-shortcut) {
+  margin-bottom: 18px;
+}
+.r-sidebar .schedule-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #103448;
+  border-color: #478797;
+  color: #cbfffa;
+  margin-bottom: 14px;
+}
+.schedule-shortcut img {
+  width: 24px;
+  filter: brightness(0) invert(1);
+}
+.schedule-shortcut span {
+  margin-left: auto;
+  font-size: 20px;
+  line-height: 1;
+}
+.r-sidebar .schedule-shortcut:is(:hover, [aria-current='page']) {
+  color: #fff;
+  background: #126474;
+  border-color: var(--r-accent);
+}
+.r-sidebar .schedule-shortcut[aria-current='page'] {
+  border-left: 4px solid var(--ux-gold);
+}
 .r-shell .main-five {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
@@ -143,12 +176,33 @@
 .r-shell .ru-dh {
   flex-wrap: wrap;
 }
-@media (max-width: 900px) {
+@media (max-width: 380px) {
+  .r-brand:has(+ .schedule-shortcut) small {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .r-shell .r-sidebar:has(> .schedule-shortcut) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 10px;
+  }
+  .r-sidebar .r-brand:has(+ .schedule-shortcut),
+  .r-sidebar .schedule-shortcut {
+    margin-bottom: 0;
+  }
+  .r-sidebar .schedule-shortcut {
+    padding: 6px 12px;
+  }
   .r-sidebar .main-five {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 3px;
   }
+}
+@media (max-width: 900px) {
   .r-sidebar .main-five button,
   .r-shell .rh-menu.main-five button {
     flex-direction: column;

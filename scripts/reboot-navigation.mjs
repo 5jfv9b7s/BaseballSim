@@ -1,9 +1,12 @@
-// 新版の5系統メニュー。ホーム以外の画面から日程を開く場合はホームに戻る。
+// 日程はホームの日付または各画面共通のショートカットから直接開く。
 export async function openMenu(page, name) {
+  if (name === '日程') {
+    await page.getByRole('button', { name, exact: true }).click();
+    return;
+  }
   const main = page.getByRole('navigation', { name: 'メインメニュー' });
   const top = (label) => main.getByRole('button', { name: label, exact: true }).first().click();
   const paths = {
-    日程: ['ホーム', '日程・試合詳細'],
     年間行事: ['ホーム', '年間行事'],
     編成: ['編成', '野手オーダー'],
     選手: ['チーム', '選手一覧'],

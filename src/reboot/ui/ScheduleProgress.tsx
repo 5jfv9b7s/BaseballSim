@@ -5,6 +5,7 @@ import type { Career } from '../types.ts';
 import type { AdvanceProgress, ScheduleBoard } from '../schedule.ts';
 import { leagueLabels } from '../../data/reboot/clubs.ts';
 import { chartLabels } from './chart-labels.ts';
+import { Choices } from './ClubControls.tsx';
 import { TeamMark } from './Standings.tsx';
 import './schedule-progress.css';
 
@@ -19,18 +20,25 @@ const fullDate = (date: string) =>
   });
 const dashes = ['', '10 4', '3 4', '12 3 3 3'];
 
+type League = keyof typeof leagueLabels;
+type LeagueSwitch = {
+  league: League | undefined;
+  onLeagueChange: (id: League) => void;
+};
+
 export function RankBoard({
+  league,
+  onLeagueChange,
   board,
   ownId,
   showHistory = true,
-}: {
+}: LeagueSwitch & {
   board: ScheduleBoard;
   ownId: string;
   showHistory?: boolean;
 }) {
   const [selected, setSelected] = useState(ownId);
-  const ownLeague = board.rows.find((r) => r.clubId === ownId)?.leagueId;
-  const [league, setLeague] = useState(ownLeague);
+
   const { history } = board;
   const rows = board.rows.filter((r) => !league || r.leagueId === league);
   const clubs = [...rows].sort((a, b) => a.clubId.localeCompare(b.clubId));
@@ -61,21 +69,16 @@ export function RankBoard({
     <section className="rs-board" aria-label="順位推移と現在順位">
       <div className="rs-board-heading">
         <h2>順位推移</h2>
-        {ownLeague && (
-          <select
-            aria-label="順位を表示するリーグ"
+        {league && (
+          <Choices
+            label="順位を表示するリーグ"
             value={league}
-            onChange={(e) => {
-              setLeague(e.target.value as 'east' | 'west');
-              setSelected('');
-            }}
-          >
-            {Object.entries(leagueLabels).map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
+            options={[
+              ['east', leagueLabels.east],
+              ['west', leagueLabels.west],
+            ]}
+            change={onLeagueChange}
+          />
         )}
         <span>
           {board.confirmedDate
@@ -270,11 +273,13 @@ export function RankBoard({
 }
 
 export function ScheduleProgress({
+  league,
+  onLeagueChange,
   c,
   progress,
   pauseRequested,
   onPause,
-}: {
+}: LeagueSwitch & {
   c: Career;
   progress: AdvanceProgress;
   pauseRequested: boolean;
@@ -336,7 +341,13 @@ export function ScheduleProgress({
               : `${shortDate(progress.targetDate)}まで進行中`}
         </span>
       </div>
-      <RankBoard board={progress.board} ownId={own.clubId} showHistory={false} />
+      <RankBoard
+        league={league}
+        onLeagueChange={onLeagueChange}
+        board={progress.board}
+        ownId={own.clubId}
+        showHistory={false}
+      />
       <div className="rs-progress-bottom">
         <section className="rs-skip-count" aria-label="進行状況">
           <span>日程進行</span>

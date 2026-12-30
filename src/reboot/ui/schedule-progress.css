@@ -6,6 +6,7 @@
 }
 .rs-board-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -16,6 +17,12 @@
 .rs-board-heading h2 {
   margin: 0;
   font-size: 20px;
+}
+.r-shell .rs-board-heading .option-strip button[aria-pressed='true'] {
+  background: #d5f7ff;
+  color: #082a43;
+  border-color: #77e0eb;
+  box-shadow: inset 0 -3px var(--r-accent);
 }
 .rs-board-heading > span {
   color: var(--r-muted);
@@ -402,9 +409,17 @@
 @media (max-width: 540px) {
   .rs-board-heading {
     padding: 12px;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 5px;
+    gap: 6px;
+  }
+  .rs-board-heading h2 {
+    font-size: 18px;
+  }
+  .r-shell .rs-board-heading .option-strip button {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+  .rs-board-heading > span {
+    flex-basis: 100%;
   }
   .rs-progress-top,
   .rs-progress-date {

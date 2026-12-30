@@ -6,7 +6,7 @@ import { CompetitionSwitch } from './CompetitionSwitch.tsx';
 import { competitionView } from '../competition.ts';
 import type { CareerClub, Competition } from '../types.ts';
 import { PennantCalendar } from './PennantCalendar.tsx';
-import { pennantClubs } from '../../data/reboot/clubs.ts';
+import { StartingStrength, startingClubs, type StartMode } from './StartingStrength.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LOADING_TIPS } from '../../ui/loading-tips.ts';
 import { RecordsScreen } from './RecordsScreen.tsx';
@@ -43,6 +43,7 @@ import { MainMenu, type Page } from './MainMenu.tsx';
 import { Clubs, Choices, YearArrows } from './ClubControls.tsx';
 import './shell.css';
 import './views.css';
+import './new-game.css';
 const pages: [Page, string][] = [
   ['home', 'ホーム'],
   ['schedule', '日程'],
@@ -73,7 +74,7 @@ export default function RebootApp() {
     [page, setPage] = useState<Page>('home');
   const [seed, setSeed] = useState('20261223'),
     [newClub, setNewClub] = useState('club-h');
-  const [newMode, setNewMode] = useState<'pennant' | 'managed'>('pennant');
+  const [newMode, setNewMode] = useState<StartMode>('pennant');
   const [edits, setEdits] = useState<FormationDraft | null>(null);
   const [playerId, setPlayerId] = useState('');
   const [playerTab, setPlayerTab] = useState<PlayerInfoTab>('abilities');
@@ -492,17 +493,20 @@ export default function RebootApp() {
         {!reply && !busy && !stopped && <p>接続を待っています。</p>}
         {!c && page !== 'saves' && (
           <section className="r-welcome">
-            <p className="r-kicker">ペナントレース</p>
-            <h2>
-              {newMode === 'pennant' ? '球団を選んで、' : '短縮日程で、'}
-              <br />
-              {newMode === 'pennant' ? '春季キャンプへ。' : '開幕へ。'}
-            </h2>
-            <p>
-              {newMode === 'pennant'
-                ? '2026年参考・架空12球団　／　各70人・一軍143試合・二軍120試合'
-                : '短縮日程　4球団　／　各32人・6試合'}
-            </p>
+            <div className="r-start-intro">
+              <p className="r-kicker">ペナントレース</p>
+              <h2>
+                {newMode === 'pennant' ? '球団を選んで、' : '短縮日程で、'}
+                <br />
+                {newMode === 'pennant' ? '春季キャンプへ。' : '開幕へ。'}
+              </h2>
+              <p className="r-start-format">
+                <span>{newMode === 'pennant' ? '2026年参考・架空12球団' : '短縮日程・4球団'}</span>
+                <span>
+                  {newMode === 'pennant' ? '各70人・一軍143試合・二軍120試合' : '各32人・6試合'}
+                </span>
+              </p>
+            </div>
             <div className="r-start-fields">
               <div>
                 <b>日程規模</b>
@@ -515,22 +519,23 @@ export default function RebootApp() {
                   ]}
                   change={(v) => {
                     setNewMode(v);
-                    setNewClub('club-h');
+                    if (!startingClubs(v).some((club) => club.clubId === newClub))
+                      setNewClub('club-h');
                   }}
                 />
               </div>
-              <Clubs
-                label="操作する球団"
-                value={newClub}
-                clubs={pennantClubs.slice(0, newMode === 'managed' ? 4 : 12)}
-                change={setNewClub}
-              />
-              <strong>{pennantClubs.find((t) => t.clubId === newClub)?.name}</strong>
               <label>
                 シード
                 <input value={seed} inputMode="numeric" onChange={(e) => setSeed(e.target.value)} />
               </label>
+              <Clubs
+                label="操作する球団"
+                value={newClub}
+                clubs={startingClubs(newMode)}
+                change={setNewClub}
+              />
             </div>
+            <StartingStrength mode={newMode} clubId={newClub} />
             <div className="ux-start-actions">
               <button
                 className="r-primary"

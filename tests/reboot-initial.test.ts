@@ -7,7 +7,45 @@ import { canField } from '../src/reboot/draft.ts';
 import { newMarket } from '../src/reboot/market.ts';
 import { loadCareer, saveCareer } from '../src/reboot/storage.ts';
 import { validateDelivery, validatePitchProfiles } from '../src/engine/pitch-profile-validation.ts';
+import { startingStrength } from '../src/reboot/starting-strength.ts';
+import strengths from '../src/data/reboot/starting-strength.json' with { type: 'json' };
 import { recordIndex } from '../src/reboot/records.ts';
+
+test('開始画面の6項目は通常・短縮の初期名簿と一致し、シードと操作球団に依存しない', () => {
+  for (const mode of ['pennant', 'managed'] as const) {
+    const normal = mode === 'pennant';
+    const c = createCareer(
+      'chart',
+      12345,
+      'club-a',
+      mode,
+      undefined,
+      true,
+      normal ? assessedRoster() : undefined,
+    );
+    const actual = startingStrength(c);
+    assert.equal(Object.keys(actual).length, normal ? 12 : 4);
+    assert.deepEqual(
+      strengths[mode],
+      actual,
+      '名簿更新後は node scripts/reboot-starting-strength.ts で再集計してください。',
+    );
+    for (const club of c.clubs) {
+      const values = actual[club.clubId]!;
+      assert.equal(Object.keys(values).length, 6);
+      assert.ok(Object.values(values).every((v) => v > 0 && v <= 120));
+      const batters = club.lineup.map((s) => c.players.find((p) => p.playerId === s.playerId)!);
+      const total = batters.reduce(
+        (n, p) =>
+          n +
+          p.abilities['batting.powerVsRight'].valueMilli +
+          p.abilities['batting.powerVsLeft'].valueMilli,
+        0,
+      );
+      assert.equal(values.power, Math.round(total / 18 / 100) / 10);
+    }
+  }
+});
 
 test('通常新規の840人はID・名前・球種IDが一意、登録・上限が有効、参照成績なし', () => {
   const c = newMarket(

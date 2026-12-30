@@ -211,28 +211,7 @@ meter {
   gap: 12px;
   flex-wrap: wrap;
 }
-.r-welcome {
-  padding: clamp(24px, 5vw, 72px);
-  background: var(--r-panel);
-  border: 1px solid var(--r-border);
-  border-left: 5px solid #0b807a;
-}
-.r-welcome h2 {
-  font-size: clamp(30px, 4vw, 54px);
-  letter-spacing: 0.02em;
-  line-height: 1.5;
-  margin: 20px 0;
-}
-.r-start-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  max-width: 620px;
-  margin: 28px 0;
-}
-.r-welcome button {
-  margin: 0 12px 12px 0;
-}
+
 .r-match {
   padding: 28px 32px;
   background: #172e46;
@@ -691,13 +670,11 @@ footer {
   .r-calendar {
     grid-template-columns: 1fr 1fr;
   }
-  .r-start-fields,
+
   .r-saves section > div {
     grid-template-columns: 1fr;
   }
-  .r-welcome {
-    padding: 24px;
-  }
+
   .r-modal {
     padding: 12px;
   }
@@ -927,9 +904,7 @@ meter::-webkit-meter-optimum-value {
 .r-spinner {
   border-top-color: var(--r-accent);
 }
-.r-welcome {
-  border-left-color: var(--r-accent);
-}
+
 footer {
   border-color: var(--r-border);
   color: var(--r-muted);

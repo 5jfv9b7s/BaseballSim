@@ -207,12 +207,6 @@ body {
   background: #0e2437;
 }
 .rh-home .cy-hero,
-.r-main .r-welcome {
-  background:
-    linear-gradient(90deg, #0a1d30 0%, #0a2436cf 40%, #0a243622 90%),
-    url('./diamond.svg') right 3% center / min(62%, 510px) auto no-repeat,
-    linear-gradient(128deg, #183953, #0d5257);
-}
 .rh-home .cy-hero:before,
 .rh-home .cy-hero:after {
   display: none;
@@ -230,37 +224,7 @@ body {
   background: #0b2339;
   color: white;
 }
-.r-main .r-welcome {
-  border-left: 4px solid var(--r-accent);
-  min-height: clamp(410px, 67vh, 680px);
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  align-items: center;
-  gap: 14px;
-}
-.r-main .r-welcome > :is(h2, p, .r-start-fields) {
-  flex-basis: 100%;
-  margin: 0;
-}
-.r-main .r-welcome h2 {
-  font-size: clamp(28px, 4.5vw, 66px);
-  letter-spacing: 0.03em;
-}
-.r-main .ux-start-actions {
-  flex-basis: 100%;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.r-main .r-start-fields {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
-  background: #081d30e8;
-  padding: 14px;
-}
-.r-main .r-welcome button {
-  margin: 0;
-}
+
 .r-shell .rp-filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
@@ -422,16 +386,6 @@ body {
   }
   .r-shell .ux-slot button {
     min-height: 38px;
-  }
-  .r-main .r-welcome {
-    padding: 18px;
-    background-size:
-      auto,
-      74% auto,
-      auto;
-  }
-  .r-main .r-welcome button {
-    width: 100%;
   }
 }
 @media (max-width: 720px) {

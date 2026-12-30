@@ -1,0 +1,134 @@
+{
+  "pennant": {
+    "club-a": {
+      "contact": 72.2,
+      "power": 78.1,
+      "running": 62.7,
+      "defense": 70.2,
+      "relief": 75.9,
+      "starter": 79.2
+    },
+    "club-h": {
+      "contact": 78.5,
+      "power": 78.9,
+      "running": 61.5,
+      "defense": 74.7,
+      "relief": 72.3,
+      "starter": 76.1
+    },
+    "kohaku": {
+      "contact": 70.6,
+      "power": 69.9,
+      "running": 60.6,
+      "defense": 71.2,
+      "relief": 75.2,
+      "starter": 79.6
+    },
+    "asagiri": {
+      "contact": 76.8,
+      "power": 73.8,
+      "running": 65.7,
+      "defense": 71.4,
+      "relief": 76.1,
+      "starter": 79.7
+    },
+    "minato": {
+      "contact": 72.5,
+      "power": 75.5,
+      "running": 62,
+      "defense": 70.1,
+      "relief": 74.5,
+      "starter": 77.3
+    },
+    "yamato": {
+      "contact": 73.9,
+      "power": 69,
+      "running": 58.8,
+      "defense": 71.3,
+      "relief": 76.1,
+      "starter": 76.5
+    },
+    "hokuto": {
+      "contact": 70.7,
+      "power": 76.2,
+      "running": 59,
+      "defense": 71.3,
+      "relief": 75.2,
+      "starter": 80.2
+    },
+    "sakura": {
+      "contact": 73.6,
+      "power": 71.5,
+      "running": 62.3,
+      "defense": 69.6,
+      "relief": 75.1,
+      "starter": 78.4
+    },
+    "nishino": {
+      "contact": 76.3,
+      "power": 74,
+      "running": 56.4,
+      "defense": 69.5,
+      "relief": 75.4,
+      "starter": 80.5
+    },
+    "seiran": {
+      "contact": 72.3,
+      "power": 70.5,
+      "running": 54.2,
+      "defense": 68.9,
+      "relief": 75.3,
+      "starter": 78.1
+    },
+    "nanpu": {
+      "contact": 74.3,
+      "power": 77.7,
+      "running": 60.1,
+      "defense": 69.4,
+      "relief": 76.2,
+      "starter": 77.7
+    },
+    "takamine": {
+      "contact": 70.7,
+      "power": 75.6,
+      "running": 62,
+      "defense": 68.6,
+      "relief": 76.1,
+      "starter": 78.2
+    }
+  },
+  "managed": {
+    "club-a": {
+      "contact": 73.2,
+      "power": 69.9,
+      "running": 59.4,
+      "defense": 74.2,
+      "relief": 71.6,
+      "starter": 76.5
+    },
+    "club-h": {
+      "contact": 72.8,
+      "power": 69.9,
+      "running": 60,
+      "defense": 74.6,
+      "relief": 73.3,
+      "starter": 73.7
+    },
+    "kohaku": {
+      "contact": 73.2,
+      "power": 69.9,
+      "running": 59.9,
+      "defense": 75.2,
+      "relief": 71.9,
+      "starter": 75.6
+    },
+    "asagiri": {
+      "contact": 72.8,
+      "power": 69.9,
+      "running": 59.7,
+      "defense": 74.6,
+      "relief": 68.2,
+      "starter": 76
+    }
+  }
+}

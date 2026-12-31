@@ -1,4 +1,5 @@
 // WebKitで保存モジュールからWorkerの入口が再読込され、受付状態が初期化されるのを防ぐ。
+import { assignTraining } from './training.ts';
 import * as transfer from './portable.ts';
 // 認証付きの配信でも新規開始時に追加のモジュール取得を必要としない。
 // 名簿の生成自体は通常日程の新規開始時に限る。
@@ -216,7 +217,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         const spring = springBatch(career.season);
         if (spring)
           ensure(
-            !['lineup', 'formation', 'training'].includes(request.kind),
+            !['lineup', 'formation'].includes(request.kind),
             '春季の編成は自動です。開幕後に変更してください。',
           );
         if (request.kind === 'camp') {
@@ -236,6 +237,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
           const level = request.competition ?? 'first';
           progress = beginAdvance(competitionView(career, level), days);
           publishProgress();
+          let writingCheckpoint = false;
           try {
             for (let day = 0; day < days && career.season.phase === 'regular'; day++) {
               if (paused) break;
@@ -273,10 +275,22 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
               };
               publishProgress();
               if (paused || (!spring && career.market?.interrupt)) break;
+              // 1日を分割しない。途中保存の失敗は外側で通知し、保存だけを再試行する。
+              if (
+                !spring &&
+                day + 1 < days &&
+                pendingGames.size >= 300 &&
+                career.season.phase === 'regular'
+              ) {
+                writingCheckpoint = true;
+                await save('auto');
+                writingCheckpoint = false;
+                if (paused) break;
+              }
               await new Promise((resolve) => setTimeout(resolve, 0));
             }
           } catch (failure) {
-            if (unsaved) {
+            if (unsaved && !writingCheckpoint) {
               progress = { ...progress, stage: 'saving' };
               publishProgress();
               await save('auto');
@@ -296,21 +310,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
           career = changeLineup(career, request.slot, request.playerId);
           unsaved = true;
         } else if (request.kind === 'training') {
-          ensure(
-            ['batting', 'pitching', 'fielding', 'rest'].includes(request.training),
-            '練習を選択してください。',
-          );
-          const next = {
-              ...career,
-              players: career.players.map((p) => (p.playerId === request.playerId ? { ...p } : p)),
-            },
-            player = next.players.find((p) => p.playerId === request.playerId);
-          ensure(
-            player && player.clubId === career.controlledClubId && !player.retiredOn,
-            '操作球団の現役選手を選択してください。',
-          );
-          player.training = request.training;
-          career = next;
+          career = assignTraining(career, request);
           unsaved = true;
         } else throw new Error('未対応の新版指示です。');
         if (unsaved) {
@@ -326,7 +326,8 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
     await respond(request.requestId, true);
   } catch (failure) {
     revision++;
-    await respond(request.requestId, false, storageError(failure));
+    const context = progress ? progress.date + '・' + progress.completedDays + '日完了 ／ ' : '';
+    await respond(request.requestId, false, context + storageError(failure));
   } finally {
     busy = false;
   }

@@ -289,6 +289,12 @@ export function ScheduleProgress({
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+  const [delayed, warn] = useState(false);
+  useEffect(() => {
+    warn(false);
+    const timer = setTimeout(() => warn(true), 45000);
+    return () => clearTimeout(timer);
+  }, [progress]);
   const own = progress.board.rows.find((r) => r.clubId === c.controlledClubId)!;
   const stars = progress.matches.some((g) => g.homeClubId.startsWith('stars-'));
   const asId = stars ? 'stars-' + own.leagueId : own.clubId;
@@ -331,6 +337,12 @@ export function ScheduleProgress({
           </button>
         )}
       </div>
+      {delayed && (
+        <div role="alert" className="r-error">
+          応答を待っています。再読込すると未保存分は失われます。
+          <button onClick={() => location.reload()}>再読込して保存から復旧</button>
+        </div>
+      )}
       <div className="rs-progress-date">
         <time dateTime={progress.date}>{fullDate(progress.date)}</time>
         <span role="status">

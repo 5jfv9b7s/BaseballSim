@@ -1,0 +1,120 @@
+.rt-recover {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: #091e31;
+  color: #eaf4ff;
+  padding: 8vh 5vw;
+  overflow: auto;
+}
+.rt-recover pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #ffc77c;
+}
+.rt-recover button {
+  background: #bdeafa;
+  color: #112940;
+  padding: 0.75em 1em;
+  margin: 0.45em;
+  border: 0;
+  font: inherit;
+}
+.rt-training > header,
+.rt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0.45rem;
+  background: #12334a;
+}
+.rt-training .rt-actions {
+  background: #081e30;
+  border-top: 2px solid #57d9dd;
+}
+.rt-actions strong {
+  color: #ffda86;
+  margin-right: auto;
+}
+.rt-list {
+  max-height: 60dvh;
+  overflow: auto;
+  scroll-padding-top: 40px;
+  background: #0c2336;
+}
+.rt-list table {
+  width: 100%;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.rt-list :is(th, td) {
+  padding: 3px 8px;
+  text-align: center;
+  border-bottom: 1px solid #345068;
+  font-size: 14px;
+}
+.rt-list th:first-child {
+  position: sticky;
+  left: 0;
+  background: #102b42;
+  text-align: left;
+  z-index: 1;
+}
+.rt-list thead th {
+  position: sticky;
+  top: 0;
+  background: #194360;
+  z-index: 2;
+  padding-block: 9px;
+}
+.rt-list thead th:first-child {
+  z-index: 3;
+}
+.rt-list tr[data-active='true'] :is(th, td) {
+  background: #15546a;
+  color: #ffe09b;
+}
+.rt-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rt-list label input {
+  width: 18px;
+  height: 18px;
+  accent-color: #14bbb9;
+}
+.rt-list meter {
+  width: 50px;
+  margin-right: 0.4em;
+}
+@media (max-width: 700px) {
+  .rt-list {
+    max-height: 52dvh;
+  }
+  .rt-list :is(th, td) {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  .rt-training button {
+    padding: 5px 8px;
+    min-height: 40px;
+  }
+  .rt-actions {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .rt-actions strong {
+    grid-column: 2/-1;
+  }
+  .rt-actions button:last-child {
+    white-space: nowrap;
+    padding-inline: 0;
+    font-size: 13px;
+  }
+}

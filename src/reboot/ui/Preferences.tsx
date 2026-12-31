@@ -44,6 +44,7 @@ export function Preferences() {
       </details>
       <details data-panel="version">
         <summary>変更履歴　{version}</summary>
+        <p>0.9.2.2　育成・練習一覧と日程の途中保存、異常時の復旧案内。</p>
         <p>
           0.9.2.1　5つのメニュー、球団マーク、登録移動・自動編成、持ち球の方向図、順位と記録、音響設定。通常の新規開始は2026年を参考にした架空840人。
         </p>

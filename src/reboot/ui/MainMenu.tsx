@@ -7,7 +7,16 @@ import teamIcon from '../../ui/icons/team.svg';
 import statsIcon from '../../ui/icons/stats.svg';
 import settingsIcon from '../../ui/icons/settings.svg';
 export type Page =
-  'events' | 'annual' | 'market' | 'home' | 'schedule' | 'lineup' | 'players' | 'records' | 'saves';
+  | 'training'
+  | 'events'
+  | 'annual'
+  | 'market'
+  | 'home'
+  | 'schedule'
+  | 'lineup'
+  | 'players'
+  | 'records'
+  | 'saves';
 export type Route = (page: Page, section?: string) => void;
 const main = [
   ['home', 'ホーム', '日程・年間行事', homeIcon],
@@ -28,7 +37,7 @@ const links: Partial<Record<Page, [Page, string, string?][]>> = {
   ],
   players: [
     ['players', '選手一覧'],
-    ['players', '育成・練習', 'development'],
+    ['training', '育成・練習'],
     ['market', 'トレード'],
     ['market', '自由契約'],
     ['market', '海外調査'],
@@ -64,7 +73,7 @@ export function MainMenu({
       ? 'records'
       : current === 'events' || current === 'schedule'
         ? 'home'
-        : current === 'market'
+        : current === 'market' || current === 'training'
           ? 'players'
           : current;
   return (

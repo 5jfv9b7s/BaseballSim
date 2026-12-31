@@ -1,3 +1,4 @@
+import { recommendedTraining } from './training.ts';
 import { injuryFactor } from './balance.ts';
 import { stage } from './cycle.ts';
 import { workload } from './substitutions.ts';
@@ -139,25 +140,14 @@ export function autoManageClub(c: Career, clubId: string) {
     });
     applyFormation(c, clubId, { ...d, firstIds: [...first], lineup, rotation, relief });
   }
-  // 他球団だけの簡易育成AI。ユーザーの個別練習は上書きしない。
-  if (!own)
-    for (const p of roster) {
-      const pos = p.profile.primaryPosition;
-      p.training =
-        injured(c, p.playerId) || p.energyMilli < m.config.restEnergyMilli
-          ? 'rest'
-          : p.pitches.length
-            ? 'pitching'
-            : pos !== 'DH' &&
-                p.development.positionSkills[pos].familiarity.valueMilli <
-                  (cfg.aiFieldingTargetMilli ?? 50000)
-              ? 'fielding'
-              : 'batting';
-    }
+  if (!own) for (const p of roster) p.training = recommendedTraining(c, p);
 }
 export function preparePennantDay(c: Career) {
   if (!c.pennant) return;
   for (const club of c.clubs) autoManageClub(c, club.clubId);
+  for (const p of c.players)
+    if (p.autoTraining && !p.retiredOn && p.clubId === c.controlledClubId)
+      p.training = recommendedTraining(c, p);
 }
 export function finishPennantDay(
   c: Career,

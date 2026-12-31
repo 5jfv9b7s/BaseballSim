@@ -534,12 +534,25 @@ export async function readGame(career: Career, gameId: string) {
 export async function storageUsage(careerId: string) {
   const db = database();
   try {
-    const blocks = await db.save_blocks.where('careerId').equals(careerId).toArray();
+    // 長期セーブの容量表示で全試合のBlobを配列に保持しない。
+    let blocks = 0,
+      rawBytes = 0,
+      compressedBytes = 0,
+      gameBytes = 0;
+    await db.save_blocks
+      .where('careerId')
+      .equals(careerId)
+      .each((b) => {
+        blocks++;
+        rawBytes += b.byteLength;
+        compressedBytes += b.payload.size;
+        if (b.kind === 'game') gameBytes += b.payload.size;
+      });
     return {
-      blocks: blocks.length,
-      rawBytes: blocks.reduce((n, b) => n + b.byteLength, 0),
-      compressedBytes: blocks.reduce((n, b) => n + b.payload.size, 0),
-      gameBytes: blocks.filter((b) => b.kind === 'game').reduce((n, b) => n + b.payload.size, 0),
+      blocks,
+      rawBytes,
+      compressedBytes,
+      gameBytes,
       snapshots: await db.save_snapshots.where('careerId').equals(careerId).count(),
     };
   } finally {

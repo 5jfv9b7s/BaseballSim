@@ -2,7 +2,6 @@ import locations from '../../data/initial-2026/seibu/locations.json' with { type
 import { factorNames } from '../retirement.ts';
 import type { Competition } from '../types.ts';
 import { injured } from '../management.ts';
-import { springBatch } from '../cycle.ts';
 import { lazy, Suspense, useState } from 'react';
 import { COMMON_ABILITIES, type CommonAbilityCode } from '../../players/abilities.ts';
 import { Crest, Choices } from './ClubControls.tsx';
@@ -189,10 +188,17 @@ export function PlayerDetail({
           {!p.retiredOn && p.clubId === c.controlledClubId && (
             <Choices
               label="継続する練習"
-              value={p.training}
-              options={Object.entries(trainingLabels) as [CareerPlayer['training'], string][]}
-              disabled={disabled || !!springBatch(c.season)}
-              change={(training) => void send({ kind: 'training', playerId: p.playerId, training })}
+              value={p.autoTraining ? 'auto' : p.training}
+              options={
+                Object.entries({ ...trainingLabels, auto: 'おまかせ' }) as [
+                  CareerPlayer['training'] | 'auto',
+                  string,
+                ][]
+              }
+              disabled={disabled}
+              change={(training) =>
+                void send({ kind: 'training', playerIds: [p.playerId], training })
+              }
             />
           )}
           <History c={c} id={p.playerId} />

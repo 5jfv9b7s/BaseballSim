@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.9.2.1';
+export const REBOOT_VERSION = 'reboot-prototype-0.9.2.2';
 export interface CareerPlayer {
   foreign?: boolean;
   exemptYear?: number;
@@ -26,6 +26,7 @@ export interface CareerPlayer {
   clubId: string | null;
   retiredOn: string | null;
   releasedOn?: string;
+  autoTraining?: boolean;
   training: 'batting' | 'pitching' | 'fielding' | 'rest';
   energyMilli: number;
   fatigueMilli: number;
@@ -185,6 +186,7 @@ export type RebootCommand =
   | { kind: 'advance'; days: number; competition?: Competition }
   | { kind: 'formation'; draft: FormationDraft }
   | { kind: 'lineup'; slot: number; playerId: string }
+  | { kind: 'training'; playerIds: string[]; training: CareerPlayer['training'] | 'auto' }
   | { kind: 'training'; playerId: string; training: CareerPlayer['training'] }
   | { kind: 'draft'; year: number; action: import('./draft-types.ts').DraftAction }
   | { kind: 'rollover'; year: number; salaries: Record<string, number> }

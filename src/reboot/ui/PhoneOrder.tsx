@@ -1,3 +1,4 @@
+import { useOrderDrag, type DropPlace } from './useOrderDrag.ts';
 import { useState, useSyncExternalStore } from 'react';
 import { abilityRank } from '../../players/abilities.ts';
 import type { Career, CareerPlayer, FormationDraft } from '../types.ts';
@@ -95,6 +96,7 @@ export function PhoneOrder({
   toggleSwap,
   action,
   changeLevel,
+  move,
   details,
   swapPositions,
   condition,
@@ -116,6 +118,7 @@ export function PhoneOrder({
     position?: Pos,
   ) => { choosingTarget: boolean; canSwap: boolean; selectPlate: () => void };
   changeLevel: () => void;
+  move: (id: string, target: DropPlace) => void;
   details: () => void;
   swapPositions: (from: number, to: number) => void;
   condition: string;
@@ -145,6 +148,24 @@ export function PhoneOrder({
     .sort((a, b) => a.priority - b.priority);
   const late = relief.filter((r) => r.role === 'setup' || r.role === 'closer');
   const middle = relief.filter((r) => r.role !== 'setup' && r.role !== 'closer');
+  const roles = new Set(
+    arm ? [...rotation, ...relief.map((r) => r.playerId)] : slots.map((slot) => slot.playerId),
+  );
+  const drag = useOrderDrag(canEdit && !swapping, first, roles, (source, target) => {
+    if (source.position) {
+      if ('id' in target && source.slot !== undefined && target.slot !== undefined)
+        swapPositions(source.slot, target.slot);
+    } else move(source.id, target);
+    setField(null);
+  });
+  function zone(toFirst: boolean) {
+    if (!drag.drag || !drag.valid(drag.drag, { first: toFirst })) return null;
+    return (
+      <span className="po-drop" data-to-first={toFirst}>
+        {toFirst ? '一軍' : '二軍'}へ移動
+      </span>
+    );
+  }
   function card(pid: string, mark?: string, n?: number) {
     const player = byId.get(pid)!;
     const position = arm
@@ -166,7 +187,12 @@ export function PhoneOrder({
         key={pid}
         className="po-player"
         data-player-id={pid}
-        data-target={(choosingTarget && canSwap) || undefined}
+        data-slot={n}
+        data-source={drag.drag?.id === pid || undefined}
+        data-target={
+          (drag.drag ? drag.valid(drag.drag, { id: pid, slot: n }) : choosingTarget && canSwap) ||
+          undefined
+        }
         data-out={out || demoted || undefined}
         aria-pressed={changing ? field === n : pid === id}
         disabled={changing ? n === undefined : choosingTarget && !canSwap}
@@ -190,13 +216,18 @@ export function PhoneOrder({
       >
         <span className="po-name">
           {n !== undefined && <small>{n + 1}</small>}
-          {mark ? (
-            <span className="po-role" data-role={mark}>
-              {mark}
-            </span>
-          ) : (
-            <PositionBadge position={position} />
-          )}
+          <span
+            className="po-grip"
+            onPointerDown={(e) => drag.start(e, { id: pid, position: changing, slot: n })}
+          >
+            {mark ? (
+              <span className="po-role" data-role={mark}>
+                {mark}
+              </span>
+            ) : (
+              <PositionBadge position={position} />
+            )}
+          </span>
           <b>{player.familyName}</b>
           <small>
             {demoted ? '二軍' : out ? '傷' : arm ? player.throwingHand : player.battingHand}
@@ -287,7 +318,12 @@ export function PhoneOrder({
               : field! + 1 + '番と守備位置を交換する選手を選択'}
         </div>
       )}
-      <div className="po-board">
+      {canEdit && !swapping && (
+        <small className="po-hint">
+          {field === null ? '色札をドラッグで交換・破線へ移動' : '色札のドラッグで守備位置を交換'}
+        </small>
+      )}
+      <div className="po-board" {...drag.events}>
         <section>
           <h3>{arm ? '先発' : 'スタメン'}</h3>
           <div>
@@ -303,7 +339,10 @@ export function PhoneOrder({
           </div>
         </section>
         <section>
-          <h3>{arm ? '中継ぎ' : '控え'}</h3>
+          <h3>
+            {arm ? '中継ぎ' : '控え'}
+            {zone(true)}
+          </h3>
           <div>
             {arm ? (
               <>
@@ -317,7 +356,9 @@ export function PhoneOrder({
           </div>
         </section>
         <section>
-          <h3>二軍　{farm.length}人</h3>
+          <h3>
+            二軍　{farm.length}人{zone(false)}
+          </h3>
           <div>{ordered(farm).map((q) => card(q.playerId))}</div>
         </section>
       </div>

@@ -433,10 +433,12 @@ export default function RebootApp() {
     };
     window.addEventListener(storageWarning, warn);
     window.addEventListener('pagehide', suspend);
+    document.addEventListener('freeze', suspend);
     document.addEventListener('visibilitychange', visibility);
     return () => {
       window.removeEventListener(storageWarning, warn);
       window.removeEventListener('pagehide', suspend);
+      document.removeEventListener('freeze', suspend);
       document.removeEventListener('visibilitychange', visibility);
     };
   }, []);

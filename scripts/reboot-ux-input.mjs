@@ -152,7 +152,7 @@ try {
   await checkLeague('西');
   await nav('編成');
   await btn('自動編成').click();
-  await btn('一・二軍登録を含めて全体を編成').click();
+  await btn('一・二軍登録を含めて野手を編成').click();
   await btn('変更を戻す').click();
   const writes = () => page.evaluate(() => window.formationWrites);
   const savedWrites = await writes();
@@ -355,10 +355,27 @@ try {
   await nav('補強');
   await page.locator('.fm-slot').first().click();
   await btn('比較に固定').click();
-  await page.locator('.fm-list .fm-scroll button').nth(2).click();
-  await page.locator('.ux-comparison table').waitFor();
-  await page.locator('.ux-comparison').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.locator('.rw-scroller td button[aria-pressed]').nth(2).click();
+  await page.locator('.rw-mini>div:nth-child(3)').waitFor();
+  await page.locator('.rw-mini').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  assert.equal(await page.locator('.fm-card .rd-card-head>div').count(), 2);
   await shot('market');
+  await page.locator('.rw-roster').getByRole('button', { name: '二軍', exact: true }).click();
+  assert.equal(
+    await page
+      .locator('.rw-mini')
+      .getByRole('button', { name: '二軍', exact: true })
+      .getAttribute('aria-pressed'),
+    'true',
+  );
+  await page.locator('.rw-mini').getByRole('button', { name: '通算', exact: true }).click();
+  assert.equal(
+    await page
+      .locator('.rw-roster')
+      .getByRole('button', { name: '通算', exact: true })
+      .getAttribute('aria-pressed'),
+    'true',
+  );
   await bounds('market');
   await nav('セーブ');
   await btn('現在のプレイを手動保存').click();

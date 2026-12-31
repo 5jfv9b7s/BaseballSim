@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.9.2.3';
+export const REBOOT_VERSION = 'reboot-prototype-0.9.2.4';
 export interface CareerPlayer {
   foreign?: boolean;
   exemptYear?: number;

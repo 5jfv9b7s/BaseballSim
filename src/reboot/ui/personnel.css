@@ -301,3 +301,83 @@
     min-height: 44px;
   }
 }
+
+.r-shell .rp-directory-list .rp-plate {
+  font-size: 14px;
+  min-height: 40px;
+  padding-block: 3px;
+}
+.r-shell .rp-list-scroll h2 {
+  font-size: 15px;
+  margin-block: 3px;
+  padding-block: 6px;
+}
+.r-shell .rf-help {
+  display: block;
+  font-size: 14px;
+}
+.r-shell .rf-help summary {
+  cursor: pointer;
+}
+.r-shell .rf-help small {
+  display: block;
+}
+.r-shell .rf-selected .rw-metrics,
+.r-shell .fm-team .rw-metrics {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.r-shell .rw-mini .option-strip {
+  flex-wrap: wrap;
+}
+.r-shell .rw-mini .option-strip button {
+  font-size: 13px;
+  padding-inline: 6px;
+}
+.r-shell .fm-office .rw-desk {
+  max-height: 72dvh;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .r-shell .rp-directory-list .rp-plate,
+  .r-shell .rw-mini .option-strip button {
+    min-height: 44px;
+  }
+  .r-shell .fm-office .rw-desk {
+    max-height: none;
+  }
+}
+
+@media (min-width: 851px) {
+  .r-shell .fm-office:not(.fm-winter) .rw-desk {
+    grid-template-rows: minmax(0, 1fr);
+    height: 70dvh;
+  }
+  .rw-desk > .rw-roster,
+  .rw-desk > aside {
+    min-height: 0;
+  }
+  .r-shell .fm-office .rw-scroller :is(th, td) {
+    padding: 3px 6px;
+    text-align: right;
+    font-size: 14px;
+  }
+  .r-shell .fm-office .rw-scroller :is(th, td):first-child {
+    text-align: left;
+  }
+}
+.rw-mini > .rw-period {
+  padding: 3px 0 7px;
+}
+.r-shell .rw-mini .rw-metrics {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.r-shell .rw-mini .rw-metrics[aria-label='投球'] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.r-shell .rw-mini .rw-metrics small {
+  font-size: 12px;
+}
+@media (max-width: 400px) {
+  .r-shell .rw-mini .rw-metrics[aria-label='投球'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

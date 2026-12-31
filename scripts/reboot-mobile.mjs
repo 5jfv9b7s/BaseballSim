@@ -161,8 +161,106 @@ async function phone(page, shot, label) {
   await page.setViewportSize(portrait);
   await menu.getByRole('button', { name: '編成' }).tap();
   await tap('野手オーダー');
+  const resetOrder = async () => {
+    const button = pick(page, '変更を戻す');
+    assert.ok(await button.isEnabled());
+    await button.evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await button.tap();
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('button')].some(
+          (b) => b.textContent.trim() === '変更を戻す' && b.disabled,
+        ),
+      undefined,
+      { timeout: 3500 },
+    );
+  };
   const column = (n) => page.locator('.po-board section').nth(n).locator('.po-player');
   await fit('batters');
+  const cdp = label === 'android' ? await page.context().newCDPSession(page) : null;
+  async function drag(from, to, image) {
+    const grip = from.locator('.po-grip');
+    await page.locator('.po-board').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    const center = async (locator) => {
+      const box = await locator.boundingBox();
+      assert.ok(box);
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const a = await center(grip);
+    const mouse = page.mouse;
+    async function point(type, pos) {
+      if (cdp) await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pos ? [pos] : [] });
+      else if (type === 'touchEnd') await mouse.up();
+      else {
+        await mouse.move(pos.x, pos.y);
+        if (type === 'touchStart') await mouse.down();
+      }
+    }
+    await point('touchStart', a);
+    await point('touchMove', { x: a.x + 15, y: a.y + 4 });
+    await page.locator('.po-floating').waitFor({ timeout: 3500 });
+    await point('touchMove', await center(to));
+    await page.locator('.po-board [data-over=true]').waitFor({ timeout: 3000 });
+    if (image) {
+      await page.waitForTimeout(400);
+      assert.equal(await to.getAttribute('data-over'), 'true');
+      await shot(image);
+    }
+    await point('touchEnd');
+    await page.locator('.po-floating').waitFor({ state: 'hidden' });
+    await page.waitForTimeout(380);
+  }
+  const key = (n, i = 0) => column(n).nth(i).getAttribute('data-player-id');
+  async function exchangeDrag(n, m, j = 0) {
+    const a = await key(n),
+      b = await key(m, j);
+    await drag(column(n).first(), column(m).nth(j));
+    if (m === 0) assert.equal(await key(m, j), a);
+    if (n === 0) assert.equal(await key(n), b);
+    if (n !== m) {
+      for (const [idx, id] of [
+        [n, b],
+        [m, a],
+      ])
+        assert.equal(
+          await page
+            .locator('.po-board section')
+            .nth(idx)
+            .locator('[data-player-id="' + id + '"]')
+            .count(),
+          1,
+        );
+    }
+    await resetOrder();
+    assert.equal(await key(n), a);
+  }
+  await exchangeDrag(0, 0, 1);
+  await exchangeDrag(0, 1);
+  await exchangeDrag(1, 2);
+  const raisedByDrag = await key(2);
+  await drag(column(2).first(), page.locator('.po-drop[data-to-first=true]'), 'single-drag');
+  assert.equal(
+    await page
+      .locator('.po-board section')
+      .nth(1)
+      .locator('[data-player-id="' + raisedByDrag + '"]')
+      .count(),
+    1,
+  );
+  await resetOrder();
+  assert.equal(await key(2), raisedByDrag);
+  await tap('守備位置');
+  const mark = (n) => column(0).nth(n).locator('.rp-position').innerText();
+  const expected = [await mark(1), await mark(0)];
+  await drag(column(0).first(), column(0).nth(1));
+  assert.deepEqual([await mark(0), await mark(1)], expected);
+  await resetOrder();
+  await tap('投手オーダー');
+  await exchangeDrag(0, 0, 1);
+  await exchangeDrag(0, 1);
+  await tap('野手オーダー');
+  console.log('drag OK', label);
+
   await page.setViewportSize({ width: 360, height: 740 });
   await fit('small');
   await page.setViewportSize(landscape);
@@ -176,7 +274,7 @@ async function phone(page, shot, label) {
   await column(0).nth(1).tap();
   assert.deepEqual([await position(0), await position(1)], before.reverse());
   assert.equal(await page.locator('.po-summary .rp-position').innerText(), await position(0));
-  await tap('変更を戻す');
+  await resetOrder();
   const lineup = column(0).first(),
     alternate = column(1).first();
   const incoming = await alternate.getAttribute('data-player-id');
@@ -184,7 +282,7 @@ async function phone(page, shot, label) {
   await tap('交換');
   await alternate.tap();
   assert.equal(await lineup.getAttribute('data-player-id'), incoming);
-  await tap('変更を戻す');
+  await resetOrder();
   await tap('投手オーダー');
   await fit('pitchers');
   await column(0).first().tap();
@@ -192,7 +290,7 @@ async function phone(page, shot, label) {
   const subArm = await column(1).first().getAttribute('data-player-id');
   await column(1).first().tap();
   assert.equal(await column(0).first().getAttribute('data-player-id'), subArm);
-  await tap('変更を戻す');
+  await resetOrder();
   await tap('野手オーダー');
   await tap('詳細表示');
   const first = page.locator('.rf-order-row').first();
@@ -209,7 +307,7 @@ async function phone(page, shot, label) {
   await bench.locator('button').tap();
   await pane('打順');
   assert.equal(await id(first), sub);
-  await tap('変更を戻す');
+  await resetOrder();
   assert.equal(await id(first), original);
   await tap('投手オーダー');
   const starter = page.locator('.ru-rotation .ru-player').first();
@@ -223,7 +321,7 @@ async function phone(page, shot, label) {
   await pane('先発');
   assert.notEqual(arm, replacement);
   assert.equal(await id(starter), replacement);
-  await tap('変更を戻す');
+  await resetOrder();
   await tap('野手オーダー');
   await pane('二軍');
   const farm = page.locator('.rf-farm .ru-player').first();
@@ -247,7 +345,7 @@ async function phone(page, shot, label) {
   await tap('詳細表示');
   await pane('控え');
   await moved.waitFor();
-  await tap('変更を戻す');
+  await resetOrder();
   await pane('二軍');
   assert.equal(await id(farm), raised);
   await openMenu(page, '補強');
@@ -284,7 +382,10 @@ async function phone(page, shot, label) {
   assert.deepEqual(await sound(), quiet);
   await tap('消音を解除');
   if (await page.evaluate(() => !!window.AudioContext))
-    await page.waitForFunction(() => window.starts.bgm > 0 && window.audio?.state === 'running');
+    await page.waitForFunction(
+      (before) => window.starts.bgm > before && window.audio?.state === 'running',
+      quiet.bgm,
+    );
   console.log('sound', await sound());
   const lifecycle = async (name) => page.evaluate((n) => window.dispatchEvent(new Event(n)), name);
   await lifecycle('pagehide');

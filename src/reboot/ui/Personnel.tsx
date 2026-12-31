@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
 import { recordIndex, type PlayerTotals } from '../records.ts';
 import { compareMetric, metricText, RECORD_METRICS, type RecordMetric } from '../record-metrics.ts';
@@ -101,6 +101,7 @@ function useResults(c: Career) {
   );
   return { controls, totals: (p: CareerPlayer) => rows?.get(p.playerId)?.totals };
 }
+const RosterResults = createContext<ReturnType<typeof useResults> | null>(null);
 function delta(p: CareerPlayer) {
   const a = p.history.filter((h) => h.reason !== 'seasonEnd').at(-1);
   if (!a) return null;
@@ -114,11 +115,12 @@ function delta(p: CareerPlayer) {
 const signed = (n: number) => (n > 0 ? '↑ +' : n < 0 ? '↓ ' : '') + n;
 const show = (m: RecordMetric, t?: PlayerTotals) => (t ? metricText(m, t) : '—');
 export function QuickStats({ c, p, other }: { c: Career; p: CareerPlayer; other?: CareerPlayer }) {
-  const { controls, totals } = useResults(c);
+  const local = useResults(c);
+  const { controls, totals } = useContext(RosterResults) ?? local;
   return (
     <section className="rw-mini" aria-label="個人成績">
       {controls}
-      {[p, ...(other && other !== p ? [other] : [])].map((q) => {
+      {[p, ...(other && other.playerId !== p.playerId ? [other] : [])].map((q) => {
         const t = totals(q),
           arm = q.profile.primaryPosition === 'P';
         return (
@@ -178,7 +180,8 @@ export function Personnel({
   const [focus, setFocus] = useState(false),
     [query, search] = useState(''),
     [pos, filter] = useState('');
-  const { controls, totals } = useResults(c);
+  const results = useResults(c);
+  const { controls, totals } = results;
   const age = (p: CareerPlayer) => playerAge(p, currentDate(c));
   const pay = (p: CareerPlayer) => salary(p);
   const estimate = (p: CareerPlayer) => assessment(c, p).recommended;
@@ -354,7 +357,7 @@ export function Personnel({
         <button className="rw-back" onClick={() => setFocus(false)}>
           ‹ 選手一覧
         </button>
-        {detail}
+        <RosterResults.Provider value={results}>{detail}</RosterResults.Provider>
       </aside>
     </div>
   );

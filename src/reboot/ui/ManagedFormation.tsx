@@ -20,9 +20,8 @@ import {
   PlayerInfoTabs,
   type PlayerInfoTab,
 } from './PlayerPanels.tsx';
-import { competitionView } from '../competition.ts';
+import { QuickStats } from './Personnel.tsx';
 import { FarmRecent } from './FarmRecent.tsx';
-import { battingAverage, era, innings, playerStats } from '../stats.ts';
 import './player-screens.css';
 import './managed-formation.css';
 
@@ -116,17 +115,6 @@ export function ManagedFormation({
       };
     }
   }, [c, club.clubId, draft]);
-  const stats = useMemo(
-    () => (tab === 'stats' ? playerStats(c, p.playerId, c.season.year) : null),
-    [c, p.playerId, tab],
-  );
-  const farmStats = useMemo(
-    () =>
-      tab === 'stats' && c.season.farmGames
-        ? playerStats(competitionView(c, 'farm'), p.playerId, c.season.year)
-        : null,
-    [c, p.playerId, tab],
-  );
   function edit(change: (d: FormationDraft) => void) {
     const d = structuredClone(draft);
     change(d);
@@ -408,7 +396,7 @@ export function ManagedFormation({
             現在の一軍で{mode === 'batters' ? '野手' : '投手'}を編成
           </button>
           <button disabled={!canEdit} onClick={() => suggest(true)}>
-            一・二軍登録を含めて全体を編成
+            一・二軍登録を含めて{mode === 'batters' ? '野手' : '投手'}を編成
           </button>
           <small>確定前は取消可能</small>
           {issue && <strong role="alert">{issue}</strong>}
@@ -436,6 +424,13 @@ export function ManagedFormation({
           toggleSwap={() => swap(!swapping)}
           action={interaction}
           changeLevel={() => level(p.playerId, !first.has(p.playerId))}
+          move={(source, target) => {
+            if ('first' in target) {
+              setSelected(source);
+              level(source, target.first);
+            } else if (target.slot !== undefined && first.has(source)) put(source, target.slot);
+            else exchange(source, target.id);
+          }}
           details={() => {
             setPane(3);
             swap(false);
@@ -846,34 +841,7 @@ export function ManagedFormation({
                   />
                 </>
               )}
-              {tab === 'stats' && (
-                <dl className="rp-facts">
-                  <div>
-                    <dt>{c.season.year}年度・一軍 打率</dt>
-                    <dd>{battingAverage(stats?.batting ?? null)}</dd>
-                  </div>
-                  <div>
-                    <dt>一軍 防御率 / 投球回</dt>
-                    <dd>
-                      {era(stats?.pitching ?? null)} / {innings(stats?.pitching ?? null)}
-                    </dd>
-                  </div>
-                  {farmStats && (
-                    <>
-                      <div>
-                        <dt>{c.season.year}年度・二軍 打率</dt>
-                        <dd>{battingAverage(farmStats.batting)}</dd>
-                      </div>
-                      <div>
-                        <dt>二軍 防御率 / 投球回</dt>
-                        <dd>
-                          {era(farmStats.pitching)} / {innings(farmStats.pitching)}
-                        </dd>
-                      </div>
-                    </>
-                  )}
-                </dl>
-              )}
+              {tab === 'stats' && <QuickStats c={c} p={p} />}
               {tab === 'development' && (
                 <p>
                   前回登板 {c.management!.players[p.playerId]!.lastPitchedOn ?? '未登板'} ·{' '}
@@ -1187,7 +1155,8 @@ export function ManagedFormation({
               オフ期間は閲覧のみです。翌年度へ進めると編成を変更できます。
             </p>
           )}
-          <div className="rf-help">
+          <details className="rf-help">
+            <summary>交換と再登録のルール</summary>
             <span>
               ドラッグと選択欄で編集できます。野手同士の打順交換は守備位置ごと移動し、控えは枠の位置を引き継ぎます。
             </span>
@@ -1199,7 +1168,7 @@ export function ManagedFormation({
                 ? '二軍は登録選手から自動で起用します。'
                 : 'この保存では二軍の試合はありません。'}
             </small>
-          </div>
+          </details>
         </div>
       )}
     </section>

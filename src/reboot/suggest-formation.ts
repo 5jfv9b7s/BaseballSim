@@ -1,5 +1,5 @@
 import type { Career, CareerPlayer, FormationDraft } from './types.ts';
-import { currentDate, injured } from './management.ts';
+import { currentDate, injured, validateFormation } from './management.ts';
 import { usesSelection } from '../../config/reboot/pennant.ts';
 import {
   assignRoles,
@@ -38,60 +38,66 @@ export function suggestFormation(
     (role === 'starter' || role === 'reliever'
       ? pitcherValue(p, role === 'starter', cfg)
       : (fielderValue(p, role, 'R') + fielderValue(p, role, 'L')) / 2);
-  const arms = eligible.filter((p) => p.pitches.length),
-    fields = eligible.filter((p) => !p.pitches.length);
+  // 登録枠は一人一枠。野手オーダーに入っている投手は投手側の自動抹消から保護する。
+  const pitching = mode === 'pitchers';
+  const staffIds = new Set(c.clubs.find((club) => club.clubId === c.controlledClubId)!.pitcherIds);
+  const target = (p: CareerPlayer) => staffIds.has(p.playerId) === pitching;
+  const other = own.filter((p) => !target(p) && registered(p));
+  const side = pitching ? '野手' : '投手';
+  const locked = new Set(d.lineup.map((slot) => slot.playerId));
+  const protect = (p: CareerPlayer) =>
+    d.pins[p.playerId] === 'first' || (pitching && locked.has(p.playerId));
+  const pool = eligible.filter(target);
+  const count = both
+    ? Math.min(
+        pitching ? cfg.firstPitchers : cfg.firstBatters,
+        m.config.firstLimit - other.length,
+        pool.length,
+      )
+    : pool.length;
   const positions = d.lineup.map((s) => s.position);
-  const n = both ? cfg.firstPitchers : arms.length;
-  const roles: Role[] = Array.from({ length: n }, (_, i) =>
-    i < Math.min(n - 1, cfg.rotationSize) ? 'starter' : 'reliever',
-  );
-  const select = (pool: CareerPlayer[], needs: Role[]) =>
-    assignRoles(
-      needs,
-      pool,
-      (p, r) => value(p, r) + (both && d.pins[p.playerId] === 'first' ? 2000000 : 0),
+  if (count < (pitching ? 2 : 9))
+    throw new Error(
+      side + 'の登録を維持すると必要な人数を確保できません。登録枠を確認してください。',
     );
+  const roles: Role[] = Array.from({ length: count }, (_, i) =>
+    i < Math.min(count - 1, cfg.rotationSize) ? 'starter' : 'reliever',
+  );
   if (both) {
-    const needs: Role[] = [
-      ...positions,
-      'C',
-      'SS',
-      'CF',
-      '3B',
-      'RF',
-      ...Array<Role>(cfg.firstBatters).fill('DH'),
-    ].slice(0, cfg.firstBatters) as Role[];
-    let candidates = eligible.slice();
+    const needs: Role[] = pitching
+      ? roles
+      : ([...positions, 'C', 'SS', 'CF', '3B', 'RF', ...Array<Role>(count).fill('DH')].slice(
+          0,
+          count,
+        ) as Role[]);
+    let candidates = pool;
     for (;;) {
-      const next = [
-        ...select(
-          candidates.filter((p) => !p.pitches.length),
-          needs,
-        ),
-        ...select(
-          candidates.filter((p) => p.pitches.length),
-          roles,
-        ),
-      ];
-      const overseas = c.market ? next.filter((p) => countsForeign(c, p)) : [];
-      if (!c.market || overseas.length <= c.market.rules.registration.foreign) {
-        d.firstIds = next.map((p) => p.playerId);
+      if (candidates.length < count)
+        throw new Error(side + 'の登録を維持したまま外国人枠を満たせません。');
+      const next = assignRoles(
+        needs,
+        candidates,
+        (p, r) => value(p, r) + (protect(p) ? 2000000 : 0),
+      );
+      const all = [...other, ...next];
+      if (
+        !c.market ||
+        all.filter((p) => countsForeign(c, p)).length <= c.market.rules.registration.foreign
+      ) {
+        d.firstIds = all.map((p) => p.playerId);
         break;
       }
-      const drop = overseas
-        .filter((p) => d.pins[p.playerId] !== 'first')
-        .sort(
-          (a, b) =>
-            value(a, a.pitches.length ? 'reliever' : 'DH') -
-            value(b, b.pitches.length ? 'reliever' : 'DH'),
-        )[0];
-      if (!drop) throw new Error('外国人枠と一軍固定を確認してください。');
+      const priority = (p: CareerPlayer) => value(p, pitching ? 'reliever' : 'DH');
+      const drop = next
+        .filter((p) => countsForeign(c, p) && !protect(p))
+        .sort((a, b) => priority(a) - priority(b))[0];
+      if (!drop) throw new Error('一軍固定・打順を維持すると外国人枠を超えます。');
       candidates = candidates.filter((p) => p !== drop);
     }
-    if (own.some((p) => d.pins[p.playerId] === 'first' && !registered(p)))
-      throw new Error('一軍固定の人数と再登録期限を確認してください。');
   }
-  if (both || mode === 'batters') {
+  if (!pitching) {
+    const fields = pool;
+
     const field = assignRoles(
       positions,
       fields.filter((p) => registered(p) && !injured(c, p.playerId, date)),
@@ -99,7 +105,9 @@ export function suggestFormation(
     );
     d.lineup.forEach((s, i) => (s.playerId = field[i]!.playerId));
   }
-  if (both || mode === 'pitchers') {
+  if (pitching) {
+    const arms = pool,
+      n = count;
     if (n < 2) throw new Error('先発と救援が必要です。');
     const staff = assignRoles(roles, arms.filter(registered), value);
     const starters = roles.filter((r) => r === 'starter').length;
@@ -116,6 +124,15 @@ export function suggestFormation(
           conditions: structuredClone(m.reliefConfig.templates[role]),
         };
       });
+  }
+  try {
+    validateFormation(c, c.controlledClubId, d);
+  } catch (e) {
+    throw new Error(
+      side +
+        '側は変更しません。' +
+        (e instanceof Error ? e.message : '登録状況を確認してください。'),
+    );
   }
   return d;
 }

@@ -93,7 +93,7 @@ try {
       await nav('補強');
       await idle();
       await page.locator('.fm-slot').first().click();
-      await page.locator('.fm-list .fm-scroll button').first().click();
+      await page.locator('.rw-scroller td button[aria-pressed]').first().click();
       await click('この選手を選択');
       await click('海外調査');
       await click(/調査開始/);
@@ -111,7 +111,11 @@ try {
     };
     await confirm('ドラフト会議へ');
     await shot('draft');
-    if (year === 2026) await confirm('入札する');
+    if (year === 2026) {
+      await confirm('入札する');
+      await click('演出省略');
+      await idle();
+    }
     await confirm('自動指名');
     await confirm('入団契約を確定');
     await click('FA交渉へ');

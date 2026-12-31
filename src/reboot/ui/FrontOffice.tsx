@@ -1,7 +1,7 @@
 import { Personnel, QuickStats } from './Personnel.tsx';
 import { useDraftField } from './drafts.ts';
 import { Clubs, Crest, Choices } from './ClubControls.tsx';
-import { ExitStats, lastLevel } from './EventGames.tsx';
+import { lastLevel } from './EventGames.tsx';
 import { useState, type ReactNode } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
 import type {
@@ -84,7 +84,7 @@ function Card({ c, p, other }: { c: Career; p: CareerPlayer; other?: CareerPlaye
     <div className="fm-card">
       <ScoutCard
         p={cast(p)}
-        compare={other && cast(other)}
+        compare={other && other.playerId !== p.playerId ? cast(other) : undefined}
         year={c.season.year - 1}
         asOf={currentDate(c)}
         market
@@ -379,6 +379,11 @@ function Trades({ c, act, disabled }: Props) {
           <h3>{name(c, pick.own ? own : other)}　選手選択</h3>
           <button onClick={() => setSlot()}>枠を空ける</button>
           {chosen && (
+            <button onClick={() => setPreview(preview ? '' : chosen.playerId)}>
+              {preview ? '比較解除' : '比較に固定'}
+            </button>
+          )}
+          {chosen && (
             <button
               className="fm-action"
               disabled={m.flags[chosen.playerId] === 'block'}
@@ -388,10 +393,21 @@ function Trades({ c, act, disabled }: Props) {
             </button>
           )}
         </div>
-        <div className="fm-grid">
-          <List c={c} items={pool} select={select} selected={chosen?.playerId ?? ''} />
-          {chosen && <Card c={c} p={chosen} other={preview ? player(c, preview) : undefined} />}
-        </div>
+        <Personnel
+          c={c}
+          items={pool}
+          selected={chosen?.playerId ?? ''}
+          select={select}
+          action={(q) => <small>{flag[m.flags[q.playerId] ?? 'normal']}</small>}
+          detail={
+            chosen && (
+              <>
+                <QuickStats c={c} p={chosen} other={preview ? player(c, preview) : undefined} />
+                <Card c={c} p={chosen} other={preview ? player(c, preview) : undefined} />
+              </>
+            )
+          }
+        />
       </>
     );
   return (
@@ -429,24 +445,26 @@ function Trades({ c, act, disabled }: Props) {
                 {j ? '獲得' : '放出'}　{name(c, team)}
               </h3>
               {Array.from({ length: m.rules.trade.slots }, (_, i) => (
-                <button
-                  className="fm-slot"
-                  key={i}
-                  disabled={i > ids.length}
-                  onClick={() => {
-                    select(ids[i] ?? '');
-                    setPreview((j ? send : receive)[0] ?? '');
-                    setPick({ own: !j, i });
-                  }}
-                >
-                  {ids[i] ? (
-                    <Plate c={c} p={player(c, ids[i]!)} />
-                  ) : (
-                    <span>
-                      ＋　{j ? '獲得' : '放出'}選手を選択　{i + 1}
-                    </span>
-                  )}
-                </button>
+                <div key={i}>
+                  <button
+                    className="fm-slot"
+                    disabled={i > ids.length}
+                    onClick={() => {
+                      select(ids[i] ?? '');
+                      setPreview((j ? send : receive)[0] ?? '');
+                      setPick({ own: !j, i });
+                    }}
+                  >
+                    {ids[i] ? (
+                      <Plate c={c} p={player(c, ids[i]!)} />
+                    ) : (
+                      <span>
+                        ＋　{j ? '獲得' : '放出'}選手を選択　{i + 1}
+                      </span>
+                    )}
+                  </button>
+                  {ids[i] && <QuickStats c={c} p={player(c, ids[i]!)} />}
+                </div>
               ))}
               <Counts c={c} team={team} out={ids} add={j ? send : receive} />
               <small>
@@ -620,7 +638,7 @@ function Roster({ c, act, disabled, tab }: Props & { tab: string }) {
                 </select>
               </label>
             </div>
-            {(own || tab === '自由契約') && <ExitStats c={c} p={p} />}
+            {(own || tab === '自由契約') && <QuickStats c={c} p={p} />}
             {own ? (
               <>
                 <div className="fm-row">

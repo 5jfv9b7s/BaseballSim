@@ -54,9 +54,11 @@ export function HomeDashboard({
   const [card, setCard] = useState(0);
   const sizes = useHomeCardPageSizes();
   const [paging, setPaging] = useState<{ key: string; page: number } | null>(null);
+  // 交流戦と日本シリーズでは対戦相手が別リーグにいる。順位とゲーム差だけを自リーグに絞る。
+  const allRecords = useMemo(() => standings(c, c.season), [c]);
   const rows = useMemo(
-    () => standings(c, c.season).filter((r) => !club.leagueId || r.leagueId === club.leagueId),
-    [c, club.leagueId],
+    () => allRecords.filter((r) => !club.leagueId || r.leagueId === club.leagueId),
+    [allRecords, club.leagueId],
   );
   const own = rows.find((r) => r.clubId === club.clubId)!;
   const rankOf = (row: typeof own) =>
@@ -291,7 +293,7 @@ export function HomeDashboard({
                       ? selectTeam(projected, team.clubId, date).starterId
                       : team.pitcherIds[c.season.dayIndex % team.pitcherIds.length];
                   const starter = c.players.find((p) => p.playerId === starterId);
-                  const record = rows.find((r) => r.clubId === team.clubId)!;
+                  const record = allRecords.find((r) => r.clubId === team.clubId);
                   return (
                     <div
                       className="rh-team"
@@ -305,7 +307,13 @@ export function HomeDashboard({
                       <TeamMark club={team} />
                       <h3>{team.name}</h3>
                       <p className="rh-team-record">
-                        {record.wins}勝 {record.losses}敗 {record.draws}分
+                        {record ? (
+                          <>
+                            {record.wins}勝 {record.losses}敗 {record.draws}分
+                          </>
+                        ) : (
+                          '—'
+                        )}
                       </p>
                       <div className="rh-starter">
                         <small>先発予定</small>

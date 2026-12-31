@@ -198,7 +198,7 @@ function remaining(d: DraftState) {
   return d.pool.filter((p) => !taken.has(p.playerId));
 }
 // この関数への入力は公開済みの状態と球団IDだけ。手動の指名入力は受け取らない。
-function cpuChoice(c: Career, club: string, pool: Prospect[]) {
+function cpuChoice(c: Career, club: string, pool: Prospect[], forecast?: Map<string, number>) {
   const d = c.season.draft!,
     rules = c.draftConfig!,
     s = rules.scouting;
@@ -237,21 +237,45 @@ function cpuChoice(c: Career, club: string, pool: Prospect[]) {
     score = -Infinity;
   for (const p of pool) {
     if (budget < p.askingYen && d.round > 1) continue;
-    const rank =
+    const evaluation =
       playingStrength(c, p) * s.ready +
       potential(p) * s.potential +
       p.development.growthProfile.talentMilli * s.talent +
       needs.get(p.profile.primaryPosition as (typeof FIELD_POSITIONS)[number])! -
       (p.askingYen / c.rules.salaryYen) *
         s.costWeight *
-        (1 + s.referenceCash / Math.max(budget, c.rules.salaryYen)) +
-      (fnv1a32(c.seed + '/' + club + '/' + p.playerId) / 4294967296) * s.preference;
+        (1 + s.referenceCash / Math.max(budget, c.rules.salaryYen));
+    if (forecast) {
+      forecast.set(p.playerId, evaluation);
+      continue;
+    }
+    const rank =
+      evaluation + (fnv1a32(c.seed + '/' + club + '/' + p.playerId) / 4294967296) * s.preference;
     if (rank > score) {
       score = rank;
       best = p;
     }
   }
   return best;
+}
+// 公開情報による需要順。非公開の好みと手動の指名を使わず、抽選用乱数にも触れない。
+export function scoutInterest(c: Career) {
+  const d = c.season.draft!,
+    pool = remaining(d);
+  const result = new Map<string, string[]>();
+  for (const club of d.order) {
+    if (
+      club === c.controlledClubId ||
+      d.ended.includes(club) ||
+      (d.round === 1 && d.picks.some((p) => p.clubId === club))
+    )
+      continue;
+    const scores = new Map<string, number>();
+    cpuChoice(c, club, pool, scores);
+    for (const [id] of [...scores].sort((a, b) => b[1] - a[1]).slice(0, 5))
+      result.set(id, [...(result.get(id) ?? []), club]);
+  }
+  return result;
 }
 function firstBallot(c: Career, manual?: string) {
   const d = c.season.draft!,
@@ -349,6 +373,27 @@ export function draftStep(current: Career, year: number, input: DraftAction): Ca
   const c = { ...current, season: { ...current.season, draft: d } };
   const own = c.controlledClubId,
     limits = c.draftConfig!.limits;
+  if (input.kind === 'reveal') {
+    const show = d.presentation;
+    ensure(show, '発表中の指名はありません。');
+    if (input.ticket !== undefined) {
+      const pick = d.picks.slice(show.start).find((v) => v.bidders.includes(own));
+      ensure(
+        pick?.round === 1 &&
+          pick.bidders.includes(own) &&
+          pick.bidders.length > 1 &&
+          show.ticket === undefined,
+        'くじを選べません。',
+      );
+      ensure(
+        Number.isInteger(input.ticket) && input.ticket >= 0 && input.ticket < pick.bidders.length,
+        'くじの番号が不正です。',
+      );
+      d.presentation = { ...show, ticket: input.ticket };
+    } else delete d.presentation;
+    return c;
+  }
+  ensure(!d.presentation, '指名の発表を完了してください。');
   if (input.kind === 'retain') {
     requestStay(c, input.playerId);
   } else if (input.kind === 'begin') {
@@ -418,6 +463,10 @@ export function draftStep(current: Career, year: number, input: DraftAction): Ca
       '現在はその指名操作ができません。',
     );
     meeting(c, input);
+    if (input.kind !== 'auto' && input.present && prior.picks.length < d.picks.length) {
+      const start = prior.picks.length;
+      d.presentation = { start };
+    }
   }
   return c;
 }

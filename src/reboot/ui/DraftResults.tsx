@@ -19,14 +19,15 @@ export function DraftResults({
 }) {
   const [club, setClub] = useState('all');
   const name = (id: string) => c.clubs.find((t) => t.clubId === id)!.name;
-  const picks = d.picks.filter(
+  const disclosed = d.presentation ? d.picks.slice(0, d.presentation.start) : d.picks;
+  const picks = disclosed.filter(
     (p) => club === 'all' || p.clubId === club || p.bidders.includes(club),
   );
   return (
     <section className="rd-results" aria-label="全球団のドラフト結果">
       <div className="rd-section">
         <h3>
-          {d.year}年　交渉権 {d.picks.length}人
+          {d.year}年　交渉権 {disclosed.length}人
         </h3>
         <select aria-label="指名結果の球団" value={club} onChange={(e) => setClub(e.target.value)}>
           <option value="all">全12球団</option>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createCareer, validateCareer, ageOn } from '../src/reboot/career.ts';
 import {
+  scoutInterest,
   autoOffseason,
   draftStep,
   startOffseason,
@@ -250,4 +251,30 @@ test('独立リーグは総数から除外し、他球団が早期終了すれ�
   const ids = c.season.draft!.picks.filter((p) => p.clubId === own).map((p) => p.playerId);
   assert.equal(ids.length, 11);
   assert.throws(() => draftStep(c, year, { kind: 'contract', ids }), /所属上限/);
+});
+
+test('注目予想は抽選を消費せず、同時入札とくじの開封を保存して再開できる', async () => {
+  const c = open(offseason(9023)),
+    snapshot = structuredClone(c);
+  const predictions = scoutInterest(c);
+  assert.ok(predictions.size > 0);
+  assert.deepEqual(c, snapshot);
+  const target = draftStep(c, year, { kind: 'auto' }).season.draft!.picks.find(
+    (q) => q.round === 1 && q.bidders.some((b) => b !== own),
+  )!.playerId;
+  const bid = draftStep(c, year, { kind: 'bid', playerId: target, present: true });
+  assert.deepEqual(
+    bid.season.draft!.picks,
+    draftStep(c, year, { kind: 'bid', playerId: target }).season.draft!.picks,
+  );
+  assert.throws(() => draftStep(bid, year, { kind: 'auto' }));
+  const opened = draftStep(bid, year, { kind: 'reveal', ticket: 1 });
+  assert.throws(() => draftStep(opened, year, { kind: 'reveal', ticket: 0 }));
+  const saved = await saveCareer(opened, [], 0, 'auto');
+  const loaded = await loadCareer(saved.career.careerId, 'auto');
+  assert.equal(loaded.career.season.draft?.presentation?.ticket, 1);
+  assert.deepEqual(loaded.career.season.draft?.picks, bid.season.draft?.picks);
+  const after = draftStep(loaded.career, year, { kind: 'reveal' });
+  assert.equal(after.season.draft?.presentation, undefined);
+  assert.deepEqual(after.season.draft!.picks, bid.season.draft!.picks);
 });

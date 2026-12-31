@@ -1,3 +1,4 @@
+import { Personnel, QuickStats } from './Personnel.tsx';
 import { useDraftField } from './drafts.ts';
 import { Clubs, Crest, Choices } from './ClubControls.tsx';
 import { ExitStats, lastLevel } from './EventGames.tsx';
@@ -81,7 +82,13 @@ function Card({ c, p, other }: { c: Career; p: CareerPlayer; other?: CareerPlaye
   });
   return (
     <div className="fm-card">
-      <ScoutCard p={cast(p)} compare={other && cast(other)} year={c.season.year - 1} market />
+      <ScoutCard
+        p={cast(p)}
+        compare={other && cast(other)}
+        year={c.season.year - 1}
+        asOf={currentDate(c)}
+        market
+      />
     </div>
   );
 }
@@ -1043,94 +1050,93 @@ export function WinterOffice({
               <Protect key={w.cursor} {...props} />
             ) : (
               <>
-                <div className="fm-grid">
-                  <List
-                    key={String(f)}
-                    c={c}
-                    items={items}
-                    selected={p?.playerId ?? ''}
-                    select={select}
-                    extra={(q) => (
-                      <>
-                        <small>最終所属 {lastLevel(c, q)}</small>
-                        {f ? (
-                          <b>
-                            {ds.find((x) => x.id === q.playerId)?.rank}　{name(c, q.clubId)}{' '}
-                            {w.bids.some((b) => b.id === q.playerId) ? '提示済' : ''}
-                          </b>
-                        ) : (
-                          <small>
-                            {w.terms[q.playerId]
-                              ? '合意済'
-                              : guaranteed(q, c.season.year + 1)
-                                ? '複数年契約'
-                                : '未更改'}
-                          </small>
-                        )}
-                      </>
-                    )}
-                  />
-                  {p && a ? (
-                    <section>
-                      <ExitStats c={c} p={p} />
-                      <h3>
-                        {playerName(p)}　／　
-                        {f ? (p.clubId === own ? '残留交渉' : '獲得交渉') : a.reason}
-                      </h3>
-                      <div className="fm-row">
-                        <span>前年 {money(a.old)}</span>
-                        {!f && (
-                          <span>
-                            交渉 {w.rounds[p.playerId] ?? 0} / {m.rules.pay.maxRounds}回
-                          </span>
-                        )}
-                        {f && d ? (
-                          <span>
-                            {d.rank}ランク　
-                            {d.from === own
-                              ? '自球団'
-                              : '金銭補償 ' + money(compensation(c, d, false))}
-                          </span>
-                        ) : (
-                          <>
-                            <b>推奨 {money(a.recommended)}</b>
-                            <span>希望 {money(a.wish)}</span>
-                          </>
-                        )}
-                      </div>
-                      {agreed ? (
-                        <p>
-                          契約済み　{money(agreed.salaryYen)} ／ {agreed.years}年
-                        </p>
-                      ) : (
-                        <OfferBox
-                          playerId={p.playerId}
-                          c={c}
-                          key={p.playerId + String(f)}
-                          initial={bid ?? { salaryYen: f ? a.old : a.wish, years: 1, bonusYen: 0 }}
-                          label={f ? 'FA条件を提示' : '更改を申し込む'}
-                          renew={!f}
-                          ceiling={d?.salary}
-                          disabled={
-                            disabled || (!f && (w.rounds[p.playerId] ?? 0) >= m.rules.pay.maxRounds)
-                          }
-                          action={(terms) =>
-                            act({ kind: f ? 'bidFA' : 'renew', id: p.playerId, terms })
-                          }
-                        />
-                      )}
-                      {d && bid && (
-                        <p>
-                          提示済み　{money(bid.salaryYen)} × {bid.years}年　
-                          {admissible(c, d, bid) ? '回答待ち' : '枠・予算を再確認'}
-                        </p>
-                      )}
-                      <Card c={c} p={p} />
-                    </section>
-                  ) : (
-                    <section className="fm-empty">今季の宣言選手はいません</section>
+                <Personnel
+                  key={String(f)}
+                  c={c}
+                  items={items}
+                  select={select}
+                  selected={p?.playerId ?? ''}
+                  renew={!f}
+                  action={(q) => (
+                    <small>
+                      {f
+                        ? ds.find((x) => x.id === q.playerId)?.rank +
+                          ' ' +
+                          name(c, q.clubId) +
+                          (w.bids.some((b) => b.id === q.playerId) ? ' 提示済' : '')
+                        : w.terms[q.playerId]
+                          ? '合意済'
+                          : guaranteed(q, c.season.year + 1)
+                            ? '複数年'
+                            : '未更改'}
+                    </small>
                   )}
-                </div>
+                  detail={
+                    p && a ? (
+                      <section>
+                        <QuickStats c={c} p={p} />
+                        <h3>
+                          {playerName(p)}　／　
+                          {f ? (p.clubId === own ? '残留交渉' : '獲得交渉') : a.reason}
+                        </h3>
+                        <div className="fm-row">
+                          <span>前年 {money(a.old)}</span>
+                          {!f && (
+                            <span>
+                              交渉 {w.rounds[p.playerId] ?? 0} / {m.rules.pay.maxRounds}回
+                            </span>
+                          )}
+                          {f && d ? (
+                            <span>
+                              {d.rank}ランク　
+                              {d.from === own
+                                ? '自球団'
+                                : '金銭補償 ' + money(compensation(c, d, false))}
+                            </span>
+                          ) : (
+                            <>
+                              <b>推奨 {money(a.recommended)}</b>
+                              <span>希望 {money(a.wish)}</span>
+                            </>
+                          )}
+                        </div>
+                        {agreed ? (
+                          <p>
+                            契約済み　{money(agreed.salaryYen)} ／ {agreed.years}年
+                          </p>
+                        ) : (
+                          <OfferBox
+                            playerId={p.playerId}
+                            c={c}
+                            key={p.playerId + String(f)}
+                            initial={
+                              bid ?? { salaryYen: f ? a.old : a.wish, years: 1, bonusYen: 0 }
+                            }
+                            label={f ? 'FA条件を提示' : '更改を申し込む'}
+                            renew={!f}
+                            ceiling={d?.salary}
+                            disabled={
+                              disabled ||
+                              (!f && (w.rounds[p.playerId] ?? 0) >= m.rules.pay.maxRounds)
+                            }
+                            action={(terms) =>
+                              act({ kind: f ? 'bidFA' : 'renew', id: p.playerId, terms })
+                            }
+                          />
+                        )}
+                        {d && bid && (
+                          <p>
+                            提示済み　{money(bid.salaryYen)} × {bid.years}年　
+                            {admissible(c, d, bid) ? '回答待ち' : '枠・予算を再確認'}
+                          </p>
+                        )}
+                        <Card c={c} p={p} />
+                      </section>
+                    ) : (
+                      <section className="fm-empty">今季の宣言選手はいません</section>
+                    )
+                  }
+                />
                 <div className="fm-bar">
                   {f
                     ? '提示を確定すると、移籍先を決定します。'

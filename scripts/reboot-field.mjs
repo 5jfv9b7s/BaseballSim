@@ -141,7 +141,11 @@ try {
     }
     await confirm('ドラフト会議へ');
     await shot('draft');
-    if (year === 2026) await confirm('入札する');
+    if (year === 2026) {
+      await confirm('入札する');
+      await click('演出省略');
+      await idle();
+    }
     await confirm('自動指名');
     await confirm('入団契約を確定');
     await click('FA交渉へ');

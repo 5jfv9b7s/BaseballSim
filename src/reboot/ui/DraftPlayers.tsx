@@ -8,7 +8,8 @@ import { BACKGROUND_NAMES } from '../../world/player-profile-types.ts';
 import { PITCH_TYPES } from '../../data/pitch-types/index.ts';
 import type { Career, CareerPlayer } from '../types.ts';
 import type { DraftState, Prospect } from '../draft-types.ts';
-import { playingStrength, potential } from '../draft.ts';
+import { Crest } from './ClubControls.tsx';
+import { playingStrength, potential, scoutInterest } from '../draft.ts';
 import { ageOn } from '../age.ts';
 import {
   playerName,
@@ -28,8 +29,10 @@ export function ScoutCard({
   compare,
   year,
   market,
+  asOf,
 }: {
   market?: boolean;
+  asOf?: string;
   p: Prospect;
   compare?: Prospect;
   year: number;
@@ -59,7 +62,8 @@ export function ScoutCard({
               {playerName(q)}
             </h3>
             <span>
-              {BACKGROUND_NAMES[q.profile.background]} · {yearAge(q, year)}歳　
+              {BACKGROUND_NAMES[q.profile.background]} · {asOf ? ageOn(q, asOf) : yearAge(q, year)}
+              歳　
               {throwingHandLabel(q.throwingHand)}投{battingHandLabel(q.battingHand)}打
             </span>
             <small>
@@ -257,29 +261,38 @@ export function ProspectList({
     () => d.pool.map((p) => ({ p, now: playingStrength(c, p), growth: potential(p) })),
     [c, d],
   );
+  const interest = useMemo(() => scoutInterest(c), [c]);
+  const [hot, filterHot] = useState(false);
   const shown = rows
     .filter(
       ({ p }) =>
+        (!hot || interest.has(p.playerId)) &&
         (!openOnly || !locked.has(p.playerId)) &&
         (position === 'all' || p.profile.primaryPosition === position) &&
         (bg === 'all' || p.profile.background === bg) &&
         (playerName(p) + p.style).replaceAll(' ', '').includes(text.trim().replaceAll(' ', '')),
     )
     .sort((a, b) =>
-      sort === 'now'
-        ? b.now - a.now
-        : sort === 'growth'
-          ? b.growth - a.growth
-          : sort === 'salary'
-            ? a.p.askingYen - b.p.askingYen
-            : sort === 'age'
-              ? b.p.profile.birthDate.localeCompare(a.p.profile.birthDate)
-              : a.p.familyName.localeCompare(b.p.familyName, 'ja'),
+      sort === 'popular'
+        ? (interest.get(b.p.playerId)?.length ?? 0) - (interest.get(a.p.playerId)?.length ?? 0)
+        : sort === 'now'
+          ? b.now - a.now
+          : sort === 'growth'
+            ? b.growth - a.growth
+            : sort === 'salary'
+              ? a.p.askingYen - b.p.askingYen
+              : sort === 'age'
+                ? b.p.profile.birthDate.localeCompare(a.p.profile.birthDate)
+                : a.p.familyName.localeCompare(b.p.familyName, 'ja'),
     );
   return (
     <section className="rd-list" aria-label="ドラフト候補一覧">
       <div className="rd-section">
         <h3>指名候補</h3>
+        <label>
+          <input type="checkbox" checked={hot} onChange={(e) => filterHot(e.target.checked)} />
+          注目あり
+        </label>
         <label>
           <input
             type="checkbox"
@@ -321,6 +334,7 @@ export function ProspectList({
           ))}
         </select>
         <select aria-label="候補の並べ替え" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="popular">注目順</option>
           <option value="now">即戦力順</option>
           <option value="growth">伸びしろ順</option>
           <option value="salary">年俸が安い順</option>
@@ -353,15 +367,30 @@ export function ProspectList({
             </span>
             <span>
               {p.style}
-              <small>{yearAge(p, d.year)}歳</small>
+              <small>
+                {yearAge(p, d.year)}歳 {throwingHandLabel(p.throwingHand)}投
+                {battingHandLabel(p.battingHand)}打
+              </small>
             </span>
             <b>{score(now)}</b>
             <span>{locked.has(p.playerId) ? '指名済' : '+' + score(growth)}</span>
+            {!locked.has(p.playerId) && (
+              <span className="rw-interest" data-hot={interest.has(p.playerId)}>
+                {(interest.get(p.playerId)?.length ?? 0) > 2
+                  ? '★ 人気候補'
+                  : interest.has(p.playerId)
+                    ? '◆ 競合注意'
+                    : '◇ 単独指名の可能性'}
+                {interest.get(p.playerId)?.map((id) => (
+                  <Crest key={id} club={c.clubs.find((t) => t.clubId === id)!} />
+                ))}
+              </span>
+            )}
           </button>
         ))}
         {!shown.length && <p>該当する候補はいません。</p>}
       </div>
-      <small>年齢は翌年開幕時。即戦力は主位置評価、伸びは22能力の平均余力。</small>
+      <small>スカウト評価は主位置と22能力の伸びしろ。マークは各球団の需要上位5人の予想。</small>
     </section>
   );
 }

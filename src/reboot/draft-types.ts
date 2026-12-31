@@ -19,11 +19,13 @@ export interface DraftState {
   round: number;
   attempt: number;
   cursor: number;
+  presentation?: { start: number; ticket?: number };
 }
 export type DraftAction =
   | { kind: 'retain'; playerId: string }
   | { kind: 'begin'; releases: string[] }
-  | { kind: 'bid'; playerId: string }
-  | { kind: 'end' }
+  | { kind: 'bid'; playerId: string; present?: boolean }
+  | { kind: 'end'; present?: boolean }
+  | { kind: 'reveal'; ticket?: number }
   | { kind: 'auto' }
   | { kind: 'contract'; ids: string[] };

@@ -1,3 +1,5 @@
+import { report } from '../advanced.ts';
+import { measureText } from './Advanced.tsx';
 import { useState } from 'react';
 import type { Career } from '../types.ts';
 import type { DraftState } from '../draft-types.ts';
@@ -17,6 +19,8 @@ export function DraftResults({
   onPlayer?: (id: string) => void;
   onProspect?: (id: string) => void;
 }) {
+  const signed = d.year < c.season.year ? report(c, 'career', 'first') : [];
+  const metrics = ['WAR', 'wRC+', 'FIP'];
   const [club, setClub] = useState('all');
   const name = (id: string) => c.clubs.find((t) => t.clubId === id)!.name;
   const disclosed = d.presentation ? d.picks.slice(0, d.presentation.start) : d.picks;
@@ -42,11 +46,18 @@ export function DraftResults({
         <table>
           <thead>
             <tr>
-              {['巡', '交渉権獲得', '指名選手', '位置', '経歴', '競合・抽選結果', '契約'].map(
-                (h) => (
-                  <th key={h}>{h}</th>
-                ),
-              )}
+              {[
+                '巡',
+                '交渉権獲得',
+                '指名選手',
+                '位置',
+                '経歴',
+                '競合・抽選結果',
+                '契約',
+                ...metrics.map((k) => '一軍通算' + k),
+              ].map((h) => (
+                <th key={h}>{h}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -89,6 +100,11 @@ export function DraftResults({
                         ))}
                   </td>
                   <td>{p.signed === null ? '交渉権' : p.signed ? money(q.askingYen) : '未契約'}</td>
+                  {metrics.map((k) => (
+                    <td key={k}>
+                      {measureText(k, signed.find((q) => q.id === p.playerId)?.values[k])}
+                    </td>
+                  ))}
                 </tr>
               );
             })}

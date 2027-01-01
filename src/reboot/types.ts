@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.9.2.7';
+export const REBOOT_VERSION = 'reboot-prototype-0.9.2.8';
 export interface CareerPlayer {
   focus?: import('./individuality.ts').Focus;
   practiced?: Partial<Record<import('../data/pitch-types/index.ts').PitchTypeCode, number>>;
@@ -87,6 +87,7 @@ export interface CareerGame {
   recordRef: string | null;
 }
 export interface CareerSeason {
+  tracking?: Partial<Record<Competition, import('./tracking.ts').Tracking>>;
   calendar?: import('./cycle.ts').Calendar;
   awards?: import('./awards.ts').Award[];
   memory?: import('./memorial.ts').Memory;

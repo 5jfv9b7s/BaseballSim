@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
+import { Dashboard } from './Advanced.tsx';
+import { report as ratings } from '../advanced.ts';
 import { levels, queryFor, totalRows, fipConstant, type Period, type Scope } from '../analysis.ts';
 import type { Reply } from '../analysis-cache.ts';
 import { playerName } from './format.ts';
@@ -8,7 +10,7 @@ import { PitchPanel } from './PitchPanel.tsx';
 import { GlovePanel } from './GlovePanel.tsx';
 import { Clubs, Comparison } from './Comparison.tsx';
 import './analysis.css';
-const tabs = ['打者', '投手', '守備・走塁', '選手比較', '球団分析'] as const;
+const tabs = ['総合評価', '打者', '投手', '守備・走塁', '選手比較', '球団分析'] as const;
 let worker: Worker | undefined;
 let serial = 0;
 function acquire() {
@@ -21,12 +23,14 @@ export default function Analysis({
   p,
   initialPeriod,
   initialLevel,
+  overview = false,
   compare = false,
 }: {
   c: Career;
   p: CareerPlayer;
   initialPeriod?: Period;
   initialLevel?: Scope;
+  overview?: boolean;
   compare?: boolean;
 }) {
   const [period, setPeriod] = useState<Period>(
@@ -35,19 +39,23 @@ export default function Analysis({
   );
   const [level, setLevel] = useState<Scope>(initialLevel ?? 'first');
   const [tab, select] = useState<(typeof tabs)[number]>(
-    compare ? '選手比較' : p.pitches.length ? '投手' : '打者',
+    compare ? '選手比較' : overview ? '総合評価' : p.pitches.length ? '投手' : '打者',
   );
   const [refresh, rebuild] = useState(0);
-  const raw = tab !== '球団分析' && tab !== '選手比較';
+  const raw = tab !== '総合評価' && tab !== '球団分析' && tab !== '選手比較';
   const [reply, setReply] = useState<Reply>();
   const q = useMemo(
     () => (raw ? queryFor(c, p.playerId, period, level) : null),
     [c, p, period, level, raw, refresh],
   );
-  const constant = useMemo(
-    () => (tab === '投手' ? fipConstant(totalRows(c, period, level).values()) : null),
-    [c, period, level, tab],
-  );
+  const constant = useMemo(() => {
+    if (tab !== '投手') return null;
+    if (level === 'first' || level === 'farm') {
+      const row = ratings(c, period, level).find((x) => x.id === p.playerId)?.counts;
+      return row?.out ? (row.fip! - row.fipRaw!) / row.out : null;
+    }
+    return fipConstant(totalRows(c, period, level).values());
+  }, [c, p, period, level, tab]);
   const current = useRef(q);
   const report = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -227,7 +235,13 @@ export default function Analysis({
         </div>
       )}
       <div ref={report} key={p.playerId + tab + (raw ? level + period : '')}>
-        {tab === '選手比較' ? (
+        {tab === '総合評価' ? (
+          level === 'first' || level === 'farm' ? (
+            <Dashboard c={c} period={period} level={level} id={p.playerId} />
+          ) : (
+            <p>総合評価は一軍・二軍の公式戦を対象とします。</p>
+          )
+        ) : tab === '選手比較' ? (
           <Comparison {...props} />
         ) : tab === '球団分析' ? (
           <Clubs {...props} />

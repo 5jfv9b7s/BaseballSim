@@ -1,0 +1,26 @@
+/** ゲーム用近似係数。選手査定・試合・乱数には使用しない。 */
+export const sabermetrics = {
+  weights: { bb: 0.69, hbp: 0.72, single: 0.89, double: 1.27, triple: 1.62, hr: 2.1, scale: 1.2 },
+  position: {
+    C: 12.5,
+    '1B': -12.5,
+    '2B': 2.5,
+    '3B': 2.5,
+    SS: 7.5,
+    LF: -7.5,
+    CF: 2.5,
+    RF: -7.5,
+    P: 0,
+    DH: -17.5,
+  },
+  fieldOut: 0.75,
+  extraBase: 0.24,
+  stolen: 0.2,
+  caught: -0.41,
+  strike: 0.125,
+  block: 0.27,
+  replacementPer600: 18,
+  replacementPer180: 16,
+  innings: 1458,
+  pythagoras: 1.83,
+};

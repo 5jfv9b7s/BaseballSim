@@ -17,6 +17,8 @@ import {
 } from './format.ts';
 import { PositionBadge } from './PlayerPlate.tsx';
 import './personnel.css';
+import { report } from '../advanced.ts';
+import { measureText } from './Advanced.tsx';
 
 const games: RecordMetric = {
   key: 'games',
@@ -99,7 +101,11 @@ function useResults(c: Career) {
       )}
     </div>
   );
-  return { controls, totals: (p: CareerPlayer) => rows?.get(p.playerId)?.totals };
+  const valuation = (p: CareerPlayer) =>
+    report(c, period === 'all' ? 'career' : year, level === 'farm' ? 'farm' : 'first').find(
+      (v) => v.id === p.playerId,
+    )?.values;
+  return { controls, valuation, totals: (p: CareerPlayer) => rows?.get(p.playerId)?.totals };
 }
 const RosterResults = createContext<ReturnType<typeof useResults> | null>(null);
 function delta(p: CareerPlayer) {
@@ -116,7 +122,7 @@ const signed = (n: number) => (n > 0 ? '↑ +' : n < 0 ? '↓ ' : '') + n;
 const show = (m: RecordMetric, t?: PlayerTotals) => (t ? metricText(m, t) : '—');
 export function QuickStats({ c, p, other }: { c: Career; p: CareerPlayer; other?: CareerPlayer }) {
   const local = useResults(c);
-  const { controls, totals } = useContext(RosterResults) ?? local;
+  const { controls, totals, valuation } = useContext(RosterResults) ?? local;
   return (
     <section className="rw-mini" aria-label="個人成績">
       {controls}
@@ -128,6 +134,14 @@ export function QuickStats({ c, p, other }: { c: Career; p: CareerPlayer; other?
             <b>
               <PositionBadge position={q.profile.primaryPosition} /> {playerName(q)}
             </b>
+            <div className="rw-metrics" aria-label="主要指標">
+              {['WAR', 'wRC+', 'FIP', 'BsR'].map((k) => (
+                <span key={k}>
+                  <small>{k}</small>
+                  {measureText(k, valuation(q)?.[k])}
+                </span>
+              ))}
+            </div>
             {(arm ? (['pitching', 'batting'] as const) : (['batting', 'pitching'] as const)).map(
               (kind) => (
                 <div
@@ -246,6 +260,11 @@ export function Personnel({
       name: 'スタミナ',
       value: (p) => Math.floor(p.abilities['physical.stamina'].valueMilli / 1000),
     },
+    ...['WAR', 'wRC+', 'FIP'].map((k) => ({
+      name: k,
+      value: (p: CareerPlayer) => results.valuation(p)?.[k] ?? null,
+      cell: (p: CareerPlayer) => measureText(k, results.valuation(p)?.[k]),
+    })),
     ...metrics[category === 'batting' ? 'batting' : 'pitching'].map((m) => ({
       name: m.label,
       value: (p: CareerPlayer) => {

@@ -40,6 +40,7 @@ export function PlayerDetail({
   back,
   initialTab,
   initialPeriod,
+  overview,
   initialKind,
   initialLevel,
 }: {
@@ -50,6 +51,7 @@ export function PlayerDetail({
   back?: () => void;
   initialTab: PlayerInfoTab;
   initialPeriod?: RecordPeriod;
+  overview?: boolean;
   initialKind?: RecordKind;
   initialLevel?: Competition;
 }) {
@@ -135,6 +137,7 @@ export function PlayerDetail({
           <Analysis
             key={p.playerId + String(compare)}
             compare={compare}
+            overview={overview}
             c={c}
             p={p}
             initialPeriod={initialPeriod}

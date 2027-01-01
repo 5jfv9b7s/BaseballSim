@@ -1,3 +1,4 @@
+import { trackDay, finishTracking } from './tracking.ts';
 import { checkIndividuality, signature, practice } from './individuality.ts';
 import { netRevenue, settingsFor, validateBalance, learningRate } from './balance.ts';
 import { addEvents, stage, copyCalendar, validateCycle } from './cycle.ts';
@@ -752,6 +753,7 @@ export async function playDay(
     if (c.cycle) recordCalendarGame(c, game, block);
     blocks.push(block);
   }
+  if (mode === 'regular' && c.annual) trackDay(c, blocks);
   const loads = workload(blocks);
   if (mode === 'camp') trainCamp(c, loads);
   if (c.pennant?.config.version === 'reboot-pennant-v6') {
@@ -801,6 +803,7 @@ export function closeSeason(c: Career): void {
       allGames(c.season).every((g) => g.result),
     '年度確定の前提が一致しません。',
   );
+  finishTracking(c);
   const date = c.season.dates.at(-1)!;
   c.season.phase = 'offseason';
   // 明示的なオフ移行日（11/30）まで、個人の調子だけ暦日で進める。

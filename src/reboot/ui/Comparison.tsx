@@ -1,3 +1,5 @@
+import { report } from '../advanced.ts';
+import { measureText } from './Advanced.tsx';
 import { useMemo, useState } from 'react';
 import type { Career, CareerPlayer, CareerSeason } from '../types.ts';
 import { COMMON_ABILITIES, type CommonAbilityCode } from '../../players/abilities.ts';
@@ -72,6 +74,8 @@ const head = [
   'S',
 ];
 export function Comparison({ c, p, period, level }: Props) {
+  const extra = level === 'first' || level === 'farm' ? report(c, period, level) : null;
+  const advanced = extra ? ['WAR', 'wRC+', 'FIP', 'BsR', 'OAA相当'] : [];
   const [peers, setPeers] = useState<string[]>([]);
   const [query, search] = useState('');
   const [metric, change] = useState(p.pitches.length ? '防御率' : '打率');
@@ -236,8 +240,14 @@ export function Comparison({ c, p, period, level }: Props) {
       </div>
       <Table
         title="選手比較"
-        head={['選手', ...head]}
-        rows={selected.map((q) => [playerName(q), ...metrics(everyone.get(q.playerId))])}
+        head={['選手', ...advanced, ...head]}
+        rows={selected.map((q) => [
+          playerName(q),
+          ...advanced.map((k) =>
+            measureText(k, extra?.find((t) => t.id === q.playerId)?.values[k]),
+          ),
+          ...metrics(everyone.get(q.playerId)),
+        ])}
       />
       <div className="dx-tools">
         <select aria-label="比較する指標" value={metric} onChange={(e) => change(e.target.value)}>

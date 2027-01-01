@@ -67,6 +67,11 @@ export function ScoutCard({
               {throwingHandLabel(q.throwingHand)}投{battingHandLabel(q.battingHand)}打
             </span>
             <small>
+              {!market && (
+                <>
+                  一軍実績　WAR — ／ wRC+ — ／ FIP —<br />
+                </>
+              )}
               {market && q.clubId ? '現年俸' : '希望年俸'}　{money(q.askingYen)}
             </small>
           </div>

@@ -11,6 +11,7 @@ import { recordIndex, recordRows, type RecordKind, type RecordPeriod } from '../
 import { compareMetric, metricText, RECORD_METRICS, recordKindLabels } from '../record-metrics.ts';
 import { GenerationReport } from './GenerationReport.tsx';
 import { Standings } from './Standings.tsx';
+import { Ranking } from './Advanced.tsx';
 import { PlayerDetail } from './PlayerDetail.tsx';
 import './records.css';
 import { Clubs, Choices, YearArrows, Crest } from './ClubControls.tsx';
@@ -41,7 +42,7 @@ export function RecordLimitations() {
       <ul>
         <li>投手の勝敗・セーブ・ホールド、盗塁・盗塁死は0.8.0以降の新規通常プレイで記録します。</li>
         <li>
-          今後の集計対象は犠打・敬遠・暴投・捕逸、投打合算の出場数、送球等の失策・捕手指標、球種/左右/ゾーン別の詳細集計、FIP・WAR・UZR等。
+          犠打・敬遠・暴投・捕逸の公式記録、投打合算の出場数、送球失策は未集計です。高度指標はゲーム内の近似値です。
         </li>
         <li>能力履歴は記録済みの22能力。過去の守備習熟度・上限・調子の日別推移は未保存です。</li>
       </ul>
@@ -79,6 +80,7 @@ export function RecordsScreen({
   go: Route;
   onPeriod: (period: RecordPeriod) => void;
 }) {
+  const [advanced, setAdvanced] = useState<'team' | 'player' | null>(null);
   const [menu, show] = useState(true);
   const [league, selectLeague] = useState('');
   const [level, setLevel] = useState<Competition>('first');
@@ -222,15 +224,19 @@ export function RecordsScreen({
       <div className="r-heading">
         <div>
           <h2>
-            {menu
-              ? 'シーズン記録'
-              : tab === 'draft'
-                ? '年度別ドラフト結果'
-                : tab === 'team'
-                  ? 'チーム成績'
-                  : tab === 'standings'
-                    ? 'リーグ順位'
-                    : '全球団の個人成績'}
+            {advanced
+              ? advanced === 'team'
+                ? 'チーム指標'
+                : '個人指標'
+              : menu
+                ? 'シーズン記録'
+                : tab === 'draft'
+                  ? '年度別ドラフト結果'
+                  : tab === 'team'
+                    ? 'チーム成績'
+                    : tab === 'standings'
+                      ? 'リーグ順位'
+                      : '全球団の個人成績'}
           </h2>
           {tab !== 'draft' && (
             <p className="ra-asof">
@@ -244,7 +250,7 @@ export function RecordsScreen({
             </p>
           )}
         </div>
-        {tab !== 'draft' && source.season.farmGames && (
+        {(advanced || tab !== 'draft') && source.season.farmGames && (
           <CompetitionSwitch
             label="成績の切替"
             value={level}
@@ -299,7 +305,21 @@ export function RecordsScreen({
           setPage(0);
         }}
       />
-      {menu ? (
+      {advanced ? (
+        <>
+          <button onClick={() => setAdvanced(null)}>‹ 記録メニュー</button>
+          <Ranking
+            key={period + level + league + clubId}
+            c={source}
+            level={level}
+            period={period}
+            team={advanced === 'team'}
+            league={league}
+            club={clubId}
+            showPlayer={setDetailId}
+          />
+        </>
+      ) : menu ? (
         <div className="rec-links">
           {(
             [
@@ -315,6 +335,10 @@ export function RecordsScreen({
                   <span aria-hidden="true">›</span>
                 </button>
               ))}
+              <button onClick={() => setAdvanced(title === '個人成績' ? 'player' : 'team')}>
+                {title === '個人成績' ? '個人指標・WARランキング' : 'チーム指標・戦力比較'}
+                <span aria-hidden="true">›</span>
+              </button>
               {title === '個人成績' && (
                 <button onClick={() => go('players', 'analysis')}>
                   比較・詳細分析 <span aria-hidden="true">›</span>
@@ -637,8 +661,9 @@ export function RecordsScreen({
             p={detail}
             disabled={true}
             send={async () => {}}
-            initialTab="stats"
-            initialPeriod={tab === 'draft' ? 'career' : period}
+            overview={!!advanced}
+            initialTab={advanced ? 'analysis' : 'stats'}
+            initialPeriod={!advanced && tab === 'draft' ? 'career' : period}
             initialKind={
               tab === 'batting' || tab === 'pitching' || tab === 'fielding' ? tab : undefined
             }

@@ -24,15 +24,23 @@ assert.ok(
 );
 assert.ok(Number.isSafeInteger(years) && years > 0, '進行年数が不正です');
 assert.ok(
-  ['base', 'calibrated', 'relief', 'sample', 'r924', 'r925', 'roster925', 'final925'].includes(
-    version,
-  ),
+  [
+    'base',
+    'calibrated',
+    'relief',
+    'sample',
+    'r924',
+    'r925',
+    'roster925',
+    'final925',
+    'traits927',
+  ].includes(version),
   'base、calibrated、relief、sample、r924、r925、roster925 または final925 を指定してください',
 );
 const root = '.tmp/reboot-qa/balance/';
 await mkdir(root, { recursive: true });
 const output = root + (process.env.REBOOT_REPLAY === '1' ? 'replay-' : '') + version + '-' + seed;
-const modern = ['r924', 'r925', 'roster925', 'final925'].includes(version);
+const modern = ['r924', 'r925', 'roster925', 'final925', 'traits927'].includes(version);
 const measurePayload = modern && process.env.MEASURE_PAYLOAD === '1';
 // 旧名簿の差分だけを検証時に履歴から読む。製品に旧名簿を同梱しない。
 const previous =
@@ -81,11 +89,17 @@ if (version !== 'base') {
   trial.usage.starterBasePitches = 124;
   enableBalance(
     c,
-    version === 'final925' ? balanceRules925 : version === 'r925' ? trial : undefined,
+    version === 'final925' || version === 'traits927'
+      ? balanceRules925
+      : version === 'r925'
+        ? trial
+        : undefined,
   );
   if (version === 'relief' || modern)
     c.reliefLoad = structuredClone((await import('../config/reboot/relief-load.ts')).reliefLoad);
 }
+if (version === 'traits927')
+  (await import('../src/reboot/individuality.ts')).enableIndividuality(c);
 startCycle(c);
 c.market.auto = true;
 c.management.clubs[c.controlledClubId].autoRegister = true;
@@ -310,6 +324,7 @@ for (let i = 0; i < years; i++) {
   const initial = new Map(c.players.filter((p) => p.clubId).map((p) => [p.playerId, detail(p)]));
   const camp = new Map();
   const promotionsById = new Set();
+  const counters = {};
   let promotions = 0,
     drops = 0;
   while (c.season.phase === 'regular') {
@@ -328,6 +343,14 @@ for (let i = 0; i < years; i++) {
     }
     for (const { record: r } of next.blocks) {
       const g = c.season.games.find((g) => g.gameId === r.state.gameId);
+      if (g && version === 'traits927')
+        for (const e of r.events) {
+          if (e.block) inc(counters, e.block.held ? 'held' : 'passed');
+          if (e.pitchDecision?.frame) inc(counters, 'frames');
+          if (e.battedBall?.opportunity) inc(counters, 'field');
+          if (e.stealOpportunity) inc(counters, 'stealChances');
+          if (e.fieldingEvaluation?.play === 'tagUp') inc(counters, 'tags');
+        }
       if (g || r.competition === 'farm') add(g ? first : farm, r, day);
     }
     for (const id in next.career.management.players) {
@@ -481,6 +504,12 @@ for (let i = 0; i < years; i++) {
   c.archives[c.archives.length - 1] = compact(old, 'bench-' + y);
   result.seconds = round((performance.now() - start) / 1000);
   if (modern) {
+    if (version === 'traits927')
+      result.traits = {
+        ...counters,
+        learned: c.players.flatMap((p) => p.pitches).filter((q) => q.pitchId.includes('-learn-'))
+          .length,
+      };
     result.maxRssKiB = process.resourceUsage().maxRSS;
     result.heapBytes = process.memoryUsage().heapUsed;
     if (measurePayload)

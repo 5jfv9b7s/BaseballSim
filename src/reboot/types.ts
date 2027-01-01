@@ -7,8 +7,10 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.9.2.6';
+export const REBOOT_VERSION = 'reboot-prototype-0.9.2.7';
 export interface CareerPlayer {
+  focus?: import('./individuality.ts').Focus;
+  practiced?: Partial<Record<import('../data/pitch-types/index.ts').PitchTypeCode, number>>;
   foreign?: boolean;
   exemptYear?: number;
   service?: { days: number; thisYear: number; exercises: number; loyalty: number };
@@ -116,6 +118,7 @@ export interface CareerSeason {
 export interface Career {
   flex?: typeof import('../../config/reboot/flex.ts').flexRules;
   reliefLoad?: typeof import('../../config/reboot/relief-load.ts').reliefLoad;
+  individuality?: import('../../config/reboot/individuality.ts').IndividualityRules;
   balance?:
     | typeof import('../../config/reboot/balance.ts').balanceRules
     | typeof import('../../config/reboot/balance.ts').balanceRules925;
@@ -131,7 +134,13 @@ export interface Career {
   pennant?: {
     config: import('../../config/reboot/pennant.ts').PennantConfig;
     healthRng: RngState;
-    injuries: { playerId: string; occurredOn: string; recoverOn: string }[];
+    injuries: {
+      playerId: string;
+      occurredOn: string;
+      recoverOn: string;
+      rehabOn?: string;
+      relapse?: boolean;
+    }[];
   };
   careerId: string;
   seed: number;
@@ -216,7 +225,13 @@ export type RebootCommand =
   | { kind: 'advance'; days: number; competition?: Competition }
   | { kind: 'formation'; draft: FormationDraft }
   | { kind: 'lineup'; slot: number; playerId: string }
-  | { kind: 'training'; playerIds: string[]; training: CareerPlayer['training'] | 'auto' }
+  | {
+      kind: 'training';
+      playerIds: string[];
+      convert?: boolean;
+      focus?: import('./individuality.ts').Focus;
+      training: CareerPlayer['training'] | 'auto';
+    }
   | { kind: 'training'; playerId: string; training: CareerPlayer['training'] }
   | { kind: 'draft'; year: number; action: import('./draft-types.ts').DraftAction }
   | { kind: 'rollover'; year: number; salaries: Record<string, number> }
@@ -261,7 +276,8 @@ export interface UsagePlayer {
   lastPitchedOn: string | null;
   recentPitches: number;
   consecutiveDays: number;
-  injury?: { occurredOn: string; recoverOn: string };
+  injury?: { occurredOn: string; recoverOn: string; rehabOn?: string; relapse?: boolean };
+  cautionUntil?: string;
   /** 通常v4以降、在籍中の全選手の暦日ベースの調子。一軍出場記録とは独立。 */
   formWindow?: number[];
   conditionSamples: { gameId: string; date: string; valueMilli: number }[];

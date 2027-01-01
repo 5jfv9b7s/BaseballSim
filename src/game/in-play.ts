@@ -116,7 +116,7 @@ export function evaluateInPlayTiming(
   }
 
   if (
-    ball.type === 'fly' &&
+    (ball.type === 'fly' || (fixture.individuality && ball.type === 'line')) &&
     state.baseOccupants[2] &&
     ['LF', 'CF', 'RF'].includes(ball.fieldingPosition)
   ) {
@@ -125,11 +125,20 @@ export function evaluateInPlayTiming(
     const returnTime =
       catchTime +
       plays.transferSeconds +
-      Math.hypot(origin.xMm, origin.yMm) / 1000 / throwSpeed(fielder.playerId);
+      Math.hypot(origin.xMm, origin.yMm) / 1000 / throwSpeed(fielder.playerId) +
+      (fixture.individuality
+        ? fixture.individuality.tagRelaySeconds *
+          (1.5 - getPlayer(fixture, fielder.playerId).throwingMilli! / 120000)
+        : 0);
     // 捕球まで帰塁して待ち、三塁からリードなしでスタートする。
     const runnerTime =
       catchTime +
       plays.tagUpReactionSeconds +
+      (fixture.individuality
+        ? fixture.individuality.tagReadSeconds *
+          (0.5 -
+            getPlayer(fixture, state.baseOccupants[2].currentRunnerId).baserunningMilli! / 120000)
+        : 0) +
       baseDistance / runnerSpeed(state.baseOccupants[2].currentRunnerId);
     return {
       modelVersion: 'in-play-prototype-v1',

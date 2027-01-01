@@ -164,7 +164,12 @@ export function finishPennantDay(
         -cfg.slumpWindowDays,
       );
     }
-    if (u.injury && u.injury.recoverOn <= date) delete u.injury;
+    const r = c.individuality;
+    if (u.injury && u.injury.recoverOn <= date) {
+      if (r) u.cautionUntil = dateAfter(u.injury.recoverOn, r.recurrenceDays);
+      delete u.injury;
+    }
+    const relapse = !!(r && u.cautionUntil && date < u.cautionUntil);
     if (loads.has(p.playerId) && !injured(c, p.playerId, date)) {
       const draw = nextRandom(c.pennant.healthRng);
       c.pennant.healthRng = draw.state;
@@ -172,6 +177,7 @@ export function finishPennantDay(
         draw.value <
         (cfg.injuryBaseChance + (cfg.injuryFatigueChance * p.fatigueMilli) / 100000) *
           ((loads.get(p.playerId) ?? 1000) / 1000) *
+          (r && relapse ? r.relapseRisk : 1) *
           injuryFactor(c, p.abilities['physical.injuryResistance'].valueMilli)
       ) {
         const duration = nextRandom(c.pennant.healthRng);
@@ -179,7 +185,16 @@ export function finishPennantDay(
         const days =
           cfg.injuryMinimumDays +
           Math.floor(duration.value * (cfg.injuryMaximumDays - cfg.injuryMinimumDays + 1));
-        u.injury = { occurredOn: date, recoverOn: dateAfter(date, days + 1) };
+        u.injury = {
+          occurredOn: date,
+          recoverOn: dateAfter(date, days + 1),
+          ...(r
+            ? {
+                relapse,
+                rehabOn: dateAfter(date, Math.max(1, Math.floor(days * (1 - r.rehabShare)))),
+              }
+            : {}),
+        };
         c.pennant.injuries.push({ playerId: p.playerId, ...u.injury });
       }
     }
@@ -189,6 +204,7 @@ export function finishPennantDay(
     )
       continue;
     // 非出場日の練習だけを加算する。実戦経験との二重計上や架空の守備記録は作らない。
+    if (p.focus && 'position' in p.focus && p.training === 'fielding') continue;
     const pos = p.profile.primaryPosition;
     if (pos === 'DH' || injured(c, p.playerId, date) || p.training === 'rest') continue;
     let practice =

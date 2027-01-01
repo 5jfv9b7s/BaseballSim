@@ -4,6 +4,7 @@ import { springBatch } from '../cycle.ts';
 import { Choices } from './ClubControls.tsx';
 import { PositionBadge } from './PlayerPlate.tsx';
 import { playerName, trainingLabels } from './format.ts';
+import { Individual, FocusPractice } from './Individual.tsx';
 import './field.css';
 
 export function Training({
@@ -27,6 +28,7 @@ export function Training({
       (p.profile.primaryPosition === 'P') === (side === 'pitch') &&
       (c.management?.players[p.playerId]?.level ?? 'first') === level,
   );
+  const target = ids.length === 1 ? list.find((p) => p.playerId === ids[0]) : undefined;
   const all = list.length > 0 && ids.length === list.length;
   const change = async (training: CareerPlayer['training'] | 'auto') => {
     if (await execute({ kind: 'training', playerIds: ids, training })) select([]);
@@ -85,6 +87,12 @@ export function Training({
           </button>
         ))}
       </div>
+      {target && c.individuality && (
+        <>
+          <FocusPractice c={c} p={target} send={execute} disabled={disabled} />
+          <Individual c={c} p={target} />
+        </>
+      )}
       <div className="rt-list">
         <table>
           <thead>

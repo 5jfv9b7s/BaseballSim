@@ -337,6 +337,12 @@ export function injured(c: Career, id: string, date = currentDate(c)) {
 function needsRest(c: Career, p: CareerPlayer) {
   const cfg = c.management!.config;
   const reasons = [];
+  if (
+    c.individuality &&
+    (c.management!.players[p.playerId]?.cautionUntil ?? '') > currentDate(c) &&
+    p.energyMilli < c.individuality.returnRestMilli
+  )
+    reasons.push('復帰直後');
   if (injured(c, p.playerId)) reasons.push('怪我');
   if (p.energyMilli < cfg.restEnergyMilli) reasons.push('体力低下');
   if (p.fatigueMilli >= cfg.restFatigueMilli) reasons.push('疲労');
@@ -765,7 +771,15 @@ export function recordUsage(c: Career, record: GameRecord, special = false) {
       m.clubs[clubId]!.rotationCursor = selection.rotationNext;
     for (const p of c.players.filter((p) => p.clubId === clubId && !p.retiredOn)) {
       const u = m.players[p.playerId]!;
-      if (!special && u.level === (record.competition ?? 'first'))
+      if (
+        !special &&
+        (!c.individuality ||
+          record.result!.batting.some(
+            (b) => b.playerId === p.playerId && (b.plateAppearances || b.starts || b.substitutions),
+          ) ||
+          record.result!.pitching.some((q) => q.playerId === p.playerId && q.pitches)) &&
+        u.level === (record.competition ?? 'first')
+      )
         u.conditionSamples = [
           ...u.conditionSamples,
           { gameId: record.state.gameId, date, valueMilli: u.condition.conditionMilli },

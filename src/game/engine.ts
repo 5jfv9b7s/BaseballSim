@@ -638,7 +638,14 @@ export function advanceGameEvent(
       const commandId = `${state.gameId}:pitch:${state.nextEventSeq}`;
       const step =
         state.simulationVersion === 'game-prototype-v11'
-          ? simulateProfilePitch(context, pitchFixture, commandId, state.config!.pitch)
+          ? simulateProfilePitch(
+              context,
+              pitchFixture,
+              commandId,
+              state.config!.pitch,
+              fixture.individuality,
+              state,
+            )
           : usesMatchConfig(state.simulationVersion)
             ? simulateConfiguredPitch(context, pitchFixture, commandId, state.config!.pitch)
             : state.simulationVersion === 'game-prototype-v6'

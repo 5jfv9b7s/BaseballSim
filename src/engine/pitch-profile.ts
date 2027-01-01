@@ -1,3 +1,4 @@
+import { zones } from '../reboot/individuality.ts';
 import { swingChance, contactChance, avoidBodyContact } from './pitch-configured.ts';
 import { pitchMovement } from './pitch-movement.ts';
 import type { Fixture, PitchStep, PrototypeState, Ruling } from './types.ts';
@@ -38,6 +39,8 @@ export function simulateProfilePitch(
   fixture: Fixture,
   commandId: string,
   config: MatchConfig['pitch'],
+  r?: import('../../config/reboot/individuality.ts').IndividualityRules,
+  situation?: import('../game/types.ts').Situation,
 ): ConfiguredPitchStep {
   const m = {
     ...config,
@@ -63,11 +66,28 @@ export function simulateProfilePitch(
   );
   const profiles = fixture.pitchProfiles!;
   ensure(profiles, '球種特性が必要です');
+  const glove = r
+    ? fixture.players.find((v) => v.playerId === fixture.matchup.catcherId)?.tendency
+    : undefined;
+  const pressure =
+    situation &&
+    (situation.baseOccupants[1] ||
+      situation.baseOccupants[2] ||
+      (situation.inning >= 7 && Math.abs(situation.score.home - situation.score.away) <= 2));
+  const scouting = glove ? glove.call / 60000 - 1 : 0;
   const weights = available.map((p) => {
     const selection = profiles.profiles.find(
       (profile) => profile.code === p.pitchTypeCode,
     )!.selection;
     return (
+      (r && pitcher.tendency
+        ? pitcher.tendency.weights[p.pitchId]! *
+          Math.exp(
+            (((pressure ? r.pressure : 0) + scouting * r.calling) *
+              (p.control.valueMilli + p.repeatability.valueMilli - 120000)) /
+              60000,
+          )
+        : 1) *
       selection.baseWeight *
       (input.count.strikes === 2 ? selection.twoStrike : 1) *
       (input.count.balls === 3 ? selection.threeBall : 1) *
@@ -93,6 +113,10 @@ export function simulateProfilePitch(
     xMm: aimX[Math.floor(draw() * 3)]!,
     zMm: aimZ[Math.floor(draw() * 3)]!,
   };
+  if (r && pitcher.tendency) {
+    const corner = pitcher.tendency.corners + (pressure ? scouting : 0);
+    intendedLocation.xMm += Math.round(Math.sign(intendedLocation.xMm) * r.cornerMm * corner);
+  }
   const positionWidth =
     m.positionErrorMinMm + m.positionErrorScaleMm * (1 - pitch.control.valueMilli / 120000);
   const actualLocation = {
@@ -132,7 +156,8 @@ export function simulateProfilePitch(
   actualLocation.zMm += movement.verticalBreakMm - expected.verticalBreakMm;
   const zoneCode = classifyZone(actualLocation, m.zone);
   const inside = zoneCode.startsWith('S_');
-  const aggression = batter.swingAggressionMilli / 100000;
+  const aggression = (batter.tendency?.aggression ?? batter.swingAggressionMilli) / 100000;
+  const preference = (batter.tendency?.courses[zones.indexOf(zoneCode)] ?? 0) / 2;
   const discipline = batter.batting.plateDiscipline.valueMilli / 120000;
   const unread =
     1 - profiles.movement.recognitionBase - profiles.movement.recognitionDiscipline * discipline;
@@ -141,7 +166,12 @@ export function simulateProfilePitch(
     zMm: roundMm(actualLocation.zMm - movement.verticalBreakMm * unread),
   };
   const perceivedInside = classifyZone(perceived, m.zone).startsWith('S_');
-  const swingProbability = swingChance(perceivedInside, aggression, discipline, input.count, m);
+  const swingProbability = clamp(
+    swingChance(perceivedInside, aggression, discipline, input.count, m) +
+      preference * (r?.zoneSwing ?? 0),
+    0,
+    1,
+  );
   const action = draw() < swingProbability ? 'swing' : 'take';
   const avoidance = avoidBodyContact(
     actualLocation,
@@ -152,12 +182,24 @@ export function simulateProfilePitch(
     m,
   );
   let contact: 'none' | 'foul' | 'fair' = 'none';
+  let frame: PitchDecision['frame'];
   let ruling: Ruling;
   let contactProbability: number | null = null;
   let foulProbability: number | null = null;
   if (action === 'take') {
-    // 試作では球中心の分析矩形と宣告矩形が一致。正式規則ではない。
     ruling = inside ? 'calledStrike' : 'ball';
+    if (r && glove && !avoidance.hitByPitch) {
+      const { leftMm, rightMm, bottomMm, topMm } = m.zone;
+      const { xMm: x, zMm: z } = actualLocation;
+      const edge = Math.min(x - leftMm, rightMm - x, z - bottomMm, topMm - z);
+      if (Math.abs(edge) < r.frameBandMm) {
+        const neutral = 0.5 + edge / (2 * r.frameBandMm);
+        const chance = clamp(neutral + (glove.frame / 60000 - 1) * r.frameEffect, 0, 1);
+        const strike = draw() < chance;
+        frame = { neutral, chance, strike };
+        ruling = strike ? 'calledStrike' : 'ball';
+      }
+    }
   } else {
     const ability =
       (pitcher.throwingHand === 'R' ? batter.batting.contactVsRight : batter.batting.contactVsLeft)
@@ -166,7 +208,8 @@ export function simulateProfilePitch(
       Math.hypot(actualLocation.xMm - perceived.xMm, actualLocation.zMm - perceived.zMm) / 1000;
     contactProbability = clamp(
       contactChance(inside, ability, velocityCentiKph, input.count.strikes, m) -
-        unreadMeters * profiles.movement.contactPenaltyPerMeter,
+        unreadMeters * profiles.movement.contactPenaltyPerMeter +
+        preference * (r?.zoneContact ?? 0),
       m.contactMin,
       m.contactMax,
     );
@@ -199,6 +242,7 @@ export function simulateProfilePitch(
       swingProbability,
       contactProbability,
       foulProbability,
+      ...(frame ? { frame } : {}),
       ...avoidance,
     },
     event: {

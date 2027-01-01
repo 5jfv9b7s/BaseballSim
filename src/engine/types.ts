@@ -17,6 +17,7 @@ export type ZoneCode =
   | `S_${'L' | 'M' | 'H'}${'L' | 'C' | 'R'}`
   | `B_${'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW'}`;
 export interface Player {
+  tendency?: import('../reboot/individuality.ts').Signature;
   playerId: Id;
   familyName: string;
   givenName: string;

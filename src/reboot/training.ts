@@ -1,3 +1,4 @@
+import { lessons } from './individuality.ts';
 import { ensure } from '../engine/validation.ts';
 import { injured } from './management.ts';
 import type { Career, CareerPlayer, RebootCommand } from './types.ts';
@@ -37,8 +38,50 @@ export function assignTraining(
       p.clubId === c.controlledClubId && !p.retiredOn,
       '操作球団の現役選手を選択してください。',
     );
+    const { focus: _, ...plain } = p;
+    const focus = 'focus' in request ? request.focus : undefined;
+    if (focus)
+      ensure(
+        !!c.individuality &&
+          ('code' in focus
+            ? training === 'pitching' &&
+              focus.progress === 0 &&
+              lessons(c, p).some((q) => q.code === focus.code)
+            : training === 'fielding' &&
+              Object.hasOwn(p.development.positionSkills, focus.position) &&
+              focus.position !== 'P'),
+        '指定できない練習です。',
+      );
+    const convert = 'convert' in request && request.convert;
+    if (convert) {
+      ensure(
+        focus &&
+          'position' in focus &&
+          p.profile.primaryPosition !== 'P' &&
+          p.focus &&
+          'position' in p.focus &&
+          p.focus.position === focus.position,
+        '転向先を選択してください。',
+      );
+      const f = p.development.positionSkills[focus.position].familiarity;
+      ensure(
+        f.valueMilli > 0 &&
+          f.valueMilli >=
+            Math.min(f.ceilingMilli, c.pennant?.config.aiFieldingTargetMilli ?? 50000),
+        '習熟が足りません。',
+      );
+      return { ...plain, profile: { ...p.profile, primaryPosition: focus.position } };
+    }
+    const saved =
+      p.focus && 'code' in p.focus
+        ? { ...p.practiced, [p.focus.code]: p.focus.progress }
+        : p.practiced;
     return {
-      ...p,
+      ...plain,
+      ...(saved ? { practiced: saved } : {}),
+      ...(focus
+        ? { focus: 'code' in focus ? { ...focus, progress: saved?.[focus.code] ?? 0 } : focus }
+        : {}),
       autoTraining: training === 'auto',
       training: training === 'auto' ? recommendedTraining(c, p) : training,
     };

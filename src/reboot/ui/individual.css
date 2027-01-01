@@ -1,0 +1,112 @@
+.ri-traits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  background: #0b2134;
+  color: #f0f8ff;
+  border-block: 1px solid #365676;
+  margin: 8px 0;
+  gap: 1px;
+}
+.ri-traits > div {
+  padding: 9px;
+  border-inline-start: 1px solid #26465d;
+  font-size: 14px;
+}
+.ri-traits svg {
+  display: block;
+  width: 100%;
+  height: 96px;
+}
+.ri-traits small {
+  display: block;
+  color: #cfdeeb;
+  font-variant-numeric: tabular-nums;
+}
+.ri-traits meter,
+.ri-focus meter {
+  display: block;
+  width: 100%;
+  height: 11px;
+  accent-color: #56e2d0;
+}
+.ri-zone {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  margin: 6px auto;
+  width: min(145px, 100%);
+  font-size: 12px;
+  text-align: center;
+}
+.ri-zone span {
+  background: #29425c;
+  line-height: 20px;
+}
+.ri-zone span[data-strike='true'] {
+  outline: 1px solid #c2d6ec;
+}
+.ri-zone span:nth-child(4),
+.ri-zone span:nth-child(8) {
+  grid-row: 2 / 5;
+  display: grid;
+  align-items: center;
+}
+.ri-zone span:nth-child(4) {
+  grid-column: 1;
+}
+.ri-zone span:nth-child(8) {
+  grid-column: 5;
+}
+.ri-zone span:nth-child(2),
+.ri-zone span:nth-last-child(2) {
+  grid-column: span 3;
+}
+.ri-zone [data-bias='-2'] {
+  background: #275cb3;
+}
+.ri-zone [data-bias='-1'] {
+  background: #276796;
+}
+.ri-zone [data-bias='1'] {
+  background: #a45035;
+}
+.ri-zone [data-bias='2'] {
+  background: #b82b27;
+}
+.ri-form {
+  display: flex;
+  align-items: end;
+  height: 72px;
+  gap: 3px;
+  margin: 6px 0;
+  border-bottom: 1px solid #6085a5;
+  background: linear-gradient(transparent 49%, #46637b 50%, transparent 51%);
+}
+.ri-form i {
+  width: 9%;
+  background: #64d4cf;
+}
+.ri-focus {
+  padding: 10px;
+  background: #15344e;
+  color: #e3efff;
+  font-size: 14px;
+}
+.ri-focus button {
+  margin: 3px;
+  min-height: 42px;
+  padding: 5px 9px;
+}
+.ri-focus summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+@media (max-width: 440px) {
+  .ri-traits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ri-traits > div {
+    font-size: 13px;
+    padding: 6px;
+  }
+}

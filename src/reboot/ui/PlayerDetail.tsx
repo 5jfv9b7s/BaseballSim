@@ -31,6 +31,7 @@ import { PlayerGrowth, PlayerEvents } from './EventGames.tsx';
 import { PersonalHonors } from './AnnualScreen.tsx';
 import { History, ContractHistory } from './FrontOffice.tsx';
 const Analysis = lazy(() => import('./Analysis.tsx'));
+import { Individual, FocusPractice } from './Individual.tsx';
 export function PlayerDetail({
   c,
   p,
@@ -143,6 +144,7 @@ export function PlayerDetail({
       )}
       {tab === 'abilities' && (
         <div className="rp-detail-content">
+          <Individual c={c} p={p} />
           {!!p.pitches.length && <PitchMap key={p.playerId} p={p} />}
           {[
             { label: '打撃・走塁', prefixes: ['batting.', 'running.'] },
@@ -201,6 +203,7 @@ export function PlayerDetail({
               }
             />
           )}
+          <FocusPractice c={c} p={p} send={send} disabled={disabled} />
           <History c={c} id={p.playerId} />
           <ContractHistory c={c} p={p} />
           {reports.length > 0 && (

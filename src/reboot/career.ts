@@ -1,3 +1,4 @@
+import { checkIndividuality, signature, practice } from './individuality.ts';
 import { netRevenue, settingsFor, validateBalance, learningRate } from './balance.ts';
 import { addEvents, stage, copyCalendar, validateCycle } from './cycle.ts';
 import { trainCamp, seasonAwakenings } from './camp.ts';
@@ -317,11 +318,15 @@ export function fixtureFor(
   const fixture: GameFixture = {
     initialDatasetVersion: 'game-fixture-v2',
     teams,
+    ...(c.individuality
+      ? { individuality: c.individuality, farmGame: scheduled.competition === 'farm' }
+      : {}),
     ...(c.balance ? { fieldModel: c.balance.field } : {}),
     players: players.map((p) =>
       c.balance
         ? {
             ...asGamePlayer(p),
+            ...(c.individuality ? { tendency: signature(p, c.individuality) } : {}),
             throwingMilli: p.abilities['fielding.throwing'].valueMilli,
             baserunningMilli: p.abilities['running.baserunning'].valueMilli,
           }
@@ -540,6 +545,7 @@ export function growDaily(
       );
       ability.valueMilli = Math.min(ability.ceilingMilli, ability.valueMilli + gain);
     }
+    if (c.individuality) practice(c, p, talent, p.development.growthProfile.ambitionMilli / 120000);
     if (p.training === 'pitching' && (!annual || age <= p.growthPeaks.technique))
       for (const pitch of p.pitches) {
         const gain = growth * (0.5 + talent) * (annual ? 1.5 : 1);
@@ -981,6 +987,7 @@ export function changeLineup(current: Career, slot: number, playerId: string): C
 }
 export function validateCareer(c: Career): void {
   validateBalance(c);
+  checkIndividuality(c);
   if (c.annual) validateTournament(c.season);
   validateCycle(c);
   ensure(

@@ -44,6 +44,8 @@ export interface Team {
 }
 
 export interface GameFixture extends Omit<Fixture, 'players' | 'matchup'> {
+  individuality?: import('../../config/reboot/individuality.ts').IndividualityRules;
+  farmGame?: boolean;
   fieldModel?: typeof import('../../config/reboot/balance.ts').balanceRules.field;
   positionExperience?: {
     version: 'position-experience-v1';
@@ -112,6 +114,15 @@ export interface GameState extends Situation {
 }
 
 export interface BattedBall {
+  opportunity?: {
+    playerId: string;
+    position: DefensivePosition;
+    distanceMm: number;
+    reachMm: number;
+    difficultyMm: number;
+    xMm: number;
+    yMm: number;
+  };
   sourcePitchSeq: number;
   exitVelocityCentiKph: number;
   launchAngleCentiDegree: number;
@@ -181,6 +192,7 @@ export interface ScoringCredit {
 }
 
 export interface PitchDecision {
+  frame?: { neutral: number; chance: number; strike: boolean };
   modelVersion:
     | 'pitch-prototype-v2'
     | 'pitch-prototype-v3'
@@ -195,6 +207,15 @@ export interface PitchDecision {
   hitByPitch: boolean;
 }
 export interface GameEvent {
+  stealOpportunity?: { playerId: string; attempt: number; success: number };
+  block?: {
+    playerId: string;
+    neutral: number;
+    chance: number;
+    held: boolean;
+    runnerId: string;
+    from: 1 | 2;
+  };
   steal?: { playerId: string; runInstanceId: string; safe: boolean; chance: number };
   bullpenActions?: import('./bullpen-types.ts').BullpenAction[];
   reliefDecision?: import('./relief-types.ts').ReliefDecision;

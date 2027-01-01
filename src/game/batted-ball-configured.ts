@@ -35,8 +35,20 @@ export function generateConfiguredBattedBall(
     (m.exitSpeedPitchFactor * pitch.velocityCentiKph) / 100 +
     (draw() - 0.5) * m.exitSpeedNoiseKph -
     contactQuality.exitSpeedPenaltyCentiKph / 100;
-  const angle = launchAngle(draw(), config.battedBall);
-  const bearing = -45 + 90 * draw();
+  const signature = batter.tendency,
+    r = fixture.individuality;
+  const angle =
+    launchAngle(draw(), config.battedBall) + (r && signature ? r.angle * signature.style : 0);
+  const raw = -45 + 90 * draw();
+  // ラインを越えて不自然な集中が生じないよう、両端で変位をゼロにする。
+  const bearing =
+    raw +
+    (r && signature
+      ? r.pullDegrees *
+        signature.pull *
+        (pitch.battingSide === 'R' ? -1 : 1) *
+        (1 - (raw / 45) ** 2)
+      : 0);
   const bearingCentiDegree = Math.round(bearing * 100) + 0;
   const radians = (angle * Math.PI) / 180;
   const speed = speedKph / 3.6;
@@ -63,6 +75,7 @@ export function generateConfiguredBattedBall(
     { playerId: pitch.pitcherId, position: 'P' as const },
   ];
 
+  let opportunity: BattedBall['opportunity'];
   let best: {
     id: string;
     position: BattedBall['fieldingPosition'];
@@ -94,6 +107,26 @@ export function generateConfiguredBattedBall(
       (m.throwAbilityMetersPerSecond * p.armStrength.valueMilli) / 120000;
     const throwTime = Math.hypot(targetX - 19.397, targetY - 19.397) / throwSpeed;
     const total = time + config.plays.transferSeconds + release(p) + throwTime;
+    if (r && !homeRun) {
+      // 実際の担当は捕球者を優先。不成功時は到達の余裕が最大の守備者。難度は当人の能力を使わず標準走者で測る。
+      const standard =
+        fielderTravel(
+          Math.max(0, time - m.fielderReactionBaseSeconds + m.fielderReactionReductionSeconds / 2),
+          6,
+          config.battedBall,
+        ) + 1.2;
+      const difficultyMm = Math.round((gap - standard) * 1000) + 0;
+      if (!opportunity || difficultyMm < opportunity.difficultyMm)
+        opportunity = {
+          playerId: p.playerId,
+          position: fielder.position,
+          distanceMm: Math.round(gap * 1000),
+          reachMm: Math.round(reach * 1000),
+          difficultyMm,
+          xMm: Math.round(targetX * 1000) + 0,
+          yMm: Math.round(targetY * 1000) + 0,
+        };
+    }
     if (gap <= reach && (!ground || total < batterTime)) {
       if (!best || total < best.time)
         best = {
@@ -140,9 +173,25 @@ export function generateConfiguredBattedBall(
       retrieveTime = Math.min(retrieveTime, recovery + 0.8 + landingDistance / throwSpeed);
     }
     const baseTime = m.baseDistanceMeters / runnerSpeed;
+    if (r && fixture.farmGame) {
+      // 二軍のカットプレーは各野手の判断・送球精度を反映
+      const delay =
+        (r.farmReadSeconds *
+          fielders.reduce(
+            (n, f) => n + (1 - (getPlayer(fixture, f.playerId).throwingMilli ?? 60000) / 120000),
+            0,
+          )) /
+        fielders.length;
+      returnTime.second += delay;
+      returnTime.third += delay;
+      returnTime.home += delay;
+    }
     // 長打は各塁への返球と走者の到着を比べる。外野深部は中継、三塁は次塁を狙った加速走を想定。
     projectedBases = field
-      ? returnTime.third > 3 * baseTime - field.tripleLeadSeconds &&
+      ? returnTime.third >
+          3 * baseTime -
+            field.tripleLeadSeconds +
+            (r ? r.thirdTurnSeconds * (1.5 - batter.baserunningMilli! / 120000) : 0) &&
         landingDistance > field.outfieldDepth
         ? 3
         : returnTime.second > 2 * baseTime + field.doubleMarginSeconds
@@ -158,6 +207,37 @@ export function generateConfiguredBattedBall(
   return {
     rng,
     ball: {
+      ...(opportunity
+        ? {
+            opportunity:
+              best && best.id !== opportunity.playerId
+                ? {
+                    playerId: best.id,
+                    position: best.position as NonNullable<BattedBall['opportunity']>['position'],
+                    distanceMm: Math.round(best.distance * 1000),
+                    reachMm: Math.round(best.reach * 1000),
+                    xMm: best.catchLocation.xMm,
+                    yMm: best.catchLocation.yMm,
+                    difficultyMm:
+                      Math.round(
+                        (best.distance -
+                          fielderTravel(
+                            Math.max(
+                              0,
+                              best.catchTimeMs / 1000 -
+                                m.fielderReactionBaseSeconds +
+                                m.fielderReactionReductionSeconds / 2,
+                            ),
+                            6,
+                            config.battedBall,
+                          ) -
+                          1.2) *
+                          1000,
+                      ) + 0,
+                  }
+                : opportunity,
+          }
+        : {}),
       sourcePitchSeq: pitch.eventSeq,
       fieldingContact:
         !homeRun && best ? { timeMs: best.catchTimeMs, location: best.catchLocation } : null,

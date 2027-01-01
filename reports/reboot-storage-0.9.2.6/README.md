@@ -85,3 +85,7 @@ node scripts/reboot-storage-bench.mjs phone
 $env:BENCH_PROFILE = Join-Path $env:TEMP 'pennant-926-import'
 node scripts/reboot-storage-bench.mjs transfer
 ```
+
+## 配信後の確認
+
+2027年1月1日、[実装86347b4](https://github.com/5jfv9b7s/BaseballSim/commit/86347b4c1c4259e4b97a781f41034ec936a1ef17)を[新版の固定テストURL](https://baseball-sim-reboot-test.shiokara-lab.workers.dev/reboot.html)に配信。Workerの版は `b46d6dda-9371-4be0-915a-ca21527ce951`。配信先の認証を通して `scripts/reboot-storage-ui.mjs` を再実行し、PC・Pixel 7相当のChromium・iPhone 13相当のWebKitで成功した。30年分の検証にはローカルの隔離プロファイルを使った。

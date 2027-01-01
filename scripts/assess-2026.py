@@ -85,6 +85,7 @@ def assessment(row, used):
             + r.random() * 0.01,
         )
     b, p = obs(row, "b"), obs(row, "p")
+    reference = None
     if pid.startswith("initial-"):
         old = json.loads((SEIBU / (pid + ".json")).read_text(encoding="utf8"))
         profile = old["profile"]
@@ -98,25 +99,8 @@ def assessment(row, used):
                 (x for x in old["positionSkills"] if x["positionCode"] != "P"),
                 key=lambda x: x["familiarity"]["valueMilli"],
             )["positionCode"]
-        ability = [
-            [x["valueMilli"], x["ceilingMilli"]]
-            for x in old["commonAbilities"].values()
-        ]
-        skills = [
-            [
-                x["aptitudeMilli"],
-                x["familiarity"]["valueMilli"],
-                x["familiarity"]["ceilingMilli"],
-            ]
-            for x in sorted(
-                old["positionSkills"], key=lambda z: POS.index(z["positionCode"])
-            )
-        ]
-        growth = old["growthProfile"]
-        talent, ambition = growth["talentMilli"], growth["ambitionMilli"]
-        start, relief = old["pitchingAptitudes"].values()
         dob = profile["birthDate"]
-        pitches = []
+        reference = []
         for pitch in old["pitchRepertoires"]:
             if (
                 pitch["requiresRarePitchReview"]
@@ -124,15 +108,14 @@ def assessment(row, used):
             ):
                 continue
             a = pitch["delivery"]
-            pitches.append(
+            reference.append(
                 [
                     pitch["pitchTypeCode"],
                     *[
                         pitch["velocity"][k]
                         for k in ("typicalCentiKph", "maxCentiKph", "spreadCentiKph")
                     ],
-                    *pitch["control"].values(),
-                    *pitch["repeatability"].values(),
+                    0, 0, 0, 0,
                     a["spinRateRpm"],
                     a["spinSpreadRpm"],
                     *a["spinAxis"].values(),
@@ -153,139 +136,149 @@ def assessment(row, used):
             if tuple(pair) not in used:
                 break
         dob = "%04d-%02d-%02d" % (row["year"], r.randint(1, 12), r.randint(1, 28))
-        talent = clamp(60000 + noise(30000))
-        ambition = clamp(62000 + noise(29000))
 
-        def ability_pair(n):
-            v = clamp(n * 1000, 10000, 113000)
-            room = (max(0, 32 - age) * 1.85 + talent / 10000 + noise(7)) * 1000
-            return [v, clamp(v + room, v)]
+    # 12球団の22能力、上限、守備、投手適性、成長要素に同じモデルを使う。
+    talent = clamp(60000 + noise(30000))
+    ambition = clamp(62000 + noise(29000))
 
-        def smooth(num, n, prior, scale):
-            return (num + prior * scale) / (n + scale)
+    def ability_pair(n):
+        v = clamp(n * 1000, 10000, 113000)
+        room = (max(0, 32 - age) * 1.85 + talent / 10000 + noise(7)) * 1000
+        return [v, clamp(v + room, v)]
 
-        pa, ab = b[0], b[1]
-        contact = RULES["armBat"] if arm else 58
-        contact += (smooth(b[2], ab, 0.242, RULES["abPrior"]) - 0.242) * 275 - (
-            smooth(b[12], pa, 0.19, 180) - 0.19
-        ) * 60
-        power = (32 if arm else 55) + (
-            smooth(b[3] + 2 * b[4] + 3 * b[5], ab, 0.112, RULES["abPrior"]) - 0.112
-        ) * 225
-        eye = (35 if arm else 56) + (smooth(b[9] - b[10], pa, 0.08, 170) - 0.08) * 340
-        speed = (
-            60
-            + noise(14)
-            + (7 if primary in ("SS", "CF", "2B") else -4)
-            + (b[6] + b[7]) * 40 / (pa + 90)
+    def smooth(num, n, prior, scale):
+        return (num + prior * scale) / (n + scale)
+
+    pa, ab = b[0], b[1]
+    contact = RULES["armBat"] if arm else 58
+    contact += (smooth(b[2], ab, 0.242, RULES["abPrior"]) - 0.242) * 275 - (
+        smooth(b[12], pa, 0.19, 180) - 0.19
+    ) * 60
+    power = (32 if arm else 55) + (
+        smooth(b[3] + 2 * b[4] + 3 * b[5], ab, 0.112, RULES["abPrior"]) - 0.112
+    ) * 225
+    eye = (35 if arm else 56) + (smooth(b[9] - b[10], pa, 0.08, 170) - 0.08) * 340
+    speed = (
+        60
+        + noise(14)
+        + (7 if primary in ("SS", "CF", "2B") else -4)
+        + (b[6] + b[7]) * 40 / (pa + 90)
+    )
+    steals = speed * 0.55 + 27 + (smooth(b[6], b[6] + b[7], 0.68, 14) - 0.68) * 75
+    catching = 71 if primary == "C" else 33
+    chances = sum(x[2] + x[3] for v in row["field"].values() for x in v)
+    err = sum(x[4] for v in row["field"].values() for x in v)
+    glove = 65 + (smooth(chances, chances + err, 0.98, 150) - 0.98) * 235
+    length = smooth(p[4], p[0], 2.3, 5)
+    start = clamp(
+        1000 * (37 + 11 * length + noise(9) if arm else 22 + noise(10)),
+        5000,
+        107000,
+    )
+    relief = clamp(
+        1000 * (92 - 5 * length + noise(9) if arm else 22 + noise(10)), 5000, 107000
+    )
+    stamina = (39 + length * 8 if arm else 60) + noise(7)
+    skills = []
+    for i, pos in enumerate(POS):
+        key = [
+            "投手",
+            "捕手",
+            "一塁手",
+            "二塁手",
+            "三塁手",
+            "遊撃手",
+            "外野手",
+            "外野手",
+            "外野手",
+        ][i]
+        exposure = positions[key]
+        if i >= 6 and primary != pos:
+            exposure *= 0.18
+        base = 78 if pos == primary else 55 if exposure else 30
+        fit = clamp((base + noise(14)) * 1000)
+        learned = clamp(
+            (base * 0.54 + noise(10) + exposure / (exposure + 32) * 47) * 1000
         )
-        steals = speed * 0.55 + 27 + (smooth(b[6], b[6] + b[7], 0.68, 14) - 0.68) * 75
-        catching = 71 if primary == "C" else 33
-        chances = sum(x[2] + x[3] for v in row["field"].values() for x in v)
-        err = sum(x[4] for v in row["field"].values() for x in v)
-        glove = 65 + (smooth(chances, chances + err, 0.98, 150) - 0.98) * 235
-        length = smooth(p[4], p[0], 2.3, 5)
-        start = clamp(
-            1000 * (37 + 11 * length + noise(9) if arm else 22 + noise(10)),
-            5000,
-            107000,
+        skills.append(
+            [fit, learned, clamp(learned + 1000 * (22 + noise(15)), learned)]
         )
-        relief = clamp(
-            1000 * (92 - 5 * length + noise(9) if arm else 22 + noise(10)), 5000, 107000
-        )
-        stamina = (39 + length * 8 if arm else 60) + noise(7)
-        skills = []
-        for i, pos in enumerate(POS):
-            key = [
-                "投手",
-                "捕手",
-                "一塁手",
-                "二塁手",
-                "三塁手",
-                "遊撃手",
-                "外野手",
-                "外野手",
-                "外野手",
-            ][i]
-            exposure = positions[key]
-            if i >= 6 and primary != pos:
-                exposure *= 0.18
-            base = 78 if pos == primary else 55 if exposure else 30
-            fit = clamp((base + noise(14)) * 1000)
-            learned = clamp(
-                (base * 0.54 + noise(10) + exposure / (exposure + 32) * 47) * 1000
-            )
-            skills.append(
-                [fit, learned, clamp(learned + 1000 * (22 + noise(15)), learned)]
-            )
-        ability = [
-            ability_pair(n + noise(6))
-            for n in [
-                contact,
-                contact,
-                power,
-                power,
-                eye,
-                53 + min(25, b[8]),
-                speed,
-                steals,
-                speed * 0.65 + 20,
-                62 + noise(10),
-                glove,
-                64 + noise(16),
-                glove + noise(9),
-                62 + noise(10),
-                catching,
-                catching,
-                catching,
-                stamina,
-                65 + noise(13),
-                65 + noise(16),
-                60 + noise(10),
-                60 + noise(10),
-            ]
+    ability = [
+        ability_pair(n + noise(6))
+        for n in [
+            contact,
+            contact,
+            power,
+            power,
+            eye,
+            53 + min(25, b[8]),
+            speed,
+            steals,
+            speed * 0.65 + 20,
+            62 + noise(10),
+            glove,
+            64 + noise(16),
+            glove + noise(9),
+            62 + noise(10),
+            catching,
+            catching,
+            catching,
+            stamina,
+            65 + noise(13),
+            65 + noise(16),
+            60 + noise(10),
+            60 + noise(10),
         ]
-        pitches = []
-        if arm:
-            control = (
-                64 + (0.08 - smooth(p[6] - p[7], p[3], 0.08, RULES["bfPrior"])) * 310
+    ]
+    pitches = []
+    if arm:
+        control = (
+            64 + (0.08 - smooth(p[6] - p[7], p[3], 0.08, RULES["bfPrior"])) * 310
+        )
+        repeat = 68 + (smooth(p[8], p[3], 0.19, RULES["bfPrior"]) - 0.19) * 115
+        # 旧候補は確認済みの球種、球速、回転・リリースを保持する。
+        # 制球・再現性と各上限の尺度は公開標本を用いる全球団共通の式に揃える。
+        if reference is not None:
+            pitches = reference
+            for pitch in pitches:
+                pitch[4:8] = [*ability_pair(control + noise(7)), *ability_pair(repeat + noise(7))]
+        codes = dict.fromkeys(
+            [*row["pitch"], "fastball", "slider", "fork", "curve"]
+        )
+        for code in (codes if reference is None else ()):
+            refs = row["pitch"].get(code, [])
+            measured = bool(refs)
+            if not measured and len(pitches) >= RULES["minimumTypes"]:
+                continue
+            if not measured and len(pitches) < len(row["pitch"]):
+                continue
+            mean, rpm, x, y, z = RULES["shape"][code]
+            level, n, peak, typical = refs[0] if measured else [0, 0, 0, 0]
+            if measured and (peak < typical or typical < 7000 or peak > 17500):
+                continue
+            if measured and n < 4 and len(row["pitch"]) > 3:
+                continue
+            velocity = typical if measured else clamp(mean + noise(470))
+            axis = [x + noise(0.09), y + noise(0.08), z + noise(0.07)]
+            pitches.append(
+                [
+                    code,
+                    velocity,
+                    peak if measured else velocity + clamp(530 + noise(150)),
+                    clamp(450 + noise(80)),
+                    *ability_pair(control + noise(7)),
+                    *ability_pair(repeat + noise(7)),
+                    clamp(rpm + noise(230)),
+                    clamp(150 + noise(45)),
+                    *[round(v * 1000000 / math.hypot(*axis)) for v in axis],
+                    clamp(450 + noise(105)) * -1,
+                    clamp(row["height"] * 10 + noise(105)),
+                    clamp(1700 + noise(100)),
+                    level,
+                    n,
+                ]
             )
-            repeat = 68 + (smooth(p[8], p[3], 0.19, RULES["bfPrior"]) - 0.19) * 115
-            for code in dict.fromkeys(
-                [*row["pitch"], "fastball", "slider", "fork", "curve"]
-            ):
-                refs = row["pitch"].get(code, [])
-                measured = bool(refs)
-                if not measured and len(pitches) >= RULES["minimumTypes"]:
-                    continue
-                if not measured and len(pitches) < len(row["pitch"]):
-                    continue
-                mean, rpm, x, y, z = RULES["shape"][code]
-                level, n, peak, typical = refs[0] if measured else [0, 0, 0, 0]
-                if measured and (peak < typical or typical < 7000 or peak > 17500):
-                    continue
-                if measured and n < 4 and len(row["pitch"]) > 3:
-                    continue
-                velocity = typical if measured else clamp(mean + noise(470))
-                axis = [x + noise(0.09), y + noise(0.08), z + noise(0.07)]
-                pitches.append(
-                    [
-                        code,
-                        velocity,
-                        peak if measured else velocity + clamp(530 + noise(150)),
-                        clamp(450 + noise(80)),
-                        *ability_pair(control + noise(7)),
-                        *ability_pair(repeat + noise(7)),
-                        clamp(rpm + noise(230)),
-                        clamp(150 + noise(45)),
-                        *[round(v * 1000000 / math.hypot(*axis)) for v in axis],
-                        clamp(450 + noise(105)) * -1,
-                        clamp(row["height"] * 10 + noise(105)),
-                        clamp(1700 + noise(100)),
-                        level,
-                        n,
-                    ]
-                )
+        if reference is None:
             pitches.sort(key=lambda v: -v[1])
     # 元資料の能力尺度を現在の通常日程の入力尺度に換算。上限との差を残し、試合後の統計は触らない。
     if not arm:
@@ -309,11 +302,7 @@ def assessment(row, used):
         aptitudes=[start, relief],
         growth=[talent, ambition, 28 + peak, 32 + peak, 35 + peak],
         pitches=pitches,
-        basis=(
-            "pilot"
-            if pid.startswith("initial-")
-            else "supplement" if row.get("filler") else "public"
-        ),
+        basis="supplement" if row.get("filler") else "public",
         samples=[
             (row["usage"].get(key) or [None] * 10)[i]
             for key, i in [("b1", 0), ("b2", 0), ("p1", 3), ("p2", 3)]
@@ -342,7 +331,8 @@ def assessment(row, used):
 
 def main():
     source = json.loads(Path(sys.argv[1]).read_text(encoding="utf8"))
-    DEST.mkdir(parents=True, exist_ok=True)
+    target = Path(sys.argv[2]) if len(sys.argv) > 2 else DEST
+    target.mkdir(parents=True, exist_ok=True)
     used = set()
     for club, team in sorted(source.items(), key=lambda x: x[0] != "club-h"):
         while len(team) < 70:
@@ -387,7 +377,7 @@ def main():
         assert all(counts[pos] >= 2 for pos in POS)
         print(club, len(players), sum(len(p["pitches"]) for p in players))
         assert len(players) == 70
-        with (DEST / (club + ".json")).open("w", encoding="utf8", newline="\n") as out:
+        with (target / (club + ".json")).open("w", encoding="utf8", newline="\n") as out:
             out.write("[\n")
             for j, player in enumerate(players):
                 out.write("  {\n")

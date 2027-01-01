@@ -44,7 +44,8 @@ if (tag === 'ux' || tag === 'initial') {
 }
 if (tag === 'balance' || tag === 'ux' || tag === 'initial') {
   const { enableBalance } = await import('../src/reboot/balance.ts');
-  enableBalance(c);
+  const { balanceRules925 } = await import('../config/reboot/balance.ts');
+  enableBalance(c, tag === 'initial' ? balanceRules925 : undefined);
 }
 if (!baseline) startCycle(c);
 c.market!.auto = true;
@@ -303,7 +304,13 @@ for (let i = 0; i < years; i++) {
   rows.push(row);
   console.log(year, games, row.champion, row.awards, row.seconds, row.slot);
   await writeFile(
-    root + (tag === 'initial' ? 'initial-' + seed : analysis ? tag + '-' + seed : id) + '.json',
+    root +
+      (tag === 'initial'
+        ? (process.env.MEASURE_FINAL === '1' ? 'final925-' : 'initial-') + seed
+        : analysis
+          ? tag + '-' + seed
+          : id) +
+      '.json',
     JSON.stringify(rows, null, 2),
   );
   global.gc?.();

@@ -113,3 +113,40 @@ export const balanceRules = {
   },
   steal: { attempt: 0.113, success: 0.734 },
 };
+
+/** 0.9.2.5 通常日程の新規開始用。試合結果への事後補正は行わない。 */
+export const balanceRules925 = {
+  ...balanceRules,
+  version: 'balance-0925-v1' as const,
+  // 一軍の長打不足、二軍のインプレー安打・本塁打の多さを別々に扱う。
+  pitch: { ...balanceRules.pitch, contactBase: 0.566 },
+  battedBall: {
+    ...balanceRules.battedBall,
+    airborneDragFactor: 0.754,
+    fielderReactionBaseSeconds: 0.448,
+  },
+  farm: {
+    ...balanceRules.farm,
+    contactBase: 0.598,
+    fielderReactionBaseSeconds: 0.467,
+    airborneDragFactor: 0.761,
+    pivotSeconds: 0.307,
+  },
+  // 捕球後の持ち替えと二塁での転送時間を分離。進塁も同じ走者のリードから判定。
+  running: { ...balanceRules.running, runnerLeadMeters: 5.1 },
+  plays: {
+    ...balanceRules.plays,
+    transferSeconds: 0.428,
+    pivotSeconds: 0.355,
+    tagUpReactionSeconds: 0.05,
+  },
+  // 外野での中継時に三塁を狙う余裕を縮め、先発の続投余地を少し広げる。
+  field: { ...balanceRules.field, tripleLeadSeconds: 0.425 },
+  usage: { ...balanceRules.usage, starterBasePitches: 130 },
+  // 高卒の初期値と残り成長余地の配分を変更。ready と upside の和、起用条件は維持。
+  recruits: {
+    ...balanceRules.recruits,
+    highSchool: { ready: -5400, upside: 11000 },
+  },
+  growth: { ...balanceRules.growth, earlyFactor: 1.23, annualDecline: 1200 },
+};

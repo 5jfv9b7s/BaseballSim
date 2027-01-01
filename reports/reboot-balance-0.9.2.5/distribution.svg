@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 990" width="1100" height="990">
+<style>text{font:15px sans-serif;fill:#163451}.head{font:bold 19px sans-serif}.small{font:13px sans-serif}</style>
+<rect width="100%" height="100%" fill="#f6fafc"/>
+<text x="24.0" y="32" class="head" text-anchor="start">選手成績の分布　10％点 ━ ● 中央値 ━ 90％点</text>
+<text x="25.0" y="70" class="head" text-anchor="start">一軍　打率</text>
+<text x="25.0" y="103" class="" text-anchor="start">NPB 2026</text>
+<line x1="148.6" y1="98.0" x2="321.3" y2="98.0" stroke="#445973" stroke-width="4"/>
+<line x1="148.6" y1="92.0" x2="148.6" y2="104.0" stroke="#445973" stroke-width="2"/>
+<line x1="321.3" y1="92.0" x2="321.3" y2="104.0" stroke="#445973" stroke-width="2"/>
+<circle cx="236.7" cy="98" r="6" fill="#445973"/>
+<text x="362.0" y="103" class="" text-anchor="start">0.202 / 0.241 / 0.280</text>
+<text x="25.0" y="138" class="" text-anchor="start">r924 序盤</text>
+<line x1="149.5" y1="133.0" x2="331.0" y2="133.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="149.5" y1="127.0" x2="149.5" y2="139.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="331.0" y1="127.0" x2="331.0" y2="139.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="233.6" cy="133" r="6" fill="#ac4d16"/>
+<text x="362.0" y="138" class="" text-anchor="start">0.202 / 0.240 / 0.284</text>
+<text x="25.0" y="173" class="" text-anchor="start">r924 終盤</text>
+<line x1="140.0" y1="168.0" x2="323.5" y2="168.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="140.0" y1="162.0" x2="140.0" y2="174.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="323.5" y1="162.0" x2="323.5" y2="174.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="228.2" cy="168" r="6" fill="#ac4d16"/>
+<text x="362.0" y="173" class="" text-anchor="start">0.198 / 0.238 / 0.281</text>
+<text x="25.0" y="208" class="" text-anchor="start">final925 序盤</text>
+<line x1="154.5" y1="203.0" x2="334.6" y2="203.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="154.5" y1="197.0" x2="154.5" y2="209.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="334.6" y1="197.0" x2="334.6" y2="209.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="242.3" cy="203" r="6" fill="#006b7b"/>
+<text x="362.0" y="208" class="" text-anchor="start">0.204 / 0.244 / 0.286</text>
+<text x="25.0" y="243" class="" text-anchor="start">final925 終盤</text>
+<line x1="148.0" y1="238.0" x2="337.0" y2="238.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="148.0" y1="232.0" x2="148.0" y2="244.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="337.0" y1="232.0" x2="337.0" y2="244.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="238.6" cy="238" r="6" fill="#006b7b"/>
+<text x="362.0" y="243" class="" text-anchor="start">0.201 / 0.242 / 0.287</text>
+<text x="570.0" y="70" class="head" text-anchor="start">二軍　打率</text>
+<text x="570.0" y="103" class="" text-anchor="start">NPB 2026</text>
+<line x1="688.3" y1="98.0" x2="882.0" y2="98.0" stroke="#445973" stroke-width="4"/>
+<line x1="688.3" y1="92.0" x2="688.3" y2="104.0" stroke="#445973" stroke-width="2"/>
+<line x1="882.0" y1="92.0" x2="882.0" y2="104.0" stroke="#445973" stroke-width="2"/>
+<circle cx="776.0" cy="98" r="6" fill="#445973"/>
+<text x="907.0" y="103" class="" text-anchor="start">0.206 / 0.257 / 0.318</text>
+<text x="570.0" y="138" class="" text-anchor="start">r924 序盤</text>
+<line x1="708.0" y1="133.0" x2="876.5" y2="133.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="708.0" y1="127.0" x2="708.0" y2="139.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="876.5" y1="127.0" x2="876.5" y2="139.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="789.2" cy="133" r="6" fill="#ac4d16"/>
+<text x="907.0" y="138" class="" text-anchor="start">0.218 / 0.265 / 0.315</text>
+<text x="570.0" y="173" class="" text-anchor="start">r924 終盤</text>
+<line x1="704.9" y1="168.0" x2="878.8" y2="168.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="704.9" y1="162.0" x2="704.9" y2="174.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="878.8" y1="162.0" x2="878.8" y2="174.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="790.1" cy="168" r="6" fill="#ac4d16"/>
+<text x="907.0" y="173" class="" text-anchor="start">0.216 / 0.265 / 0.316</text>
+<text x="570.0" y="208" class="" text-anchor="start">final925 序盤</text>
+<line x1="692.6" y1="203.0" x2="853.6" y2="203.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="692.6" y1="197.0" x2="692.6" y2="209.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="853.6" y1="197.0" x2="853.6" y2="209.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="770.6" cy="203" r="6" fill="#006b7b"/>
+<text x="907.0" y="208" class="" text-anchor="start">0.209 / 0.254 / 0.302</text>
+<text x="570.0" y="243" class="" text-anchor="start">final925 終盤</text>
+<line x1="685.0" y1="238.0" x2="863.8" y2="238.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="685.0" y1="232.0" x2="685.0" y2="244.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="863.8" y1="232.0" x2="863.8" y2="244.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="769.9" cy="238" r="6" fill="#006b7b"/>
+<text x="907.0" y="243" class="" text-anchor="start">0.204 / 0.253 / 0.308</text>
+<text x="25.0" y="305" class="head" text-anchor="start">一軍　防御率</text>
+<text x="25.0" y="338" class="" text-anchor="start">NPB 2026</text>
+<line x1="149.7" y1="333.0" x2="337.0" y2="333.0" stroke="#445973" stroke-width="4"/>
+<line x1="149.7" y1="327.0" x2="149.7" y2="339.0" stroke="#445973" stroke-width="2"/>
+<line x1="337.0" y1="327.0" x2="337.0" y2="339.0" stroke="#445973" stroke-width="2"/>
+<circle cx="224.8" cy="333" r="6" fill="#445973"/>
+<text x="362.0" y="338" class="" text-anchor="start">1.84 / 2.98 / 4.68</text>
+<text x="25.0" y="373" class="" text-anchor="start">r924 序盤</text>
+<line x1="140.6" y1="368.0" x2="287.8" y2="368.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="140.6" y1="362.0" x2="140.6" y2="374.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="287.8" y1="362.0" x2="287.8" y2="374.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="207.5" cy="368" r="6" fill="#ac4d16"/>
+<text x="362.0" y="373" class="" text-anchor="start">1.71 / 2.72 / 3.94</text>
+<text x="25.0" y="408" class="" text-anchor="start">r924 終盤</text>
+<line x1="140.0" y1="403.0" x2="297.0" y2="403.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="140.0" y1="397.0" x2="140.0" y2="409.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="297.0" y1="397.0" x2="297.0" y2="409.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="211.3" cy="403" r="6" fill="#ac4d16"/>
+<text x="362.0" y="408" class="" text-anchor="start">1.70 / 2.78 / 4.07</text>
+<text x="25.0" y="443" class="" text-anchor="start">final925 序盤</text>
+<line x1="152.6" y1="438.0" x2="313.2" y2="438.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="152.6" y1="432.0" x2="152.6" y2="444.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="313.2" y1="432.0" x2="313.2" y2="444.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="222.8" cy="438" r="6" fill="#006b7b"/>
+<text x="362.0" y="443" class="" text-anchor="start">1.89 / 2.95 / 4.32</text>
+<text x="25.0" y="478" class="" text-anchor="start">final925 終盤</text>
+<line x1="159.3" y1="473.0" x2="328.9" y2="473.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="159.3" y1="467.0" x2="159.3" y2="479.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="328.9" y1="467.0" x2="328.9" y2="479.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="239.2" cy="473" r="6" fill="#006b7b"/>
+<text x="362.0" y="478" class="" text-anchor="start">1.99 / 3.20 / 4.56</text>
+<text x="570.0" y="305" class="head" text-anchor="start">二軍　防御率</text>
+<text x="570.0" y="338" class="" text-anchor="start">NPB 2026</text>
+<line x1="685.0" y1="333.0" x2="869.9" y2="333.0" stroke="#445973" stroke-width="4"/>
+<line x1="685.0" y1="327.0" x2="685.0" y2="339.0" stroke="#445973" stroke-width="2"/>
+<line x1="869.9" y1="327.0" x2="869.9" y2="339.0" stroke="#445973" stroke-width="2"/>
+<circle cx="765.4" cy="333" r="6" fill="#445973"/>
+<text x="907.0" y="338" class="" text-anchor="start">1.61 / 3.13 / 5.10</text>
+<text x="570.0" y="373" class="" text-anchor="start">r924 序盤</text>
+<line x1="709.0" y1="368.0" x2="877.1" y2="368.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="709.0" y1="362.0" x2="709.0" y2="374.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="877.1" y1="362.0" x2="877.1" y2="374.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="785.9" cy="368" r="6" fill="#ac4d16"/>
+<text x="907.0" y="373" class="" text-anchor="start">2.06 / 3.52 / 5.24</text>
+<text x="570.0" y="408" class="" text-anchor="start">r924 終盤</text>
+<line x1="712.8" y1="403.0" x2="882.0" y2="403.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="712.8" y1="397.0" x2="712.8" y2="409.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="882.0" y1="397.0" x2="882.0" y2="409.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="785.8" cy="403" r="6" fill="#ac4d16"/>
+<text x="907.0" y="408" class="" text-anchor="start">2.14 / 3.51 / 5.33</text>
+<text x="570.0" y="443" class="" text-anchor="start">final925 序盤</text>
+<line x1="691.9" y1="438.0" x2="844.5" y2="438.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="691.9" y1="432.0" x2="691.9" y2="444.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="844.5" y1="432.0" x2="844.5" y2="444.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="758.6" cy="438" r="6" fill="#006b7b"/>
+<text x="907.0" y="443" class="" text-anchor="start">1.74 / 3.00 / 4.62</text>
+<text x="570.0" y="478" class="" text-anchor="start">final925 終盤</text>
+<line x1="699.6" y1="473.0" x2="857.0" y2="473.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="699.6" y1="467.0" x2="699.6" y2="479.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="857.0" y1="467.0" x2="857.0" y2="479.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="768.6" cy="473" r="6" fill="#006b7b"/>
+<text x="907.0" y="478" class="" text-anchor="start">1.89 / 3.19 / 4.86</text>
+<text x="25.0" y="540" class="head" text-anchor="start">一軍　本塁打</text>
+<text x="25.0" y="573" class="" text-anchor="start">NPB 2026</text>
+<line x1="140.0" y1="568.0" x2="337.0" y2="568.0" stroke="#445973" stroke-width="4"/>
+<line x1="140.0" y1="562.0" x2="140.0" y2="574.0" stroke="#445973" stroke-width="2"/>
+<line x1="337.0" y1="562.0" x2="337.0" y2="574.0" stroke="#445973" stroke-width="2"/>
+<circle cx="194.7" cy="568" r="6" fill="#445973"/>
+<text x="362.0" y="573" class="" text-anchor="start">0.0 / 5.0 / 18.0</text>
+<text x="25.0" y="608" class="" text-anchor="start">r924 序盤</text>
+<line x1="150.9" y1="603.0" x2="282.3" y2="603.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="150.9" y1="597.0" x2="150.9" y2="609.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="282.3" y1="597.0" x2="282.3" y2="609.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="183.8" cy="603" r="6" fill="#ac4d16"/>
+<text x="362.0" y="608" class="" text-anchor="start">1.0 / 4.0 / 13.0</text>
+<text x="25.0" y="643" class="" text-anchor="start">r924 終盤</text>
+<line x1="150.9" y1="638.0" x2="271.3" y2="638.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="150.9" y1="632.0" x2="150.9" y2="644.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="271.3" y1="632.0" x2="271.3" y2="644.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="183.8" cy="638" r="6" fill="#ac4d16"/>
+<text x="362.0" y="643" class="" text-anchor="start">1.0 / 4.0 / 12.0</text>
+<text x="25.0" y="678" class="" text-anchor="start">final925 序盤</text>
+<line x1="150.9" y1="673.0" x2="293.2" y2="673.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="150.9" y1="667.0" x2="150.9" y2="679.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="293.2" y1="667.0" x2="293.2" y2="679.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="194.7" cy="673" r="6" fill="#006b7b"/>
+<text x="362.0" y="678" class="" text-anchor="start">1.0 / 5.0 / 14.0</text>
+<text x="25.0" y="713" class="" text-anchor="start">final925 終盤</text>
+<line x1="150.9" y1="708.0" x2="304.2" y2="708.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="150.9" y1="702.0" x2="150.9" y2="714.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="304.2" y1="702.0" x2="304.2" y2="714.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="205.7" cy="708" r="6" fill="#006b7b"/>
+<text x="362.0" y="713" class="" text-anchor="start">1.0 / 6.0 / 15.0</text>
+<text x="570.0" y="540" class="head" text-anchor="start">二軍　本塁打</text>
+<text x="570.0" y="573" class="" text-anchor="start">NPB 2026</text>
+<line x1="685.0" y1="568.0" x2="842.6" y2="568.0" stroke="#445973" stroke-width="4"/>
+<line x1="685.0" y1="562.0" x2="685.0" y2="574.0" stroke="#445973" stroke-width="2"/>
+<line x1="842.6" y1="562.0" x2="842.6" y2="574.0" stroke="#445973" stroke-width="2"/>
+<circle cx="744.1" cy="568" r="6" fill="#445973"/>
+<text x="907.0" y="573" class="" text-anchor="start">0.0 / 3.0 / 8.0</text>
+<text x="570.0" y="608" class="" text-anchor="start">r924 序盤</text>
+<line x1="685.0" y1="603.0" x2="882.0" y2="603.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="685.0" y1="597.0" x2="685.0" y2="609.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="882.0" y1="597.0" x2="882.0" y2="609.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="744.1" cy="603" r="6" fill="#ac4d16"/>
+<text x="907.0" y="608" class="" text-anchor="start">0.0 / 3.0 / 10.0</text>
+<text x="570.0" y="643" class="" text-anchor="start">r924 終盤</text>
+<line x1="685.0" y1="638.0" x2="862.3" y2="638.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="685.0" y1="632.0" x2="685.0" y2="644.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="862.3" y1="632.0" x2="862.3" y2="644.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="744.1" cy="638" r="6" fill="#ac4d16"/>
+<text x="907.0" y="643" class="" text-anchor="start">0.0 / 3.0 / 9.0</text>
+<text x="570.0" y="678" class="" text-anchor="start">final925 序盤</text>
+<line x1="685.0" y1="673.0" x2="842.6" y2="673.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="685.0" y1="667.0" x2="685.0" y2="679.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="842.6" y1="667.0" x2="842.6" y2="679.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="744.1" cy="673" r="6" fill="#006b7b"/>
+<text x="907.0" y="678" class="" text-anchor="start">0.0 / 3.0 / 8.0</text>
+<text x="570.0" y="713" class="" text-anchor="start">final925 終盤</text>
+<line x1="685.0" y1="708.0" x2="842.6" y2="708.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="685.0" y1="702.0" x2="685.0" y2="714.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="842.6" y1="702.0" x2="842.6" y2="714.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="724.4" cy="708" r="6" fill="#006b7b"/>
+<text x="907.0" y="713" class="" text-anchor="start">0.0 / 2.0 / 8.0</text>
+<text x="25.0" y="775" class="head" text-anchor="start">一軍　盗塁</text>
+<text x="25.0" y="808" class="" text-anchor="start">NPB 2026</text>
+<line x1="140.0" y1="803.0" x2="337.0" y2="803.0" stroke="#445973" stroke-width="4"/>
+<line x1="140.0" y1="797.0" x2="140.0" y2="809.0" stroke="#445973" stroke-width="2"/>
+<line x1="337.0" y1="797.0" x2="337.0" y2="809.0" stroke="#445973" stroke-width="2"/>
+<circle cx="176.5" cy="803" r="6" fill="#445973"/>
+<text x="362.0" y="808" class="" text-anchor="start">0.0 / 2.0 / 10.8</text>
+<text x="25.0" y="843" class="" text-anchor="start">r924 序盤</text>
+<line x1="158.2" y1="838.0" x2="285.9" y2="838.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="158.2" y1="832.0" x2="158.2" y2="844.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="285.9" y1="832.0" x2="285.9" y2="844.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="213.0" cy="838" r="6" fill="#ac4d16"/>
+<text x="362.0" y="843" class="" text-anchor="start">1.0 / 4.0 / 8.0</text>
+<text x="25.0" y="878" class="" text-anchor="start">r924 終盤</text>
+<line x1="158.2" y1="873.0" x2="285.9" y2="873.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="158.2" y1="867.0" x2="158.2" y2="879.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="285.9" y1="867.0" x2="285.9" y2="879.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="213.0" cy="873" r="6" fill="#ac4d16"/>
+<text x="362.0" y="878" class="" text-anchor="start">1.0 / 4.0 / 8.0</text>
+<text x="25.0" y="913" class="" text-anchor="start">final925 序盤</text>
+<line x1="158.2" y1="908.0" x2="285.9" y2="908.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="158.2" y1="902.0" x2="158.2" y2="914.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="285.9" y1="902.0" x2="285.9" y2="914.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="213.0" cy="908" r="6" fill="#006b7b"/>
+<text x="362.0" y="913" class="" text-anchor="start">1.0 / 4.0 / 8.0</text>
+<text x="25.0" y="948" class="" text-anchor="start">final925 終盤</text>
+<line x1="158.2" y1="943.0" x2="285.9" y2="943.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="158.2" y1="937.0" x2="158.2" y2="949.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="285.9" y1="937.0" x2="285.9" y2="949.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="213.0" cy="943" r="6" fill="#006b7b"/>
+<text x="362.0" y="948" class="" text-anchor="start">1.0 / 4.0 / 8.0</text>
+<text x="570.0" y="775" class="head" text-anchor="start">二軍　盗塁</text>
+<text x="570.0" y="808" class="" text-anchor="start">NPB 2026</text>
+<line x1="685.0" y1="803.0" x2="882.0" y2="803.0" stroke="#445973" stroke-width="4"/>
+<line x1="685.0" y1="797.0" x2="685.0" y2="809.0" stroke="#445973" stroke-width="2"/>
+<line x1="882.0" y1="797.0" x2="882.0" y2="809.0" stroke="#445973" stroke-width="2"/>
+<circle cx="724.4" cy="803" r="6" fill="#445973"/>
+<text x="907.0" y="808" class="" text-anchor="start">0.0 / 2.0 / 10.0</text>
+<text x="570.0" y="843" class="" text-anchor="start">r924 序盤</text>
+<line x1="704.7" y1="838.0" x2="803.2" y2="838.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="704.7" y1="832.0" x2="704.7" y2="844.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="803.2" y1="832.0" x2="803.2" y2="844.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="744.1" cy="838" r="6" fill="#ac4d16"/>
+<text x="907.0" y="843" class="" text-anchor="start">1.0 / 3.0 / 6.0</text>
+<text x="570.0" y="878" class="" text-anchor="start">r924 終盤</text>
+<line x1="704.7" y1="873.0" x2="803.2" y2="873.0" stroke="#ac4d16" stroke-width="4"/>
+<line x1="704.7" y1="867.0" x2="704.7" y2="879.0" stroke="#ac4d16" stroke-width="2"/>
+<line x1="803.2" y1="867.0" x2="803.2" y2="879.0" stroke="#ac4d16" stroke-width="2"/>
+<circle cx="744.1" cy="873" r="6" fill="#ac4d16"/>
+<text x="907.0" y="878" class="" text-anchor="start">1.0 / 3.0 / 6.0</text>
+<text x="570.0" y="913" class="" text-anchor="start">final925 序盤</text>
+<line x1="704.7" y1="908.0" x2="803.2" y2="908.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="704.7" y1="902.0" x2="704.7" y2="914.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="803.2" y1="902.0" x2="803.2" y2="914.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="744.1" cy="908" r="6" fill="#006b7b"/>
+<text x="907.0" y="913" class="" text-anchor="start">1.0 / 3.0 / 6.0</text>
+<text x="570.0" y="948" class="" text-anchor="start">final925 終盤</text>
+<line x1="704.7" y1="943.0" x2="803.2" y2="943.0" stroke="#006b7b" stroke-width="4"/>
+<line x1="704.7" y1="937.0" x2="704.7" y2="949.0" stroke="#006b7b" stroke-width="2"/>
+<line x1="803.2" y1="937.0" x2="803.2" y2="949.0" stroke="#006b7b" stroke-width="2"/>
+<circle cx="744.1" cy="943" r="6" fill="#006b7b"/>
+<text x="907.0" y="948" class="" text-anchor="start">1.0 / 3.0 / 6.0</text>
+</svg>

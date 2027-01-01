@@ -1,4 +1,5 @@
 // 長期検証専用。ゲームの乱数・集計を変更せず、保存の圧縮・I/Oを計時から除く。
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createCareer, playDay, validateCareer } from '../src/reboot/career.ts';
@@ -12,7 +13,7 @@ import { ageOn } from '../src/reboot/age.ts';
 import { seasonRecords } from '../src/reboot/records.ts';
 import { allGames } from '../src/reboot/competition.ts';
 import { hallClass } from '../src/reboot/memorial.ts';
-import { compact } from '../src/reboot/storage.ts';
+import { compact, prepareGames } from '../src/reboot/storage.ts';
 
 const seed = Number(process.argv[2]),
   years = Number(process.argv[3] ?? 1),
@@ -23,18 +24,66 @@ assert.ok(
 );
 assert.ok(Number.isSafeInteger(years) && years > 0, '進行年数が不正です');
 assert.ok(
-  ['base', 'calibrated', 'relief', 'sample'].includes(version),
-  'base、calibrated、relief または sample を指定してください',
+  ['base', 'calibrated', 'relief', 'sample', 'r924', 'r925', 'roster925', 'final925'].includes(
+    version,
+  ),
+  'base、calibrated、relief、sample、r924、r925、roster925 または final925 を指定してください',
 );
 const root = '.tmp/reboot-qa/balance/';
 await mkdir(root, { recursive: true });
-const output = root + version + '-' + seed;
-let c = newMarket(createCareer('balance-' + seed, seed, 'club-h', 'pennant'));
+const output = root + (process.env.REBOOT_REPLAY === '1' ? 'replay-' : '') + version + '-' + seed;
+const modern = ['r924', 'r925', 'roster925', 'final925'].includes(version);
+const measurePayload = modern && process.env.MEASURE_PAYLOAD === '1';
+// 旧名簿の差分だけを検証時に履歴から読む。製品に旧名簿を同梱しない。
+const previous =
+  version === 'r924'
+    ? JSON.parse(
+        execFileSync(
+          'git',
+          [
+            '-c',
+            'safe.directory=' + process.cwd().replaceAll('\\', '/'),
+            'show',
+            '6e1f041:src/data/reboot/initial-2026/club-h.json',
+          ],
+          { encoding: 'utf8' },
+        ),
+      )
+    : undefined;
+const roster = modern
+  ? (await import('../src/data/reboot/initial-2026/index.ts')).assessedRoster(
+      previous ? { 'club-h': previous } : {},
+    )
+  : undefined;
+if (previous) for (const p of roster.players) p.profile.generationBatchId = 'season-2026-r1';
+let c = newMarket(
+  createCareer('balance-' + seed, seed, 'club-h', 'pennant', undefined, true, roster),
+);
+if (modern) c.flex = structuredClone((await import('../config/reboot/flex.ts')).flexRules);
+const shared = new Set();
+let compressed = 0;
 c.annual = structuredClone(annualRules);
 if (version !== 'base') {
   const { enableBalance } = await import('../src/reboot/balance.ts');
-  enableBalance(c);
-  if (version === 'relief')
+  const { balanceRules925 } = await import('../config/reboot/balance.ts');
+  // r925 は第1案。最終版と同じ名簿・育成条件で捕球と送球の効果を比較する。
+  const trial = structuredClone(balanceRules925);
+  trial.battedBall.fielderReactionBaseSeconds = 0.471;
+  Object.assign(trial.farm, {
+    fielderReactionBaseSeconds: 0.495,
+    airborneDragFactor: 0.757,
+    pivotSeconds: 0.36,
+  });
+  trial.running.runnerLeadMeters = 5.35;
+  trial.plays.transferSeconds = 0.49;
+  trial.plays.pivotSeconds = 0.36;
+  trial.field.tripleLeadSeconds = 0.61;
+  trial.usage.starterBasePitches = 124;
+  enableBalance(
+    c,
+    version === 'final925' ? balanceRules925 : version === 'r925' ? trial : undefined,
+  );
+  if (version === 'relief' || modern)
     c.reliefLoad = structuredClone((await import('../config/reboot/relief-load.ts')).reliefLoad);
 }
 startCycle(c);
@@ -228,6 +277,8 @@ function finish(s, season) {
 }
 const originals = new Set(c.players.map((p) => p.playerId));
 for (let i = 0; i < years; i++) {
+  const payloadStart = compressed;
+  let packingMs = 0;
   const start = performance.now(),
     first = sample(),
     farm = sample(),
@@ -264,6 +315,17 @@ for (let i = 0; i < years; i++) {
   while (c.season.phase === 'regular') {
     const day = c.season.dates[c.season.dayIndex];
     const next = await playDay(c);
+    if (measurePayload) {
+      const tick = performance.now();
+      for (const game of await prepareGames(c.careerId, next.blocks, c)) {
+        compressed += game.block.payload.size;
+        if (game.shared && !shared.has(game.shared.blockId)) {
+          shared.add(game.shared.blockId);
+          compressed += game.shared.payload.size;
+        }
+      }
+      packingMs += performance.now() - tick;
+    }
     for (const { record: r } of next.blocks) {
       const g = c.season.games.find((g) => g.gameId === r.state.gameId);
       if (g || r.competition === 'farm') add(g ? first : farm, r, day);
@@ -313,6 +375,12 @@ for (let i = 0; i < years; i++) {
         (x) => x.playerId === id && x.occurredOn.startsWith(String(y)),
       ),
       promoted: promotionsById.has(id),
+      ...(modern
+        ? {
+            first: b && [b.batting, b.pitching, b.fielding],
+            farm: u && [u.batting, u.pitching, u.fielding],
+          }
+        : {}),
       prior: initial.get(id),
       end: detail(p),
       camp: camp.has(id) && before.has(id) ? round(camp.get(id) - before.get(id)) : null,
@@ -393,6 +461,18 @@ for (let i = 0; i < years; i++) {
         cap: detail(p).ceiling,
       };
     });
+  if (modern) {
+    result.retired = old.retiringIds.map((id) => {
+      const p = c.players.find((q) => q.playerId === id);
+      return [id, p && ageOn(p, s.calendar.opening), p?.draft?.year, p?.draft?.origin];
+    });
+    result.retired = result.retired.filter((r) => r[1]);
+    result.market = c.market.log.filter((m) => m.date.startsWith(String(y)));
+    result.rosters = c.clubs.map((club) => [
+      club.clubId,
+      c.players.filter((p) => p.clubId === club.clubId).length,
+    ]);
+  }
   result.hall = hallClass(c).length;
   result.streaks = {};
   for (const m of s.memory.marks)
@@ -400,7 +480,19 @@ for (let i = 0; i < years; i++) {
   // 検証中の過年度は実際の遅延読込と同じ表示用集計に縮約。DB・既存の保存には書き込まない。
   c.archives[c.archives.length - 1] = compact(old, 'bench-' + y);
   result.seconds = round((performance.now() - start) / 1000);
-  data.push(result);
-  await writeFile(output + '.json', JSON.stringify(data));
+  if (modern) {
+    result.maxRssKiB = process.resourceUsage().maxRSS;
+    result.heapBytes = process.memoryUsage().heapUsed;
+    if (measurePayload)
+      result.payload = {
+        games: compressed - payloadStart,
+        total: compressed,
+        seconds: round(packingMs / 1000),
+      };
+    await writeFile(output + '-' + y + '.json', JSON.stringify(result));
+  } else {
+    data.push(result);
+    await writeFile(output + '.json', JSON.stringify(data));
+  }
   console.log(y, result.exit.draft, result.exit.retired, result.seconds);
 }

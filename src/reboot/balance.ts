@@ -1,8 +1,8 @@
 import { validateMatchConfig } from '../game/config.ts';
 import type { Career } from './types.ts';
-import { balanceRules } from '../../config/reboot/balance.ts';
-/** 0.9.1の通常新規開始時だけ。保存のロードと年度更新では再適用しない。 */
-export function enableBalance(c: Career) {
+import { balanceRules, balanceRules925 } from '../../config/reboot/balance.ts';
+/** 通常新規開始時だけ。保存のロードと年度更新では再適用しない。 */
+export function enableBalance(c: Career, rules: NonNullable<Career['balance']> = balanceRules) {
   if (
     c.balance ||
     !c.draftConfig ||
@@ -15,7 +15,7 @@ export function enableBalance(c: Career) {
     c.cycle
   )
     throw new Error('新規の通常日程専用です。');
-  const r = structuredClone(balanceRules);
+  const r = structuredClone(rules);
   c.balance = r;
   Object.assign(c.management.config, r.usage);
   Object.assign(c.annual.steal, r.steal);
@@ -44,6 +44,10 @@ export function settingsFor(c: Career, farm: boolean) {
   return {
     ...c.matchConfig,
     pitch: { ...c.matchConfig.pitch, contactBase, threeBallAimXMm },
+    plays:
+      'pivotSeconds' in c.balance.farm
+        ? { ...c.matchConfig.plays, pivotSeconds: c.balance.farm.pivotSeconds }
+        : c.matchConfig.plays,
     battedBall: { ...c.matchConfig.battedBall, fielderReactionBaseSeconds, airborneDragFactor },
   };
 }
@@ -72,7 +76,8 @@ export function validateBalance(c: Career) {
     } else if (typeof expected === 'number' ? !Number.isFinite(actual) : actual !== expected)
       throw new Error('未対応の調整設定です ' + path);
   }
-  visit(balanceRules, c.balance, 'balance');
+  const model = c.balance?.version === balanceRules925.version ? balanceRules925 : balanceRules;
+  visit(model, c.balance, 'balance');
   const { finance: f, errors: e, growth: g } = c.balance;
   if (
     !c.annual ||

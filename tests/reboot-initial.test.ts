@@ -71,6 +71,7 @@ test('通常新規の840人はID・名前・球種IDが一意、登録・上限�
   const ids = new Set<string>();
   for (const p of c.players) {
     assert.equal(p.draft.origin, 'assessed-2026');
+    assert.equal(p.profile.generationBatchId, 'season-2026-r2');
     assert.equal(p.profile.primaryPosition === 'P', !!p.pitches.length);
     assert.equal(Object.keys(p.development.positionSkills).length, 9);
     for (const { aptitudeMilli, familiarity: v } of Object.values(p.development.positionSkills)) {

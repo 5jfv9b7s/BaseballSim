@@ -6,6 +6,7 @@ import * as transfer from './portable.ts';
 import { assessedRoster } from '../data/reboot/initial-2026/index.ts';
 import { flexRules } from '../../config/reboot/flex.ts';
 import { reliefLoad } from '../../config/reboot/relief-load.ts';
+import { balanceRules925 } from '../../config/reboot/balance.ts';
 import { enableBalance } from './balance.ts';
 import { springBatch, startCycle } from './cycle.ts';
 import { changeCamp } from './camp.ts';
@@ -186,7 +187,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       if (career.draftConfig) {
         newMarket(career);
         career.annual = structuredClone(annualRules);
-        enableBalance(career);
+        enableBalance(career, balanceRules925);
         career.flex = structuredClone(flexRules);
         career.reliefLoad = structuredClone(reliefLoad);
         startCycle(career);

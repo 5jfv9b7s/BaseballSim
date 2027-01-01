@@ -5,7 +5,7 @@ import { recordIndex } from '../src/reboot/records.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { annualRules } from '../config/reboot/annual.ts';
-import { balanceRules } from '../config/reboot/balance.ts';
+import { balanceRules, balanceRules925 } from '../config/reboot/balance.ts';
 import { createCareer, playDay, validateCareer } from '../src/reboot/career.ts';
 import {
   enableBalance,
@@ -61,36 +61,66 @@ test('年次収入は余裕資金に応じて逓減し、残高を直接引き�
   assert.equal(income(2 * f.retained) % 1, 0);
 });
 
-test('調整版の原記録と再開後の試合は一軍・二軍とも圧縮保存前と一致する', async () => {
-  const c = sample('resume91');
+for (const rules of [balanceRules, balanceRules925]) {
+  test(`${rules.version} の原記録と再開後の試合は一軍・二軍とも圧縮保存前と一致する`, async () => {
+    const c = sample('resume-' + rules.version);
+    enableBalance(c, rules);
+    assert.deepEqual(c.balance, rules);
+    assert.notEqual(c.balance, rules);
+    assert.equal(c.rules.annualDeclineMilli, rules.growth.annualDecline);
+    assert.equal(c.draftConfig!.origins.highSchool.ready, rules.recruits.highSchool.ready);
+    assert.equal(c.management!.config.starterBasePitches, rules.usage.starterBasePitches);
+    assert.equal(c.matchConfig.plays.transferSeconds, rules.plays.transferSeconds);
+    const farm = settingsFor(c, true);
+    const expectedPivot =
+      'pivotSeconds' in rules.farm ? rules.farm.pivotSeconds : rules.plays.pivotSeconds;
+    assert.equal(farm.plays.pivotSeconds, expectedPivot);
+    assert.equal(settingsFor(c, false).plays.pivotSeconds, rules.plays.pivotSeconds);
+    assert.equal(settingsFor(c, true).battedBall.airborneDragFactor, rules.farm.airborneDragFactor);
+    assert.throws(() => enableBalance(c, balanceRules925));
+    const next = await playDay(c);
+    const prepared = await prepareGames(c.careerId, next.blocks, c);
+    await saveCareer(next.career, prepared, 0, 'auto');
+    const restored = (await loadCareer(c.careerId, 'auto', true)).career;
+    assert.deepEqual(restored.balance, c.balance);
+    const cache = new AnalysisCache();
+    for (const level of ['first', 'farm'] as const) {
+      const r = next.blocks.find(
+        (b) => (b.record.competition === 'farm') === (level === 'farm'),
+      )!.record;
+      assert.deepEqual(r.fixture.fieldModel, c.balance!.field);
+      assert.deepEqual(r.state.config, settingsFor(c, level === 'farm'));
+      assert.deepEqual(await readGame(restored, r.state.gameId), r);
+      const invalid = structuredClone(r.fixture);
+      delete invalid.players[0]!.throwingMilli;
+      assert.throws(() => validateGameFixture(invalid));
+      const b = r.result!.batting.find((b) => b.atBats > 0)!;
+      const stats = await cache.load(queryFor(restored, b.playerId, restored.season.year, level));
+      assert.ok(stats);
+      const a = summary(stats.games.flatMap((x) => x.pitches.filter((p) => p.role === 'bat')));
+      assert.equal(a.ab, b.atBats);
+      assert.equal(a.h, b.hits);
+    }
+    const before = await playDay(next.career);
+    const after = await playDay(restored);
+    assert.ok(before.blocks.length);
+    assert.deepEqual(after.blocks, before.blocks);
+  });
+}
+
+test('0.9.2.5は版を識別し、旧設定の定数を新規値で埋めない', () => {
+  const c = sample('legacy925');
   enableBalance(c);
-  const next = await playDay(c);
-  const prepared = await prepareGames(c.careerId, next.blocks, c);
-  await saveCareer(next.career, prepared, 0, 'auto');
-  const restored = (await loadCareer(c.careerId, 'auto', true)).career;
-  assert.deepEqual(restored.balance, c.balance);
-  const cache = new AnalysisCache();
-  for (const level of ['first', 'farm'] as const) {
-    const r = next.blocks.find(
-      (b) => (b.record.competition === 'farm') === (level === 'farm'),
-    )!.record;
-    assert.deepEqual(r.fixture.fieldModel, c.balance!.field);
-    assert.deepEqual(r.state.config, settingsFor(c, level === 'farm'));
-    assert.deepEqual(await readGame(restored, r.state.gameId), r);
-    const invalid = structuredClone(r.fixture);
-    delete invalid.players[0]!.throwingMilli;
-    assert.throws(() => validateGameFixture(invalid));
-    const b = r.result!.batting.find((b) => b.atBats > 0)!;
-    const stats = await cache.load(queryFor(restored, b.playerId, restored.season.year, level));
-    assert.ok(stats);
-    const a = summary(stats.games.flatMap((x) => x.pitches.filter((p) => p.role === 'bat')));
-    assert.equal(a.ab, b.atBats);
-    assert.equal(a.h, b.hits);
-  }
-  const before = await playDay(next.career);
-  const after = await playDay(restored);
-  assert.ok(before.blocks.length);
-  assert.deepEqual(after.blocks, before.blocks);
+  assert.equal(c.balance!.version, 'balance-091-v1');
+  assert.equal(c.balance!.plays.transferSeconds, 0.365);
+  assert.equal(c.balance!.recruits.highSchool.ready, -6600);
+  assert.equal(c.balance!.growth.annualDecline, 1060);
+  const unknown = structuredClone(c);
+  Object.assign(unknown.balance!, { version: 'balance-future' });
+  assert.throws(() => validateCareer(unknown), /未対応/);
+  const missing = structuredClone(c);
+  Reflect.deleteProperty(missing.balance!.pitch, 'contactBase');
+  assert.throws(() => validateCareer(missing), /未対応/);
 });
 
 test('同じ伸びしろでも熟練するほど上昇は緩やか。耐性は実戦の負傷リスクだけに作用する', () => {

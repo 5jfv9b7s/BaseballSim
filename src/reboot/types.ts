@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.9.2.4';
+export const REBOOT_VERSION = 'reboot-prototype-0.9.2.5';
 export interface CareerPlayer {
   foreign?: boolean;
   exemptYear?: number;
@@ -116,7 +116,9 @@ export interface CareerSeason {
 export interface Career {
   flex?: typeof import('../../config/reboot/flex.ts').flexRules;
   reliefLoad?: typeof import('../../config/reboot/relief-load.ts').reliefLoad;
-  balance?: typeof import('../../config/reboot/balance.ts').balanceRules;
+  balance?:
+    | typeof import('../../config/reboot/balance.ts').balanceRules
+    | typeof import('../../config/reboot/balance.ts').balanceRules925;
   cycle?: import('../../config/reboot/cycle.ts').CycleRules;
   annual?: import('../../config/reboot/annual.ts').AnnualRules;
   market?: import('./market-types.ts').Market;

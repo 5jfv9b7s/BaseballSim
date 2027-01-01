@@ -1,0 +1,664 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 849" width="1100" height="849">
+<style>text{font:15px sans-serif;fill:#163451}.head{font:bold 19px sans-serif}.small{font:13px sans-serif}</style>
+<rect width="100%" height="100%" fill="#f6fafc"/>
+<text x="30.0" y="60" class="head" text-anchor="start">22能力平均</text>
+<line x1="80.0" y1="255.0" x2="515.0" y2="255.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="259" class="small" text-anchor="end">53</text>
+<line x1="80.0" y1="215.0" x2="515.0" y2="215.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="219" class="small" text-anchor="end">57</text>
+<line x1="80.0" y1="175.0" x2="515.0" y2="175.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="179" class="small" text-anchor="end">60</text>
+<line x1="80.0" y1="135.0" x2="515.0" y2="135.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="139" class="small" text-anchor="end">63</text>
+<line x1="80.0" y1="95.0" x2="515.0" y2="95.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="99" class="small" text-anchor="end">66</text>
+<text x="80.0" y="286" class="small" text-anchor="middle">19</text>
+<text x="162.9" y="286" class="small" text-anchor="middle">23</text>
+<text x="245.7" y="286" class="small" text-anchor="middle">27</text>
+<text x="349.3" y="286" class="small" text-anchor="middle">32</text>
+<text x="432.1" y="286" class="small" text-anchor="middle">36</text>
+<text x="515.0" y="286" class="small" text-anchor="middle">40</text>
+<circle cx="80.0" cy="239.0" r="2.4" fill="#ac4d16"><title>19　r924　54.7068</title></circle>
+<line x1="80.0" y1="239.0" x2="100.7" y2="230.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="100.7" cy="230.5" r="2.4" fill="#ac4d16"><title>20　r924　55.3643</title></circle>
+<line x1="100.7" y1="230.5" x2="121.4" y2="221.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="121.4" cy="221.2" r="2.4" fill="#ac4d16"><title>21　r924　56.0812</title></circle>
+<line x1="121.4" y1="221.2" x2="142.1" y2="211.8" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="142.1" cy="211.8" r="2.4" fill="#ac4d16"><title>22　r924　56.8009</title></circle>
+<line x1="142.1" y1="211.8" x2="162.9" y2="177.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="162.9" cy="177.0" r="2.4" fill="#ac4d16"><title>23　r924　59.4814</title></circle>
+<line x1="162.9" y1="177.0" x2="183.6" y2="163.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="183.6" cy="163.5" r="2.4" fill="#ac4d16"><title>24　r924　60.5241</title></circle>
+<line x1="183.6" y1="163.5" x2="204.3" y2="151.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="204.3" cy="151.4" r="2.4" fill="#ac4d16"><title>25　r924　61.4572</title></circle>
+<line x1="204.3" y1="151.4" x2="225.0" y2="142.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="225.0" cy="142.5" r="2.4" fill="#ac4d16"><title>26　r924　62.1382</title></circle>
+<line x1="225.0" y1="142.5" x2="245.7" y2="134.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="245.7" cy="134.5" r="2.4" fill="#ac4d16"><title>27　r924　62.7578</title></circle>
+<line x1="245.7" y1="134.5" x2="266.4" y2="128.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="266.4" cy="128.9" r="2.4" fill="#ac4d16"><title>28　r924　63.1874</title></circle>
+<line x1="266.4" y1="128.9" x2="287.1" y2="125.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="287.1" cy="125.1" r="2.4" fill="#ac4d16"><title>29　r924　63.4793</title></circle>
+<line x1="287.1" y1="125.1" x2="307.9" y2="117.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="307.9" cy="117.1" r="2.4" fill="#ac4d16"><title>30　r924　64.1018</title></circle>
+<line x1="307.9" y1="117.1" x2="328.6" y2="114.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="328.6" cy="114.6" r="2.4" fill="#ac4d16"><title>31　r924　64.2945</title></circle>
+<line x1="328.6" y1="114.6" x2="349.3" y2="114.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="349.3" cy="114.2" r="2.4" fill="#ac4d16"><title>32　r924　64.3243</title></circle>
+<line x1="349.3" y1="114.2" x2="370.0" y2="114.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="370.0" cy="114.9" r="2.4" fill="#ac4d16"><title>33　r924　64.2693</title></circle>
+<line x1="370.0" y1="114.9" x2="390.7" y2="117.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="390.7" cy="117.5" r="2.4" fill="#ac4d16"><title>34　r924　64.0718</title></circle>
+<line x1="390.7" y1="117.5" x2="411.4" y2="123.8" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="411.4" cy="123.8" r="2.4" fill="#ac4d16"><title>35　r924　63.5857</title></circle>
+<line x1="411.4" y1="123.8" x2="432.1" y2="124.8" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="432.1" cy="124.8" r="2.4" fill="#ac4d16"><title>36　r924　63.5046</title></circle>
+<line x1="432.1" y1="124.8" x2="452.9" y2="131.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="452.9" cy="131.5" r="2.4" fill="#ac4d16"><title>37　r924　62.9915</title></circle>
+<line x1="452.9" y1="131.5" x2="473.6" y2="139.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="473.6" cy="139.1" r="2.4" fill="#ac4d16"><title>38　r924　62.4060</title></circle>
+<line x1="473.6" y1="139.1" x2="494.3" y2="142.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="494.3" cy="142.6" r="2.4" fill="#ac4d16"><title>39　r924　62.1348</title></circle>
+<line x1="494.3" y1="142.6" x2="515.0" y2="154.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="515.0" cy="154.5" r="2.4" fill="#ac4d16"><title>40　r924　61.2180</title></circle>
+<circle cx="80.0" cy="222.7" r="2.4" fill="#006b7b"><title>19　final925　55.9589</title></circle>
+<line x1="80.0" y1="222.7" x2="100.7" y2="211.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="100.7" cy="211.0" r="2.4" fill="#006b7b"><title>20　final925　56.8625</title></circle>
+<line x1="100.7" y1="211.0" x2="121.4" y2="198.7" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="121.4" cy="198.7" r="2.4" fill="#006b7b"><title>21　final925　57.8150</title></circle>
+<line x1="121.4" y1="198.7" x2="142.1" y2="188.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="142.1" cy="188.3" r="2.4" fill="#006b7b"><title>22　final925　58.6113</title></circle>
+<line x1="142.1" y1="188.3" x2="162.9" y2="162.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="162.9" cy="162.3" r="2.4" fill="#006b7b"><title>23　final925　60.6181</title></circle>
+<line x1="162.9" y1="162.3" x2="183.6" y2="150.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="183.6" cy="150.9" r="2.4" fill="#006b7b"><title>24　final925　61.4969</title></circle>
+<line x1="183.6" y1="150.9" x2="204.3" y2="141.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="204.3" cy="141.8" r="2.4" fill="#006b7b"><title>25　final925　62.1982</title></circle>
+<line x1="204.3" y1="141.8" x2="225.0" y2="132.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="225.0" cy="132.9" r="2.4" fill="#006b7b"><title>26　final925　62.8781</title></circle>
+<line x1="225.0" y1="132.9" x2="245.7" y2="127.7" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="245.7" cy="127.7" r="2.4" fill="#006b7b"><title>27　final925　63.2788</title></circle>
+<line x1="245.7" y1="127.7" x2="266.4" y2="120.7" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="266.4" cy="120.7" r="2.4" fill="#006b7b"><title>28　final925　63.8190</title></circle>
+<line x1="266.4" y1="120.7" x2="287.1" y2="117.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="287.1" cy="117.1" r="2.4" fill="#006b7b"><title>29　final925　64.0982</title></circle>
+<line x1="287.1" y1="117.1" x2="307.9" y2="112.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="307.9" cy="112.0" r="2.4" fill="#006b7b"><title>30　final925　64.4950</title></circle>
+<line x1="307.9" y1="112.0" x2="328.6" y2="111.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="328.6" cy="111.0" r="2.4" fill="#006b7b"><title>31　final925　64.5691</title></circle>
+<line x1="328.6" y1="111.0" x2="349.3" y2="111.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="349.3" cy="111.3" r="2.4" fill="#006b7b"><title>32　final925　64.5451</title></circle>
+<line x1="349.3" y1="111.3" x2="370.0" y2="114.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="370.0" cy="114.0" r="2.4" fill="#006b7b"><title>33　final925　64.3418</title></circle>
+<line x1="370.0" y1="114.0" x2="390.7" y2="120.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="390.7" cy="120.8" r="2.4" fill="#006b7b"><title>34　final925　63.8117</title></circle>
+<line x1="390.7" y1="120.8" x2="411.4" y2="127.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="411.4" cy="127.2" r="2.4" fill="#006b7b"><title>35　final925　63.3182</title></circle>
+<line x1="411.4" y1="127.2" x2="432.1" y2="135.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="432.1" cy="135.6" r="2.4" fill="#006b7b"><title>36　final925　62.6733</title></circle>
+<line x1="432.1" y1="135.6" x2="452.9" y2="142.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="452.9" cy="142.3" r="2.4" fill="#006b7b"><title>37　final925　62.1575</title></circle>
+<line x1="452.9" y1="142.3" x2="473.6" y2="154.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="473.6" cy="154.9" r="2.4" fill="#006b7b"><title>38　final925　61.1846</title></circle>
+<line x1="473.6" y1="154.9" x2="494.3" y2="159.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="494.3" cy="159.1" r="2.4" fill="#006b7b"><title>39　final925　60.8610</title></circle>
+<line x1="494.3" y1="159.1" x2="515.0" y2="172.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="515.0" cy="172.3" r="2.4" fill="#006b7b"><title>40　final925　59.8491</title></circle>
+<text x="575.0" y="60" class="head" text-anchor="start">22能力の年間差</text>
+<line x1="625.0" y1="255.0" x2="1060.0" y2="255.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="259" class="small" text-anchor="end">-1.91</text>
+<line x1="625.0" y1="215.0" x2="1060.0" y2="215.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="219" class="small" text-anchor="end">-1.09</text>
+<line x1="625.0" y1="175.0" x2="1060.0" y2="175.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="179" class="small" text-anchor="end">-0.27</text>
+<line x1="625.0" y1="135.0" x2="1060.0" y2="135.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="139" class="small" text-anchor="end">0.55</text>
+<line x1="625.0" y1="95.0" x2="1060.0" y2="95.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="99" class="small" text-anchor="end">1.37</text>
+<line x1="625.0" y1="161.6" x2="1060.0" y2="161.6" stroke="#7f97a7" stroke-width="1.4"/>
+<text x="625.0" y="286" class="small" text-anchor="middle">19</text>
+<text x="707.9" y="286" class="small" text-anchor="middle">23</text>
+<text x="790.7" y="286" class="small" text-anchor="middle">27</text>
+<text x="894.3" y="286" class="small" text-anchor="middle">32</text>
+<text x="977.1" y="286" class="small" text-anchor="middle">36</text>
+<text x="1060.0" y="286" class="small" text-anchor="middle">40</text>
+<circle cx="625.0" cy="112.8" r="2.4" fill="#ac4d16"><title>19　r924　1.0011</title></circle>
+<line x1="625.0" y1="112.8" x2="645.7" y2="113.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="645.7" cy="113.7" r="2.4" fill="#ac4d16"><title>20　r924　0.9827</title></circle>
+<line x1="645.7" y1="113.7" x2="666.4" y2="114.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="666.4" cy="114.6" r="2.4" fill="#ac4d16"><title>21　r924　0.9632</title></circle>
+<line x1="666.4" y1="114.6" x2="687.1" y2="115.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="687.1" cy="115.1" r="2.4" fill="#ac4d16"><title>22　r924　0.9528</title></circle>
+<line x1="687.1" y1="115.1" x2="707.9" y2="119.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="707.9" cy="119.5" r="2.4" fill="#ac4d16"><title>23　r924　0.8639</title></circle>
+<line x1="707.9" y1="119.5" x2="728.6" y2="121.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="728.6" cy="121.6" r="2.4" fill="#ac4d16"><title>24　r924　0.8214</title></circle>
+<line x1="728.6" y1="121.6" x2="749.3" y2="123.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="749.3" cy="123.4" r="2.4" fill="#ac4d16"><title>25　r924　0.7831</title></circle>
+<line x1="749.3" y1="123.4" x2="770.0" y2="126.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="770.0" cy="126.5" r="2.4" fill="#ac4d16"><title>26　r924　0.7195</title></circle>
+<line x1="770.0" y1="126.5" x2="790.7" y2="130.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="790.7" cy="130.6" r="2.4" fill="#ac4d16"><title>27　r924　0.6370</title></circle>
+<line x1="790.7" y1="130.6" x2="811.4" y2="134.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="811.4" cy="134.2" r="2.4" fill="#ac4d16"><title>28　r924　0.5612</title></circle>
+<line x1="811.4" y1="134.2" x2="832.1" y2="140.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="832.1" cy="140.1" r="2.4" fill="#ac4d16"><title>29　r924　0.4408</title></circle>
+<line x1="832.1" y1="140.1" x2="852.9" y2="146.3" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="852.9" cy="146.3" r="2.4" fill="#ac4d16"><title>30　r924　0.3149</title></circle>
+<line x1="852.9" y1="146.3" x2="873.6" y2="153.3" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="873.6" cy="153.3" r="2.4" fill="#ac4d16"><title>31　r924　0.1713</title></circle>
+<line x1="873.6" y1="153.3" x2="894.3" y2="161.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="894.3" cy="161.5" r="2.4" fill="#ac4d16"><title>32　r924　0.0030</title></circle>
+<line x1="894.3" y1="161.5" x2="915.0" y2="170.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="915.0" cy="170.1" r="2.4" fill="#ac4d16"><title>33　r924　-0.1748</title></circle>
+<line x1="915.0" y1="170.1" x2="935.7" y2="179.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="935.7" cy="179.4" r="2.4" fill="#ac4d16"><title>34　r924　-0.3647</title></circle>
+<line x1="935.7" y1="179.4" x2="956.4" y2="188.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="956.4" cy="188.0" r="2.4" fill="#ac4d16"><title>35　r924　-0.5418</title></circle>
+<line x1="956.4" y1="188.0" x2="977.1" y2="196.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="977.1" cy="196.5" r="2.4" fill="#ac4d16"><title>36　r924　-0.7159</title></circle>
+<line x1="977.1" y1="196.5" x2="997.9" y2="206.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="997.9" cy="206.0" r="2.4" fill="#ac4d16"><title>37　r924　-0.9107</title></circle>
+<line x1="997.9" y1="206.0" x2="1018.6" y2="214.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1018.6" cy="214.7" r="2.4" fill="#ac4d16"><title>38　r924　-1.0891</title></circle>
+<line x1="1018.6" y1="214.7" x2="1039.3" y2="221.8" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1039.3" cy="221.8" r="2.4" fill="#ac4d16"><title>39　r924　-1.2346</title></circle>
+<line x1="1039.3" y1="221.8" x2="1060.0" y2="228.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1060.0" cy="228.4" r="2.4" fill="#ac4d16"><title>40　r924　-1.3687</title></circle>
+<circle cx="625.0" cy="111.7" r="2.4" fill="#006b7b"><title>19　final925　1.0244</title></circle>
+<line x1="625.0" y1="111.7" x2="645.7" y2="111.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="645.7" cy="111.0" r="2.4" fill="#006b7b"><title>20　final925　1.0379</title></circle>
+<line x1="645.7" y1="111.0" x2="666.4" y2="111.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="666.4" cy="111.8" r="2.4" fill="#006b7b"><title>21　final925　1.0207</title></circle>
+<line x1="666.4" y1="111.8" x2="687.1" y2="113.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="687.1" cy="113.4" r="2.4" fill="#006b7b"><title>22　final925　0.9893</title></circle>
+<line x1="687.1" y1="113.4" x2="707.9" y2="116.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="707.9" cy="116.8" r="2.4" fill="#006b7b"><title>23　final925　0.9196</title></circle>
+<line x1="707.9" y1="116.8" x2="728.6" y2="118.5" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="728.6" cy="118.5" r="2.4" fill="#006b7b"><title>24　final925　0.8836</title></circle>
+<line x1="728.6" y1="118.5" x2="749.3" y2="121.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="749.3" cy="121.2" r="2.4" fill="#006b7b"><title>25　final925　0.8290</title></circle>
+<line x1="749.3" y1="121.2" x2="770.0" y2="124.5" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="770.0" cy="124.5" r="2.4" fill="#006b7b"><title>26　final925　0.7602</title></circle>
+<line x1="770.0" y1="124.5" x2="790.7" y2="128.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="790.7" cy="128.6" r="2.4" fill="#006b7b"><title>27　final925　0.6774</title></circle>
+<line x1="790.7" y1="128.6" x2="811.4" y2="133.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="811.4" cy="133.1" r="2.4" fill="#006b7b"><title>28　final925　0.5853</title></circle>
+<line x1="811.4" y1="133.1" x2="832.1" y2="140.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="832.1" cy="140.0" r="2.4" fill="#006b7b"><title>29　final925　0.4435</title></circle>
+<line x1="832.1" y1="140.0" x2="852.9" y2="147.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="852.9" cy="147.1" r="2.4" fill="#006b7b"><title>30　final925　0.2971</title></circle>
+<line x1="852.9" y1="147.1" x2="873.6" y2="155.5" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="873.6" cy="155.5" r="2.4" fill="#006b7b"><title>31　final925　0.1263</title></circle>
+<line x1="873.6" y1="155.5" x2="894.3" y2="164.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="894.3" cy="164.3" r="2.4" fill="#006b7b"><title>32　final925　-0.0550</title></circle>
+<line x1="894.3" y1="164.3" x2="915.0" y2="173.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="915.0" cy="173.9" r="2.4" fill="#006b7b"><title>33　final925　-0.2513</title></circle>
+<line x1="915.0" y1="173.9" x2="935.7" y2="184.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="935.7" cy="184.1" r="2.4" fill="#006b7b"><title>34　final925　-0.4606</title></circle>
+<line x1="935.7" y1="184.1" x2="956.4" y2="194.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="956.4" cy="194.3" r="2.4" fill="#006b7b"><title>35　final925　-0.6692</title></circle>
+<line x1="956.4" y1="194.3" x2="977.1" y2="204.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="977.1" cy="204.4" r="2.4" fill="#006b7b"><title>36　final925　-0.8777</title></circle>
+<line x1="977.1" y1="204.4" x2="997.9" y2="214.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="997.9" cy="214.6" r="2.4" fill="#006b7b"><title>37　final925　-1.0862</title></circle>
+<line x1="997.9" y1="214.6" x2="1018.6" y2="222.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1018.6" cy="222.9" r="2.4" fill="#006b7b"><title>38　final925　-1.2560</title></circle>
+<line x1="1018.6" y1="222.9" x2="1039.3" y2="230.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1039.3" cy="230.3" r="2.4" fill="#006b7b"><title>39　final925　-1.4087</title></circle>
+<line x1="1039.3" y1="230.3" x2="1060.0" y2="239.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1060.0" cy="239.0" r="2.4" fill="#006b7b"><title>40　final925　-1.5865</title></circle>
+<text x="30.0" y="335" class="head" text-anchor="start">身体の年間差</text>
+<line x1="80.0" y1="530.0" x2="515.0" y2="530.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="534" class="small" text-anchor="end">-2.87</text>
+<line x1="80.0" y1="490.0" x2="515.0" y2="490.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="494" class="small" text-anchor="end">-1.82</text>
+<line x1="80.0" y1="450.0" x2="515.0" y2="450.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="454" class="small" text-anchor="end">-0.77</text>
+<line x1="80.0" y1="410.0" x2="515.0" y2="410.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="414" class="small" text-anchor="end">0.28</text>
+<line x1="80.0" y1="370.0" x2="515.0" y2="370.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="374" class="small" text-anchor="end">1.33</text>
+<line x1="80.0" y1="420.6" x2="515.0" y2="420.6" stroke="#7f97a7" stroke-width="1.4"/>
+<text x="80.0" y="561" class="small" text-anchor="middle">19</text>
+<text x="162.9" y="561" class="small" text-anchor="middle">23</text>
+<text x="245.7" y="561" class="small" text-anchor="middle">27</text>
+<text x="349.3" y="561" class="small" text-anchor="middle">32</text>
+<text x="432.1" y="561" class="small" text-anchor="middle">36</text>
+<text x="515.0" y="561" class="small" text-anchor="middle">40</text>
+<circle cx="80.0" cy="389.3" r="2.4" fill="#ac4d16"><title>19　r924　0.8200</title></circle>
+<line x1="80.0" y1="389.3" x2="100.7" y2="388.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="100.7" cy="388.9" r="2.4" fill="#ac4d16"><title>20　r924　0.8306</title></circle>
+<line x1="100.7" y1="388.9" x2="121.4" y2="389.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="121.4" cy="389.1" r="2.4" fill="#ac4d16"><title>21　r924　0.8240</title></circle>
+<line x1="121.4" y1="389.1" x2="142.1" y2="387.8" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="142.1" cy="387.8" r="2.4" fill="#ac4d16"><title>22　r924　0.8578</title></circle>
+<line x1="142.1" y1="387.8" x2="162.9" y2="391.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="162.9" cy="391.9" r="2.4" fill="#ac4d16"><title>23　r924　0.7501</title></circle>
+<line x1="162.9" y1="391.9" x2="183.6" y2="392.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="183.6" cy="392.9" r="2.4" fill="#ac4d16"><title>24　r924　0.7240</title></circle>
+<line x1="183.6" y1="392.9" x2="204.3" y2="394.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="204.3" cy="394.0" r="2.4" fill="#ac4d16"><title>25　r924　0.6957</title></circle>
+<line x1="204.3" y1="394.0" x2="225.0" y2="398.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="225.0" cy="398.2" r="2.4" fill="#ac4d16"><title>26　r924　0.5865</title></circle>
+<line x1="225.0" y1="398.2" x2="245.7" y2="403.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="245.7" cy="403.9" r="2.4" fill="#ac4d16"><title>27　r924　0.4356</title></circle>
+<line x1="245.7" y1="403.9" x2="266.4" y2="409.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="266.4" cy="409.9" r="2.4" fill="#ac4d16"><title>28　r924　0.2785</title></circle>
+<line x1="266.4" y1="409.9" x2="287.1" y2="417.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="287.1" cy="417.0" r="2.4" fill="#ac4d16"><title>29　r924　0.0920</title></circle>
+<line x1="287.1" y1="417.0" x2="307.9" y2="424.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="307.9" cy="424.5" r="2.4" fill="#ac4d16"><title>30　r924　-0.1041</title></circle>
+<line x1="307.9" y1="424.5" x2="328.6" y2="433.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="328.6" cy="433.2" r="2.4" fill="#ac4d16"><title>31　r924　-0.3324</title></circle>
+<line x1="328.6" y1="433.2" x2="349.3" y2="442.3" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="349.3" cy="442.3" r="2.4" fill="#ac4d16"><title>32　r924　-0.5697</title></circle>
+<line x1="349.3" y1="442.3" x2="370.0" y2="451.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="370.0" cy="451.6" r="2.4" fill="#ac4d16"><title>33　r924　-0.8130</title></circle>
+<line x1="370.0" y1="451.6" x2="390.7" y2="461.8" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="390.7" cy="461.8" r="2.4" fill="#ac4d16"><title>34　r924　-1.0814</title></circle>
+<line x1="390.7" y1="461.8" x2="411.4" y2="470.8" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="411.4" cy="470.8" r="2.4" fill="#ac4d16"><title>35　r924　-1.3187</title></circle>
+<line x1="411.4" y1="470.8" x2="432.1" y2="477.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="432.1" cy="477.5" r="2.4" fill="#ac4d16"><title>36　r924　-1.4936</title></circle>
+<line x1="432.1" y1="477.5" x2="452.9" y2="485.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="452.9" cy="485.1" r="2.4" fill="#ac4d16"><title>37　r924　-1.6917</title></circle>
+<line x1="452.9" y1="485.1" x2="473.6" y2="492.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="473.6" cy="492.6" r="2.4" fill="#ac4d16"><title>38　r924　-1.8883</title></circle>
+<line x1="473.6" y1="492.6" x2="494.3" y2="497.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="494.3" cy="497.7" r="2.4" fill="#ac4d16"><title>39　r924　-2.0226</title></circle>
+<line x1="494.3" y1="497.7" x2="515.0" y2="502.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="515.0" cy="502.4" r="2.4" fill="#ac4d16"><title>40　r924　-2.1474</title></circle>
+<circle cx="80.0" cy="388.9" r="2.4" fill="#006b7b"><title>19　final925　0.8300</title></circle>
+<line x1="80.0" y1="388.9" x2="100.7" y2="386.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="100.7" cy="386.8" r="2.4" fill="#006b7b"><title>20　final925　0.8859</title></circle>
+<line x1="100.7" y1="386.8" x2="121.4" y2="386.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="121.4" cy="386.0" r="2.4" fill="#006b7b"><title>21　final925　0.9060</title></circle>
+<line x1="121.4" y1="386.0" x2="142.1" y2="386.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="142.1" cy="386.1" r="2.4" fill="#006b7b"><title>22　final925　0.9034</title></circle>
+<line x1="142.1" y1="386.1" x2="162.9" y2="390.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="162.9" cy="390.2" r="2.4" fill="#006b7b"><title>23　final925　0.7964</title></circle>
+<line x1="162.9" y1="390.2" x2="183.6" y2="391.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="183.6" cy="391.3" r="2.4" fill="#006b7b"><title>24　final925　0.7670</title></circle>
+<line x1="183.6" y1="391.3" x2="204.3" y2="392.7" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="204.3" cy="392.7" r="2.4" fill="#006b7b"><title>25　final925　0.7297</title></circle>
+<line x1="204.3" y1="392.7" x2="225.0" y2="396.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="225.0" cy="396.8" r="2.4" fill="#006b7b"><title>26　final925　0.6239</title></circle>
+<line x1="225.0" y1="396.8" x2="245.7" y2="402.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="245.7" cy="402.3" r="2.4" fill="#006b7b"><title>27　final925　0.4780</title></circle>
+<line x1="245.7" y1="402.3" x2="266.4" y2="409.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="266.4" cy="409.2" r="2.4" fill="#006b7b"><title>28　final925　0.2982</title></circle>
+<line x1="266.4" y1="409.2" x2="287.1" y2="417.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="287.1" cy="417.6" r="2.4" fill="#006b7b"><title>29　final925　0.0779</title></circle>
+<line x1="287.1" y1="417.6" x2="307.9" y2="425.7" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="307.9" cy="425.7" r="2.4" fill="#006b7b"><title>30　final925　-0.1357</title></circle>
+<line x1="307.9" y1="425.7" x2="328.6" y2="435.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="328.6" cy="435.9" r="2.4" fill="#006b7b"><title>31　final925　-0.4028</title></circle>
+<line x1="328.6" y1="435.9" x2="349.3" y2="446.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="349.3" cy="446.0" r="2.4" fill="#006b7b"><title>32　final925　-0.6666</title></circle>
+<line x1="349.3" y1="446.0" x2="370.0" y2="457.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="370.0" cy="457.4" r="2.4" fill="#006b7b"><title>33　final925　-0.9669</title></circle>
+<line x1="370.0" y1="457.4" x2="390.7" y2="470.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="390.7" cy="470.3" r="2.4" fill="#006b7b"><title>34　final925　-1.3055</title></circle>
+<line x1="390.7" y1="470.3" x2="411.4" y2="480.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="411.4" cy="480.1" r="2.4" fill="#006b7b"><title>35　final925　-1.5627</title></circle>
+<line x1="411.4" y1="480.1" x2="432.1" y2="489.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="432.1" cy="489.4" r="2.4" fill="#006b7b"><title>36　final925　-1.8058</title></circle>
+<line x1="432.1" y1="489.4" x2="452.9" y2="497.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="452.9" cy="497.0" r="2.4" fill="#006b7b"><title>37　final925　-2.0052</title></circle>
+<line x1="452.9" y1="497.0" x2="473.6" y2="503.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="473.6" cy="503.9" r="2.4" fill="#006b7b"><title>38　final925　-2.1842</title></circle>
+<line x1="473.6" y1="503.9" x2="494.3" y2="508.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="494.3" cy="508.4" r="2.4" fill="#006b7b"><title>39　final925　-2.3033</title></circle>
+<line x1="494.3" y1="508.4" x2="515.0" y2="514.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="515.0" cy="514.0" r="2.4" fill="#006b7b"><title>40　final925　-2.4503</title></circle>
+<text x="575.0" y="335" class="head" text-anchor="start">技術の年間差</text>
+<line x1="625.0" y1="530.0" x2="1060.0" y2="530.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="534" class="small" text-anchor="end">-1.86</text>
+<line x1="625.0" y1="490.0" x2="1060.0" y2="490.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="494" class="small" text-anchor="end">-1.04</text>
+<line x1="625.0" y1="450.0" x2="1060.0" y2="450.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="454" class="small" text-anchor="end">-0.22</text>
+<line x1="625.0" y1="410.0" x2="1060.0" y2="410.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="414" class="small" text-anchor="end">0.59</text>
+<line x1="625.0" y1="370.0" x2="1060.0" y2="370.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="374" class="small" text-anchor="end">1.41</text>
+<line x1="625.0" y1="439.1" x2="1060.0" y2="439.1" stroke="#7f97a7" stroke-width="1.4"/>
+<text x="625.0" y="561" class="small" text-anchor="middle">19</text>
+<text x="707.9" y="561" class="small" text-anchor="middle">23</text>
+<text x="790.7" y="561" class="small" text-anchor="middle">27</text>
+<text x="894.3" y="561" class="small" text-anchor="middle">32</text>
+<text x="977.1" y="561" class="small" text-anchor="middle">36</text>
+<text x="1060.0" y="561" class="small" text-anchor="middle">40</text>
+<circle cx="625.0" cy="386.6" r="2.4" fill="#ac4d16"><title>19　r924　1.0738</title></circle>
+<line x1="625.0" y1="386.6" x2="645.7" y2="387.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="645.7" cy="387.4" r="2.4" fill="#ac4d16"><title>20　r924　1.0563</title></circle>
+<line x1="645.7" y1="387.4" x2="666.4" y2="388.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="666.4" cy="388.6" r="2.4" fill="#ac4d16"><title>21　r924　1.0324</title></circle>
+<line x1="666.4" y1="388.6" x2="687.1" y2="389.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="687.1" cy="389.9" r="2.4" fill="#ac4d16"><title>22　r924　1.0044</title></circle>
+<line x1="687.1" y1="389.9" x2="707.9" y2="393.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="707.9" cy="393.9" r="2.4" fill="#ac4d16"><title>23　r924　0.9233</title></circle>
+<line x1="707.9" y1="393.9" x2="728.6" y2="396.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="728.6" cy="396.5" r="2.4" fill="#ac4d16"><title>24　r924　0.8707</title></circle>
+<line x1="728.6" y1="396.5" x2="749.3" y2="398.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="749.3" cy="398.5" r="2.4" fill="#ac4d16"><title>25　r924　0.8289</title></circle>
+<line x1="749.3" y1="398.5" x2="770.0" y2="401.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="770.0" cy="401.1" r="2.4" fill="#ac4d16"><title>26　r924　0.7770</title></circle>
+<line x1="770.0" y1="401.1" x2="790.7" y2="404.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="790.7" cy="404.7" r="2.4" fill="#ac4d16"><title>27　r924　0.7031</title></circle>
+<line x1="790.7" y1="404.7" x2="811.4" y2="407.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="811.4" cy="407.5" r="2.4" fill="#ac4d16"><title>28　r924　0.6461</title></circle>
+<line x1="811.4" y1="407.5" x2="832.1" y2="413.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="832.1" cy="413.9" r="2.4" fill="#ac4d16"><title>29　r924　0.5150</title></circle>
+<line x1="832.1" y1="413.9" x2="852.9" y2="420.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="852.9" cy="420.0" r="2.4" fill="#ac4d16"><title>30　r924　0.3895</title></circle>
+<line x1="852.9" y1="420.0" x2="873.6" y2="427.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="873.6" cy="427.4" r="2.4" fill="#ac4d16"><title>31　r924　0.2397</title></circle>
+<line x1="873.6" y1="427.4" x2="894.3" y2="435.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="894.3" cy="435.7" r="2.4" fill="#ac4d16"><title>32　r924　0.0688</title></circle>
+<line x1="894.3" y1="435.7" x2="915.0" y2="444.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="915.0" cy="444.4" r="2.4" fill="#ac4d16"><title>33　r924　-0.1087</title></circle>
+<line x1="915.0" y1="444.4" x2="935.7" y2="453.3" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="935.7" cy="453.3" r="2.4" fill="#ac4d16"><title>34　r924　-0.2897</title></circle>
+<line x1="935.7" y1="453.3" x2="956.4" y2="462.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="956.4" cy="462.0" r="2.4" fill="#ac4d16"><title>35　r924　-0.4683</title></circle>
+<line x1="956.4" y1="462.0" x2="977.1" y2="471.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="977.1" cy="471.2" r="2.4" fill="#ac4d16"><title>36　r924　-0.6560</title></circle>
+<line x1="977.1" y1="471.2" x2="997.9" y2="481.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="997.9" cy="481.5" r="2.4" fill="#ac4d16"><title>37　r924　-0.8668</title></circle>
+<line x1="997.9" y1="481.5" x2="1018.6" y2="490.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1018.6" cy="490.6" r="2.4" fill="#ac4d16"><title>38　r924　-1.0530</title></circle>
+<line x1="1018.6" y1="490.6" x2="1039.3" y2="497.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1039.3" cy="497.2" r="2.4" fill="#ac4d16"><title>39　r924　-1.1877</title></circle>
+<line x1="1039.3" y1="497.2" x2="1060.0" y2="503.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1060.0" cy="503.1" r="2.4" fill="#ac4d16"><title>40　r924　-1.3086</title></circle>
+<circle cx="625.0" cy="386.0" r="2.4" fill="#006b7b"><title>19　final925　1.0851</title></circle>
+<line x1="625.0" y1="386.0" x2="645.7" y2="386.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="645.7" cy="386.1" r="2.4" fill="#006b7b"><title>20　final925　1.0828</title></circle>
+<line x1="645.7" y1="386.1" x2="666.4" y2="387.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="666.4" cy="387.0" r="2.4" fill="#006b7b"><title>21　final925　1.0649</title></circle>
+<line x1="666.4" y1="387.0" x2="687.1" y2="388.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="687.1" cy="388.9" r="2.4" fill="#006b7b"><title>22　final925　1.0269</title></circle>
+<line x1="687.1" y1="388.9" x2="707.9" y2="391.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="707.9" cy="391.3" r="2.4" fill="#006b7b"><title>23　final925　0.9771</title></circle>
+<line x1="707.9" y1="391.3" x2="728.6" y2="393.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="728.6" cy="393.0" r="2.4" fill="#006b7b"><title>24　final925　0.9420</title></circle>
+<line x1="728.6" y1="393.0" x2="749.3" y2="396.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="749.3" cy="396.3" r="2.4" fill="#006b7b"><title>25　final925　0.8751</title></circle>
+<line x1="749.3" y1="396.3" x2="770.0" y2="399.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="770.0" cy="399.6" r="2.4" fill="#006b7b"><title>26　final925　0.8068</title></circle>
+<line x1="770.0" y1="399.6" x2="790.7" y2="403.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="790.7" cy="403.2" r="2.4" fill="#006b7b"><title>27　final925　0.7338</title></circle>
+<line x1="790.7" y1="403.2" x2="811.4" y2="406.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="811.4" cy="406.4" r="2.4" fill="#006b7b"><title>28　final925　0.6693</title></circle>
+<line x1="811.4" y1="406.4" x2="832.1" y2="414.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="832.1" cy="414.0" r="2.4" fill="#006b7b"><title>29　final925　0.5127</title></circle>
+<line x1="832.1" y1="414.0" x2="852.9" y2="421.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="852.9" cy="421.6" r="2.4" fill="#006b7b"><title>30　final925　0.3585</title></circle>
+<line x1="852.9" y1="421.6" x2="873.6" y2="430.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="873.6" cy="430.0" r="2.4" fill="#006b7b"><title>31　final925　0.1860</title></circle>
+<line x1="873.6" y1="430.0" x2="894.3" y2="438.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="894.3" cy="438.8" r="2.4" fill="#006b7b"><title>32　final925　0.0064</title></circle>
+<line x1="894.3" y1="438.8" x2="915.0" y2="448.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="915.0" cy="448.0" r="2.4" fill="#006b7b"><title>33　final925　-0.1825</title></circle>
+<line x1="915.0" y1="448.0" x2="935.7" y2="457.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="935.7" cy="457.4" r="2.4" fill="#006b7b"><title>34　final925　-0.3735</title></circle>
+<line x1="935.7" y1="457.4" x2="956.4" y2="468.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="956.4" cy="468.0" r="2.4" fill="#006b7b"><title>35　final925　-0.5901</title></circle>
+<line x1="956.4" y1="468.0" x2="977.1" y2="478.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="977.1" cy="478.8" r="2.4" fill="#006b7b"><title>36　final925　-0.8104</title></circle>
+<line x1="977.1" y1="478.8" x2="997.9" y2="490.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="997.9" cy="490.1" r="2.4" fill="#006b7b"><title>37　final925　-1.0429</title></circle>
+<line x1="997.9" y1="490.1" x2="1018.6" y2="498.7" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1018.6" cy="498.7" r="2.4" fill="#006b7b"><title>38　final925　-1.2170</title></circle>
+<line x1="1018.6" y1="498.7" x2="1039.3" y2="506.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1039.3" cy="506.3" r="2.4" fill="#006b7b"><title>39　final925　-1.3738</title></circle>
+<line x1="1039.3" y1="506.3" x2="1060.0" y2="514.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1060.0" cy="514.0" r="2.4" fill="#006b7b"><title>40　final925　-1.5305</title></circle>
+<text x="30.0" y="610" class="head" text-anchor="start">判断の年間差</text>
+<line x1="80.0" y1="805.0" x2="515.0" y2="805.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="809" class="small" text-anchor="end">-1.07</text>
+<line x1="80.0" y1="765.0" x2="515.0" y2="765.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="769" class="small" text-anchor="end">-0.50</text>
+<line x1="80.0" y1="725.0" x2="515.0" y2="725.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="729" class="small" text-anchor="end">0.08</text>
+<line x1="80.0" y1="685.0" x2="515.0" y2="685.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="689" class="small" text-anchor="end">0.66</text>
+<line x1="80.0" y1="645.0" x2="515.0" y2="645.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="71.0" y="649" class="small" text-anchor="end">1.24</text>
+<line x1="80.0" y1="730.8" x2="515.0" y2="730.8" stroke="#7f97a7" stroke-width="1.4"/>
+<text x="80.0" y="836" class="small" text-anchor="middle">19</text>
+<text x="162.9" y="836" class="small" text-anchor="middle">23</text>
+<text x="245.7" y="836" class="small" text-anchor="middle">27</text>
+<text x="349.3" y="836" class="small" text-anchor="middle">32</text>
+<text x="432.1" y="836" class="small" text-anchor="middle">36</text>
+<text x="515.0" y="836" class="small" text-anchor="middle">40</text>
+<circle cx="80.0" cy="662.7" r="2.4" fill="#ac4d16"><title>19　r924　0.9860</title></circle>
+<line x1="80.0" y1="662.7" x2="100.7" y2="663.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="100.7" cy="663.9" r="2.4" fill="#ac4d16"><title>20　r924　0.9696</title></circle>
+<line x1="100.7" y1="663.9" x2="121.4" y2="665.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="121.4" cy="665.0" r="2.4" fill="#ac4d16"><title>21　r924　0.9530</title></circle>
+<line x1="121.4" y1="665.0" x2="142.1" y2="666.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="142.1" cy="666.4" r="2.4" fill="#ac4d16"><title>22　r924　0.9332</title></circle>
+<line x1="142.1" y1="666.4" x2="162.9" y2="671.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="162.9" cy="671.7" r="2.4" fill="#ac4d16"><title>23　r924　0.8560</title></circle>
+<line x1="162.9" y1="671.7" x2="183.6" y2="674.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="183.6" cy="674.1" r="2.4" fill="#ac4d16"><title>24　r924　0.8220</title></circle>
+<line x1="183.6" y1="674.1" x2="204.3" y2="676.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="204.3" cy="676.0" r="2.4" fill="#ac4d16"><title>25　r924　0.7940</title></circle>
+<line x1="204.3" y1="676.0" x2="225.0" y2="679.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="225.0" cy="679.1" r="2.4" fill="#ac4d16"><title>26　r924　0.7487</title></circle>
+<line x1="225.0" y1="679.1" x2="245.7" y2="682.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="245.7" cy="682.4" r="2.4" fill="#ac4d16"><title>27　r924　0.7008</title></circle>
+<line x1="245.7" y1="682.4" x2="266.4" y2="685.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="266.4" cy="685.4" r="2.4" fill="#ac4d16"><title>28　r924　0.6582</title></circle>
+<line x1="266.4" y1="685.4" x2="287.1" y2="688.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="287.1" cy="688.4" r="2.4" fill="#ac4d16"><title>29　r924　0.6146</title></circle>
+<line x1="287.1" y1="688.4" x2="307.9" y2="691.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="307.9" cy="691.4" r="2.4" fill="#ac4d16"><title>30　r924　0.5706</title></circle>
+<line x1="307.9" y1="691.4" x2="328.6" y2="695.3" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="328.6" cy="695.3" r="2.4" fill="#ac4d16"><title>31　r924　0.5145</title></circle>
+<line x1="328.6" y1="695.3" x2="349.3" y2="701.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="349.3" cy="701.5" r="2.4" fill="#ac4d16"><title>32　r924　0.4244</title></circle>
+<line x1="349.3" y1="701.5" x2="370.0" y2="711.3" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="370.0" cy="711.3" r="2.4" fill="#ac4d16"><title>33　r924　0.2830</title></circle>
+<line x1="370.0" y1="711.3" x2="390.7" y2="720.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="390.7" cy="720.5" r="2.4" fill="#ac4d16"><title>34　r924　0.1498</title></circle>
+<line x1="390.7" y1="720.5" x2="411.4" y2="728.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="411.4" cy="728.7" r="2.4" fill="#ac4d16"><title>35　r924　0.0306</title></circle>
+<line x1="411.4" y1="728.7" x2="432.1" y2="737.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="432.1" cy="737.7" r="2.4" fill="#ac4d16"><title>36　r924　-0.0998</title></circle>
+<line x1="432.1" y1="737.7" x2="452.9" y2="747.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="452.9" cy="747.6" r="2.4" fill="#ac4d16"><title>37　r924　-0.2428</title></circle>
+<line x1="452.9" y1="747.6" x2="473.6" y2="758.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="473.6" cy="758.4" r="2.4" fill="#ac4d16"><title>38　r924　-0.3999</title></circle>
+<line x1="473.6" y1="758.4" x2="494.3" y2="772.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="494.3" cy="772.2" r="2.4" fill="#ac4d16"><title>39　r924　-0.5996</title></circle>
+<line x1="494.3" y1="772.2" x2="515.0" y2="784.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="515.0" cy="784.5" r="2.4" fill="#ac4d16"><title>40　r924　-0.7785</title></circle>
+<circle cx="80.0" cy="661.0" r="2.4" fill="#006b7b"><title>19　final925　1.0111</title></circle>
+<line x1="80.0" y1="661.0" x2="100.7" y2="661.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="100.7" cy="661.3" r="2.4" fill="#006b7b"><title>20　final925　1.0066</title></circle>
+<line x1="100.7" y1="661.3" x2="121.4" y2="662.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="121.4" cy="662.6" r="2.4" fill="#006b7b"><title>21　final925　0.9886</title></circle>
+<line x1="121.4" y1="662.6" x2="142.1" y2="664.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="142.1" cy="664.8" r="2.4" fill="#006b7b"><title>22　final925　0.9560</title></circle>
+<line x1="142.1" y1="664.8" x2="162.9" y2="668.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="162.9" cy="668.1" r="2.4" fill="#006b7b"><title>23　final925　0.9086</title></circle>
+<line x1="162.9" y1="668.1" x2="183.6" y2="668.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="183.6" cy="668.8" r="2.4" fill="#006b7b"><title>24　final925　0.8981</title></circle>
+<line x1="183.6" y1="668.8" x2="204.3" y2="672.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="204.3" cy="672.1" r="2.4" fill="#006b7b"><title>25　final925　0.8498</title></circle>
+<line x1="204.3" y1="672.1" x2="225.0" y2="675.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="225.0" cy="675.3" r="2.4" fill="#006b7b"><title>26　final925　0.8045</title></circle>
+<line x1="225.0" y1="675.3" x2="245.7" y2="678.7" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="245.7" cy="678.7" r="2.4" fill="#006b7b"><title>27　final925　0.7543</title></circle>
+<line x1="245.7" y1="678.7" x2="266.4" y2="682.7" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="266.4" cy="682.7" r="2.4" fill="#006b7b"><title>28　final925　0.6961</title></circle>
+<line x1="266.4" y1="682.7" x2="287.1" y2="686.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="287.1" cy="686.6" r="2.4" fill="#006b7b"><title>29　final925　0.6397</title></circle>
+<line x1="287.1" y1="686.6" x2="307.9" y2="690.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="307.9" cy="690.9" r="2.4" fill="#006b7b"><title>30　final925　0.5775</title></circle>
+<line x1="307.9" y1="690.9" x2="328.6" y2="695.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="328.6" cy="695.3" r="2.4" fill="#006b7b"><title>31　final925　0.5146</title></circle>
+<line x1="328.6" y1="695.3" x2="349.3" y2="703.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="349.3" cy="703.2" r="2.4" fill="#006b7b"><title>32　final925　0.4001</title></circle>
+<line x1="349.3" y1="703.2" x2="370.0" y2="711.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="370.0" cy="711.8" r="2.4" fill="#006b7b"><title>33　final925　0.2745</title></circle>
+<line x1="370.0" y1="711.8" x2="390.7" y2="720.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="390.7" cy="720.0" r="2.4" fill="#006b7b"><title>34　final925　0.1570</title></circle>
+<line x1="390.7" y1="720.0" x2="411.4" y2="729.5" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="411.4" cy="729.5" r="2.4" fill="#006b7b"><title>35　final925　0.0193</title></circle>
+<line x1="411.4" y1="729.5" x2="432.1" y2="740.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="432.1" cy="740.6" r="2.4" fill="#006b7b"><title>36　final925　-0.1424</title></circle>
+<line x1="432.1" y1="740.6" x2="452.9" y2="752.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="452.9" cy="752.0" r="2.4" fill="#006b7b"><title>37　final925　-0.3073</title></circle>
+<line x1="452.9" y1="752.0" x2="473.6" y2="762.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="473.6" cy="762.4" r="2.4" fill="#006b7b"><title>38　final925　-0.4585</title></circle>
+<line x1="473.6" y1="762.4" x2="494.3" y2="774.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="494.3" cy="774.8" r="2.4" fill="#006b7b"><title>39　final925　-0.6380</title></circle>
+<line x1="494.3" y1="774.8" x2="515.0" y2="789.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="515.0" cy="789.0" r="2.4" fill="#006b7b"><title>40　final925　-0.8432</title></circle>
+<text x="575.0" y="610" class="head" text-anchor="start">初期選手の残存人数</text>
+<line x1="625.0" y1="805.0" x2="1060.0" y2="805.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="809" class="small" text-anchor="end">-105</text>
+<line x1="625.0" y1="765.0" x2="1060.0" y2="765.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="769" class="small" text-anchor="end">158</text>
+<line x1="625.0" y1="725.0" x2="1060.0" y2="725.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="729" class="small" text-anchor="end">420</text>
+<line x1="625.0" y1="685.0" x2="1060.0" y2="685.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="689" class="small" text-anchor="end">682</text>
+<line x1="625.0" y1="645.0" x2="1060.0" y2="645.0" stroke="#c4d3df" stroke-width="1"/>
+<text x="616.0" y="649" class="small" text-anchor="end">945</text>
+<line x1="625.0" y1="789.0" x2="1060.0" y2="789.0" stroke="#7f97a7" stroke-width="1.4"/>
+<text x="625.0" y="836" class="small" text-anchor="middle">2026</text>
+<text x="715.0" y="836" class="small" text-anchor="middle">2032</text>
+<text x="805.0" y="836" class="small" text-anchor="middle">2038</text>
+<text x="880.0" y="836" class="small" text-anchor="middle">2043</text>
+<text x="970.0" y="836" class="small" text-anchor="middle">2049</text>
+<text x="1060.0" y="836" class="small" text-anchor="middle">2055</text>
+<circle cx="625.0" cy="661.0" r="2.4" fill="#ac4d16"><title>2026　r924　840.0000</title></circle>
+<line x1="625.0" y1="661.0" x2="640.0" y2="664.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="640.0" cy="664.1" r="2.4" fill="#ac4d16"><title>2027　r924　819.5000</title></circle>
+<line x1="640.0" y1="664.1" x2="655.0" y2="668.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="655.0" cy="668.5" r="2.4" fill="#ac4d16"><title>2028　r924　791.0000</title></circle>
+<line x1="655.0" y1="668.5" x2="670.0" y2="673.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="670.0" cy="673.1" r="2.4" fill="#ac4d16"><title>2029　r924　760.5000</title></circle>
+<line x1="670.0" y1="673.1" x2="685.0" y2="678.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="685.0" cy="678.6" r="2.4" fill="#ac4d16"><title>2030　r924　724.5000</title></circle>
+<line x1="685.0" y1="678.6" x2="700.0" y2="685.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="700.0" cy="685.4" r="2.4" fill="#ac4d16"><title>2031　r924　680.0000</title></circle>
+<line x1="700.0" y1="685.4" x2="715.0" y2="692.6" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="715.0" cy="692.6" r="2.4" fill="#ac4d16"><title>2032　r924　632.5000</title></circle>
+<line x1="715.0" y1="692.6" x2="730.0" y2="700.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="730.0" cy="700.5" r="2.4" fill="#ac4d16"><title>2033　r924　580.5000</title></circle>
+<line x1="730.0" y1="700.5" x2="745.0" y2="708.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="745.0" cy="708.0" r="2.4" fill="#ac4d16"><title>2034　r924　531.5000</title></circle>
+<line x1="745.0" y1="708.0" x2="760.0" y2="714.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="760.0" cy="714.9" r="2.4" fill="#ac4d16"><title>2035　r924　486.0000</title></circle>
+<line x1="760.0" y1="714.9" x2="775.0" y2="723.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="775.0" cy="723.4" r="2.4" fill="#ac4d16"><title>2036　r924　430.5000</title></circle>
+<line x1="775.0" y1="723.4" x2="790.0" y2="730.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="790.0" cy="730.9" r="2.4" fill="#ac4d16"><title>2037　r924　381.5000</title></circle>
+<line x1="790.0" y1="730.9" x2="805.0" y2="741.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="805.0" cy="741.2" r="2.4" fill="#ac4d16"><title>2038　r924　313.5000</title></circle>
+<line x1="805.0" y1="741.2" x2="820.0" y2="750.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="820.0" cy="750.7" r="2.4" fill="#ac4d16"><title>2039　r924　251.5000</title></circle>
+<line x1="820.0" y1="750.7" x2="835.0" y2="759.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="835.0" cy="759.1" r="2.4" fill="#ac4d16"><title>2040　r924　196.0000</title></circle>
+<line x1="835.0" y1="759.1" x2="850.0" y2="766.4" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="850.0" cy="766.4" r="2.4" fill="#ac4d16"><title>2041　r924　148.5000</title></circle>
+<line x1="850.0" y1="766.4" x2="865.0" y2="772.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="865.0" cy="772.7" r="2.4" fill="#ac4d16"><title>2042　r924　107.0000</title></circle>
+<line x1="865.0" y1="772.7" x2="880.0" y2="776.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="880.0" cy="776.7" r="2.4" fill="#ac4d16"><title>2043　r924　81.0000</title></circle>
+<line x1="880.0" y1="776.7" x2="895.0" y2="781.5" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="895.0" cy="781.5" r="2.4" fill="#ac4d16"><title>2044　r924　49.5000</title></circle>
+<line x1="895.0" y1="781.5" x2="910.0" y2="785.2" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="910.0" cy="785.2" r="2.4" fill="#ac4d16"><title>2045　r924　25.0000</title></circle>
+<line x1="910.0" y1="785.2" x2="925.0" y2="786.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="925.0" cy="786.9" r="2.4" fill="#ac4d16"><title>2046　r924　13.5000</title></circle>
+<line x1="925.0" y1="786.9" x2="940.0" y2="788.1" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="940.0" cy="788.1" r="2.4" fill="#ac4d16"><title>2047　r924　6.0000</title></circle>
+<line x1="940.0" y1="788.1" x2="955.0" y2="788.7" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="955.0" cy="788.7" r="2.4" fill="#ac4d16"><title>2048　r924　2.0000</title></circle>
+<line x1="955.0" y1="788.7" x2="970.0" y2="788.9" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="970.0" cy="788.9" r="2.4" fill="#ac4d16"><title>2049　r924　0.5000</title></circle>
+<line x1="970.0" y1="788.9" x2="985.0" y2="789.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="985.0" cy="789.0" r="2.4" fill="#ac4d16"><title>2050　r924　0.0000</title></circle>
+<line x1="985.0" y1="789.0" x2="1000.0" y2="789.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1000.0" cy="789.0" r="2.4" fill="#ac4d16"><title>2051　r924　0.0000</title></circle>
+<line x1="1000.0" y1="789.0" x2="1015.0" y2="789.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1015.0" cy="789.0" r="2.4" fill="#ac4d16"><title>2052　r924　0.0000</title></circle>
+<line x1="1015.0" y1="789.0" x2="1030.0" y2="789.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1030.0" cy="789.0" r="2.4" fill="#ac4d16"><title>2053　r924　0.0000</title></circle>
+<line x1="1030.0" y1="789.0" x2="1045.0" y2="789.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1045.0" cy="789.0" r="2.4" fill="#ac4d16"><title>2054　r924　0.0000</title></circle>
+<line x1="1045.0" y1="789.0" x2="1060.0" y2="789.0" stroke="#ac4d16" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="1060.0" cy="789.0" r="2.4" fill="#ac4d16"><title>2055　r924　0.0000</title></circle>
+<circle cx="625.0" cy="661.0" r="2.4" fill="#006b7b"><title>2026　final925　840.0000</title></circle>
+<line x1="625.0" y1="661.0" x2="640.0" y2="664.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="640.0" cy="664.1" r="2.4" fill="#006b7b"><title>2027　final925　819.5000</title></circle>
+<line x1="640.0" y1="664.1" x2="655.0" y2="668.3" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="655.0" cy="668.3" r="2.4" fill="#006b7b"><title>2028　final925　792.0000</title></circle>
+<line x1="655.0" y1="668.3" x2="670.0" y2="673.8" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="670.0" cy="673.8" r="2.4" fill="#006b7b"><title>2029　final925　756.0000</title></circle>
+<line x1="670.0" y1="673.8" x2="685.0" y2="679.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="685.0" cy="679.1" r="2.4" fill="#006b7b"><title>2030　final925　721.5000</title></circle>
+<line x1="685.0" y1="679.1" x2="700.0" y2="685.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="700.0" cy="685.1" r="2.4" fill="#006b7b"><title>2031　final925　682.0000</title></circle>
+<line x1="700.0" y1="685.1" x2="715.0" y2="693.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="715.0" cy="693.2" r="2.4" fill="#006b7b"><title>2032　final925　629.0000</title></circle>
+<line x1="715.0" y1="693.2" x2="730.0" y2="700.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="730.0" cy="700.0" r="2.4" fill="#006b7b"><title>2033　final925　584.0000</title></circle>
+<line x1="730.0" y1="700.0" x2="745.0" y2="707.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="745.0" cy="707.2" r="2.4" fill="#006b7b"><title>2034　final925　537.0000</title></circle>
+<line x1="745.0" y1="707.2" x2="760.0" y2="715.4" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="760.0" cy="715.4" r="2.4" fill="#006b7b"><title>2035　final925　483.0000</title></circle>
+<line x1="760.0" y1="715.4" x2="775.0" y2="722.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="775.0" cy="722.6" r="2.4" fill="#006b7b"><title>2036　final925　435.5000</title></circle>
+<line x1="775.0" y1="722.6" x2="790.0" y2="732.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="790.0" cy="732.0" r="2.4" fill="#006b7b"><title>2037　final925　374.0000</title></circle>
+<line x1="790.0" y1="732.0" x2="805.0" y2="740.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="805.0" cy="740.9" r="2.4" fill="#006b7b"><title>2038　final925　315.5000</title></circle>
+<line x1="805.0" y1="740.9" x2="820.0" y2="751.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="820.0" cy="751.1" r="2.4" fill="#006b7b"><title>2039　final925　248.5000</title></circle>
+<line x1="820.0" y1="751.1" x2="835.0" y2="760.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="835.0" cy="760.1" r="2.4" fill="#006b7b"><title>2040　final925　189.5000</title></circle>
+<line x1="835.0" y1="760.1" x2="850.0" y2="766.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="850.0" cy="766.9" r="2.4" fill="#006b7b"><title>2041　final925　145.0000</title></circle>
+<line x1="850.0" y1="766.9" x2="865.0" y2="773.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="865.0" cy="773.2" r="2.4" fill="#006b7b"><title>2042　final925　103.5000</title></circle>
+<line x1="865.0" y1="773.2" x2="880.0" y2="777.1" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="880.0" cy="777.1" r="2.4" fill="#006b7b"><title>2043　final925　78.0000</title></circle>
+<line x1="880.0" y1="777.1" x2="895.0" y2="782.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="895.0" cy="782.2" r="2.4" fill="#006b7b"><title>2044　final925　44.5000</title></circle>
+<line x1="895.0" y1="782.2" x2="910.0" y2="785.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="910.0" cy="785.0" r="2.4" fill="#006b7b"><title>2045　final925　26.0000</title></circle>
+<line x1="910.0" y1="785.0" x2="925.0" y2="786.9" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="925.0" cy="786.9" r="2.4" fill="#006b7b"><title>2046　final925　13.5000</title></circle>
+<line x1="925.0" y1="786.9" x2="940.0" y2="788.2" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="940.0" cy="788.2" r="2.4" fill="#006b7b"><title>2047　final925　5.0000</title></circle>
+<line x1="940.0" y1="788.2" x2="955.0" y2="788.6" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="955.0" cy="788.6" r="2.4" fill="#006b7b"><title>2048　final925　2.5000</title></circle>
+<line x1="955.0" y1="788.6" x2="970.0" y2="789.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="970.0" cy="789.0" r="2.4" fill="#006b7b"><title>2049　final925　0.0000</title></circle>
+<line x1="970.0" y1="789.0" x2="985.0" y2="789.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="985.0" cy="789.0" r="2.4" fill="#006b7b"><title>2050　final925　0.0000</title></circle>
+<line x1="985.0" y1="789.0" x2="1000.0" y2="789.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1000.0" cy="789.0" r="2.4" fill="#006b7b"><title>2051　final925　0.0000</title></circle>
+<line x1="1000.0" y1="789.0" x2="1015.0" y2="789.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1015.0" cy="789.0" r="2.4" fill="#006b7b"><title>2052　final925　0.0000</title></circle>
+<line x1="1015.0" y1="789.0" x2="1030.0" y2="789.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1030.0" cy="789.0" r="2.4" fill="#006b7b"><title>2053　final925　0.0000</title></circle>
+<line x1="1030.0" y1="789.0" x2="1045.0" y2="789.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1045.0" cy="789.0" r="2.4" fill="#006b7b"><title>2054　final925　0.0000</title></circle>
+<line x1="1045.0" y1="789.0" x2="1060.0" y2="789.0" stroke="#006b7b" stroke-width="2.6"/>
+<circle cx="1060.0" cy="789.0" r="2.4" fill="#006b7b"><title>2055　final925　0.0000</title></circle>
+<line x1="25.0" y1="22.0" x2="70.0" y2="22.0" stroke="#ac4d16" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="79.0" y="27" class="" text-anchor="start">0.9.2.4</text>
+<line x1="158.0" y1="22.0" x2="203.0" y2="22.0" stroke="#006b7b" stroke-width="3"/>
+<text x="212.0" y="27" class="" text-anchor="start">0.9.2.5</text>
+<text x="305.0" y="27" class="" text-anchor="start">終盤の年齢別集計（延べ10人未満を除く）　残存人数のみ全年度の2シード平均</text>
+</svg>

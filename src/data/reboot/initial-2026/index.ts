@@ -202,12 +202,13 @@ const value = (p: CareerPlayer) =>
     : Math.max(...positions.map((pos) => fielderValue(p, pos, null)));
 
 // 生成時だけ読む。管理モデルが名簿先頭から登録するため投打別に先に割り当てる。
-export function assessedRoster() {
+export function assessedRoster(overrides: Partial<Record<string, Source[]>> = {}) {
   const players: CareerPlayer[] = [],
     clubs: CareerClub[] = [];
   const pitchProfiles = createPitchProfileConfig();
   for (const club of pennantClubs) {
-    const own = sources[club.clubId]!.map((row) => player(club.clubId, row));
+    const data = overrides[club.clubId] ?? sources[club.clubId]!;
+    const own = data.map((row) => player(club.clubId, row));
     const foreigners = own
       .filter((p) => p.foreign)
       .sort((a, b) => value(b) - value(a))

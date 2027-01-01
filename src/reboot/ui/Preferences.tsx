@@ -44,6 +44,9 @@ export function Preferences() {
       </details>
       <details data-panel="version">
         <summary>変更履歴　{version}</summary>
+        <p>
+          0.9.2.6　続きから再開・番号付きセーブ・データ管理を追加。過年度の転送と保存処理を軽量化。
+        </p>
         <p>0.9.2.5　通常日程の新規開始で12球団の査定を統一し、打球・走塁・育成を調整。</p>
         <p>0.9.2.4　投手・野手を別々に自動編成。色札のドラッグ、補強と編成の成績比較。</p>
         <p>0.9.2.3　退団と年俸の比較、注目球団の予想と指名発表、くじの開封。</p>
@@ -90,7 +93,9 @@ export function SaveState({
   onOpen: () => void;
 }) {
   const time = (kind: string) => {
-    const s = slots.find((v) => v.slot === kind);
+    const s = slots
+      .filter((v) => v.slot.startsWith(kind))
+      .sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0];
     return s ? new Date(s.savedAt).toLocaleTimeString('ja-JP') : '未保存';
   };
   return (

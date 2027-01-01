@@ -27,7 +27,10 @@ import {
   deferArchives,
   listSaved,
   saveCareer,
-  loadCareer,
+  resumeSlot,
+  copyManual,
+  deleteSlot,
+  catalogToken,
   readGame,
   prepareGames,
   type PreparedGame,
@@ -39,6 +42,9 @@ let career: Career | null = null,
   revision = 0,
   storageRevision = 0;
 let snapshotId: string | undefined;
+let token: string | undefined;
+let knownArchives: string[] = [];
+let preserveAuto = false;
 let unsaved = false,
   busy = false,
   paused = false;
@@ -52,9 +58,30 @@ function storageError(failure: unknown) {
     return '保存領域を利用できません。他のタブやブラウザーの保存設定を確認して再試行してください。';
   return failure instanceof Error ? failure.message : '処理できませんでした。';
 }
-async function save(slot: 'auto' | 'manual') {
+async function save(slot: Exclude<import('./types.ts').SaveSlot, 'previousAuto'> | 'newManual') {
   ensure(career, '先にプレイを開始してください。');
-  const result = await saveCareer(career, [...pendingGames.values()], storageRevision, slot);
+  if (!unsaved && slot !== 'auto' && slot !== 'newManual' && token && snapshotId) {
+    const copy = await copyManual(career.careerId, snapshotId, slot, storageRevision, token);
+    token = copy.token;
+    storageRevision = copy.revision;
+    return;
+  }
+  // 別タブとの競合時には別の空き枠へ退避できる。既存枠の上書きは許可しない。
+  let expected = storageRevision;
+  if (slot === 'newManual') {
+    const id = career.careerId;
+    expected = (await listSaved()).find((p) => p.careerId === id)?.revision ?? storageRevision;
+  }
+  const result = await saveCareer(
+    career,
+    [...pendingGames.values()],
+    expected,
+    slot,
+    slot === 'newManual' ? undefined : token,
+    preserveAuto,
+  );
+  preserveAuto = slot === 'newManual';
+  token = result.token;
   career = deferArchives(result.career);
   storageRevision = result.revision;
   snapshotId = result.snapshotId;
@@ -80,6 +107,20 @@ async function respond(
   };
   try {
     response.plays = await listSaved();
+    token ??= catalogToken(response.plays);
+    if (response.view && knownArchives.length) {
+      const current = response.view.career;
+      let reuse = 0;
+      while (
+        knownArchives[reuse] &&
+        knownArchives[reuse] === current.archives[reuse]?.summary?.summaryRef
+      )
+        reuse++;
+      if (reuse) {
+        response.reuseArchives = reuse;
+        response.view.career = { ...current, archives: current.archives.slice(reuse) };
+      }
+    }
   } catch (failure) {
     response.ok = false;
     response.error = [error, failure instanceof Error ? failure.message : '保存一覧を開けません。']
@@ -143,6 +184,7 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       '画面の状態が変わっています。指示は実行していません。',
     );
     receipts.add(request.requestId);
+    knownArchives = request.archiveKeys ?? [];
     if (request.kind === 'export' || request.kind === 'import' || request.kind === 'convert') {
       const report = (done: number, total: number) =>
         postMessage({
@@ -154,25 +196,59 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
         });
       const extra: Pick<RebootResponse, 'backup' | 'notice'> = {};
       if (request.kind === 'export') {
-        extra.backup = await transfer.exportSlot(request.careerId, request.slot, report);
-        extra.notice = 'バックアップのダウンロードを開始しました。';
+        if (request.handle) {
+          const file = await request.handle.createWritable();
+          try {
+            await transfer.exportSlot(
+              request.careerId,
+              request.slot,
+              report,
+              (part) => file.write(part),
+              request.snapshotId,
+            );
+            await file.close();
+            extra.notice = 'ファイルに書き出しました。';
+          } catch (error) {
+            await file.abort().catch(() => {});
+            throw error;
+          }
+        } else {
+          extra.backup = await transfer.exportSlot(
+            request.careerId,
+            request.slot,
+            report,
+            undefined,
+            request.snapshotId,
+          );
+          extra.notice = 'バックアップのダウンロードを開始しました。';
+        }
       } else {
         ensure(!unsaved, '未保存の変更を先に保存してください。');
         const added =
           request.kind === 'import'
             ? await transfer.importSlot(request.file, report)
             : await transfer.convertSlot(request.careerId, request.slot, report);
-        extra.notice =
-          '保存を追加しました。ID ' +
-          added.career.careerId.slice(0, 8) +
-          ' の自動保存から再開できます。';
+        token = added.token;
+        extra.notice = '検査完了　空き手動枠に追加しました。';
       }
       revision++;
       await respond(request.requestId, true, undefined, undefined, extra);
       return;
     }
     if (request.kind === 'query') {
-      /* 読取だけ。ゲームを生成しない。 */
+      if (!career) {
+        await transfer.recoverImports();
+        token = undefined;
+      }
+    } else if (request.kind === 'delete') {
+      ensure(!unsaved && token, '一覧を読み直してください。');
+      ensure(
+        request.careerId !== career?.careerId || request.slot !== 'auto',
+        'プレイ中の自動保存は削除できません。',
+      );
+      const result = await deleteSlot(request.careerId, request.slot, token);
+      if (career?.careerId === request.careerId) storageRevision = result.revision;
+      token = result.token;
     } else if (request.kind === 'new') {
       ensure(!unsaved, '未保存の変更を先に保存してください。');
       career = createCareer(
@@ -196,10 +272,13 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       snapshotId = undefined;
       pendingGames.clear();
       unsaved = true;
+      preserveAuto = !!request.protect;
       await save('auto');
     } else if (request.kind === 'load') {
       ensure(!unsaved, '未保存の変更を先に保存してください。');
-      const loaded = await loadCareer(request.careerId, request.slot, true);
+      const loaded = await resumeSlot(request.careerId, request.slot, token, request.protect);
+      token = loaded.token;
+      preserveAuto = false;
       career = loaded.career;
       storageRevision = loaded.revision;
       snapshotId = loaded.snapshotId;
@@ -207,8 +286,17 @@ self.onmessage = async (event: MessageEvent<RebootRequest | { kind: 'pause' }>) 
       unsaved = false;
     } else {
       ensure(career, '先に新規開始かロードを選んでください。');
-      if (request.kind === 'save') await save(request.slot);
-      else if (request.kind === 'game') {
+      if (request.kind === 'save') {
+        await save(request.slot);
+        if (request.slot !== 'auto') {
+          revision++;
+          await respond(request.requestId, true, undefined, undefined, {
+            notice:
+              request.slot === 'newManual' ? '空き枠に退避しました。' : '手動保存が完了しました。',
+          });
+          return;
+        }
+      } else if (request.kind === 'game') {
         const game = await readGame(career, request.gameId);
         revision++;
         await respond(request.requestId, true, undefined, game);

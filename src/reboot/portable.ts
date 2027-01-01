@@ -10,9 +10,15 @@ import {
   saveCareer,
   unpack,
   type Block,
-  type PreparedGame,
+  packArchive,
+  forStorage,
+  readSizes,
+  indexBlock,
+  sizeArray,
+  type Snapshot,
+  type SizeIndex,
 } from './storage.ts';
-import type { SaveSlot } from './types.ts';
+import type { SaveSlot, CareerSeason, Career } from './types.ts';
 
 interface Entry extends Omit<Block, 'payload'> {
   size: number;
@@ -28,64 +34,93 @@ const encoder = new TextEncoder();
 const marker = 'PENNANT1';
 const fail = 'バックアップの形式・長さが不正です。元の保存は変更していません。';
 
-/** 容量表示はシステム画面を開いたときだけ。枠間で共有するデータは全体では1回数える。 */
+// 旧目録や未索引の部分は初回だけ調べる。失敗してもキャッシュは破棄可能。
+async function measure(
+  db: ReturnType<typeof database>,
+  snapshot: Snapshot,
+  known: SizeIndex,
+  signal?: AbortSignal,
+) {
+  readSizes(snapshot, known);
+  const keys = snapshot.blockRefs.filter((id) => !known.has(id));
+  if (!keys.length) return;
+  for (let i = 0; i < keys.length; i += 64) {
+    signal?.throwIfAborted();
+    const batch = await db.save_blocks.bulkGet(keys.slice(i, i + 64));
+    for (const b of batch) if (b) known.set(b.blockId, indexBlock(b));
+  }
+  if (keys.every((k) => known.has(k)))
+    await db.save_snapshots
+      .update(snapshot.snapshotId, { lengths: sizeArray(snapshot.blockRefs, known) })
+      .catch(() => {});
+}
+
 export async function inspectStorage(signal?: AbortSignal) {
   const db = database();
   try {
-    const slots = await db.save_slots.toArray();
-    const sizes = new Map<string, number>();
-    let total = 0;
-    const old = new Set<string>();
-    // 原記録を展開せず、Blobを一括でメモリに蓄積しない。
-    const keys = await db.save_blocks.toCollection().primaryKeys();
-    for (let i = 0; i < keys.length; i += 256) {
-      signal?.throwIfAborted();
-      const batch = await db.save_blocks.bulkGet(keys.slice(i, i + 256));
-      for (const block of batch)
-        if (block) {
-          sizes.set(block.blockId, block.payload.size);
-          total += block.payload.size;
-          if (block.kind === 'game' && !block.encoding) old.add(block.blockId);
-        }
-    }
+    const known: SizeIndex = new Map();
     const bySlot: Record<string, { bytes: number; legacy: number }> = {};
-    for (const s of slots) {
+    for (const s of await db.save_slots.toArray()) {
       const snap = await db.save_snapshots.get(s.snapshotId);
-      if (!snap || snap.blockRefs.some((ref) => !sizes.has(ref))) continue;
-      bySlot[s.key] = {
-        bytes: snap.blockRefs.reduce((n, k) => n + sizes.get(k)!, 0),
-        legacy: snap.blockRefs.filter((k) => old.has(k)).length,
-      };
+      if (!snap) continue;
+      await measure(db, snap, known, signal);
+      if (!snap.blockRefs.every((k) => known.has(k))) continue;
+      let bytes = 0,
+        legacy = 0;
+      for (const k of snap.blockRefs) {
+        const length = known.get(k)![0];
+        bytes += Math.abs(length);
+        if (length < 0) legacy++;
+      }
+      bySlot[s.key] = { bytes, legacy };
     }
+    let total = 0;
+    for (const [size] of known.values()) total += Math.abs(size);
     return { total, bySlot };
   } finally {
     db.close();
   }
 }
 
-/** 1枠の参照閉包だけを書き出す。長期保存をbase64や巨大なJSON文字列に展開しない。 */
+// 同じPENNANT1形式を先頭から出力する。直接書き出す経路では全試合のBlobを保持しない。
 export async function exportSlot(
   careerId: string,
   slot: SaveSlot,
   progress?: (done: number, total: number) => void,
+  write?: (part: Blob) => Promise<void>,
+  expected?: string,
 ) {
   const db = database();
+  const parts: Blob[] = [];
+  const emit = async (part: Blob) => {
+    if (write) await write(part);
+    else parts.push(part);
+  };
   try {
     const entry = await db.save_slots.get(careerId + ':' + slot);
     const snapshot = entry && (await db.save_snapshots.get(entry.snapshotId));
-    ensure(snapshot && snapshot.careerId === careerId, '保存枠がありません。');
-    const entries: Entry[] = [],
-      parts: Blob[] = [];
-    for (let i = 0; i < snapshot.blockRefs.length; i += 128) {
-      const batch = await db.save_blocks.bulkGet(snapshot.blockRefs.slice(i, i + 128));
-      for (const block of batch) {
-        ensure(block?.careerId === careerId, '保存データの一部が不足しています。');
-        const { payload, ...meta } = block;
-        entries.push({ ...meta, size: payload.size });
-        parts.push(payload);
-      }
-      progress?.(parts.length, snapshot.blockRefs.length);
-    }
+    ensure(
+      snapshot?.careerId === careerId && (!expected || entry?.snapshotId === expected),
+      '保存枠が更新されたか見つかりません。',
+    );
+    const known: SizeIndex = new Map();
+    await measure(db, snapshot, known);
+    const entries: Entry[] = snapshot.blockRefs.map((blockId) => {
+      const pair = known.get(blockId);
+      ensure(pair && blockId.startsWith(careerId + ':'), '保存データの一部が不足しています。');
+      const [kind, digest, dictionary] = blockId.slice(careerId.length + 1).split(':');
+      ensure(kind && digest, fail);
+      return {
+        blockId,
+        careerId,
+        kind: kind as Block['kind'],
+        digest,
+        byteLength: pair[1],
+        size: Math.abs(pair[0]),
+        ...(dictionary ? { dictionary } : {}),
+        ...(kind === 'game' && pair[0] > 0 ? { encoding: 'columns-v1' as const } : {}),
+      };
+    });
     const header: Header = {
       version: 'pennant-backup-v1',
       careerId,
@@ -97,16 +132,109 @@ export async function exportSlot(
     ensure(bytes.length <= maxHeader, 'バックアップの目録が大きすぎます。');
     const len = new Uint8Array(4);
     new DataView(len.buffer).setUint32(0, bytes.length, true);
-    return new Blob([marker, len, await sha256(text), bytes, ...parts], {
-      type: 'application/octet-stream',
-    });
+    await emit(new Blob([marker, len, await sha256(text), bytes]));
+    for (let i = 0; i < entries.length;) {
+      let end = i,
+        size = 0;
+      while (end < entries.length && end - i < 128 && size < 6 * 1024 * 1024)
+        size += entries[end++]!.size;
+      const batch = await db.save_blocks.bulkGet(snapshot.blockRefs.slice(i, end));
+      const chunk = batch.map((b, n) => {
+        const meta = entries[i + n]!;
+        ensure(
+          b?.careerId === careerId &&
+            b.kind === meta.kind &&
+            b.digest === meta.digest &&
+            b.encoding === meta.encoding &&
+            b.dictionary === meta.dictionary &&
+            b.payload.size === meta.size &&
+            b.byteLength === meta.byteLength,
+          '保存データの一部が不足しています。',
+        );
+        return b.payload;
+      });
+      await emit(new Blob(chunk));
+      i = end;
+      progress?.(i, entries.length);
+    }
+    return new Blob(parts, { type: 'application/octet-stream' });
   } finally {
     db.close();
   }
 }
 
-/** 旧形式を含めすべての試合を検査した後、新しい球団史を単一トランザクションで追加する。 */
+// 処理中の球団史は保存枠に載せない。中断した場合は次の起動時に未公開の断片だけを回収する。
+const lockName = (id: string) => 'pennant-import-' + id;
+
+async function removePartial(db: ReturnType<typeof database>, id: string) {
+  const batch = 256;
+  for (;;) {
+    const removed = await db.transaction('rw', db.tables, async () => {
+      const local = await db.local_worlds.get(id);
+      if (
+        !local?.pendingImport ||
+        local.revision !== 0 ||
+        (await db.save_slots.where('careerId').equals(id).count())
+      )
+        return 0;
+      const keys = await db.save_blocks.where('careerId').equals(id).limit(batch).primaryKeys();
+      if (keys.length) await db.save_blocks.bulkDelete(keys);
+      else await db.local_worlds.delete(id);
+      return keys.length;
+    });
+    if (!removed) break;
+  }
+}
+export async function recoverImports() {
+  const locks = globalThis.navigator?.locks;
+  const db = database();
+  try {
+    for (const world of await db.local_worlds.toArray())
+      if (world.pendingImport) {
+        if (!locks) {
+          if (world.touchedAt && Date.now() - world.touchedAt > 86400000)
+            await removePartial(db, world.careerId);
+          continue;
+        }
+        await locks.request(lockName(world.careerId), { ifAvailable: true }, async (lock) => {
+          if (lock) await removePartial(db, world.careerId);
+        });
+      }
+  } finally {
+    db.close();
+  }
+}
+
 export async function importSlot(file: Blob, progress?: (done: number, total: number) => void) {
+  const careerId = crypto.randomUUID();
+  const run = async () => {
+    const db = database();
+    try {
+      await db.local_worlds.add({
+        careerId,
+        revision: 0,
+        label: '',
+        pendingImport: true,
+        touchedAt: Date.now(),
+      });
+      return await importChecked(db, careerId, file, progress);
+    } catch (error) {
+      await removePartial(db, careerId).catch(() => {
+        /* 異常終了時と同じく次回起動時に回収する。 */
+      });
+      throw error;
+    } finally {
+      db.close();
+    }
+  };
+  return globalThis.navigator?.locks ? navigator.locks.request(lockName(careerId), run) : run();
+}
+async function importChecked(
+  db: ReturnType<typeof database>,
+  careerId: string,
+  file: Blob,
+  progress?: (done: number, total: number) => void,
+) {
   const prefix = 76;
   ensure(file.size >= prefix && (await file.slice(0, 8).text()) === marker, fail);
   const len = new DataView(await file.slice(8, 12).arrayBuffer()).getUint32(0, true);
@@ -124,9 +252,10 @@ export async function importSlot(file: Blob, progress?: (done: number, total: nu
     fail,
   );
   let at = prefix + len;
-  const blocks = new Map<string, Block>();
-  for (const entry of header.entries) {
-    const { size, ...b } = entry;
+  const blocks = new Map<string, Entry & { offset: number }>();
+  let total = 0;
+  for (const b of header.entries) {
+    const size = b.size;
     ensure(
       Number.isSafeInteger(size) &&
         size > 0 &&
@@ -141,79 +270,118 @@ export async function importSlot(file: Blob, progress?: (done: number, total: nu
         /^[a-f0-9]{64}$/.test(b.digest),
       fail,
     );
-    blocks.set(b.blockId, { ...b, payload: file.slice(at, at + size) });
+    if (b.kind === 'game') total++;
+    blocks.set(b.blockId, Object.assign(b, { offset: at }));
     at += size;
   }
-  const state = blocks.get(header.stateRef);
-  ensure(at === file.size && state?.kind === 'career', fail);
-  const used = new Set([state.blockId]);
-  const original = await decodeState(state, header.careerId, false, async (key) => {
-    used.add(key);
-    return blocks.get(key);
-  });
-  const careerId = crypto.randomUUID();
-  const c = { ...original, careerId };
-  const prepared: PreparedGame[] = [];
-  const dicts = new Map<
-    string,
-    { ref: Awaited<ReturnType<typeof readDictionary>>; shared: Block }
-  >();
-  for (const b of blocks.values()) {
-    // WebKit の IndexedDB に File.slice() の参照を渡すと再出力時に
-    // 元ファイル全体が各ブロックに混入する。保存する圧縮片だけ独立させる。
-    if (b.kind === 'fixed' || b.kind === 'game')
-      b.payload = new Blob([await b.payload.arrayBuffer()]);
-    if (b.kind === 'fixed') {
-      ensure(b.blockId === header.careerId + ':fixed:' + b.digest, fail);
-      dicts.set(b.digest, {
-        ref: await readDictionary(b),
-        shared: { ...b, careerId, blockId: careerId + ':fixed:' + b.digest },
-      });
-      used.add(b.blockId);
-    }
-    if (b.kind === 'summary') {
-      await unpack(b);
-      used.add(b.blockId);
-    }
-  }
-  const games = [...c.archives, c.season].flatMap(allGames).filter((g) => g.result);
-  let count = 0;
-  for (const game of games) {
-    const b = blocks.get(game.recordRef!);
-    ensure(b?.kind === 'game' && !used.has(b.blockId), fail);
-    used.add(b.blockId);
-    const dictionary = b.dictionary ? dicts.get(b.dictionary) : undefined;
-    ensure(!b.dictionary || dictionary, fail);
-    const record = await unpackGame(b, dictionary?.ref);
+  function take(key: string, kind?: Block['kind']): Block {
+    const entry = blocks.get(key);
+    ensure(entry && (!kind || kind === entry.kind), fail);
+    blocks.delete(key);
+    const { size, offset, ...b } = entry;
     ensure(
-      record.state.gameId === game.gameId &&
-        record.result?.gameId === game.gameId &&
-        (record.competition ?? 'first') === (game.competition ?? 'first') &&
-        JSON.stringify(game.result) === JSON.stringify(record.result),
-      '原記録と試合結果が一致しません。',
+      b.blockId ===
+        header.careerId + ':' + b.kind + ':' + b.digest + (b.dictionary ? ':' + b.dictionary : ''),
+      fail,
     );
-    if (b.encoding === 'columns-v1') {
-      const suffix = ':game:' + b.digest + (b.dictionary ? ':' + b.dictionary : '');
-      ensure(b.blockId === header.careerId + suffix, fail);
-      prepared.push({
-        block: { ...b, careerId, blockId: careerId + suffix },
-        shared: dictionary?.shared,
-        gameId: game.gameId,
-      });
-    } else {
-      const [item] = await prepareGames(careerId, [{ gameId: game.gameId, record }], c);
-      const ref = item!.shared ? await readDictionaryOnce(item!.shared) : undefined;
-      const restored = await unpackGame(item!.block, ref);
+    return { ...b, payload: file.slice(offset, offset + size) };
+  }
+  ensure(at === file.size, fail);
+  const state = take(header.stateRef, 'career');
+  let count = 0;
+  const dicts = new Map<string, Awaited<ReturnType<typeof readDictionary>>>();
+  const written = new Set<string>();
+  const known: SizeIndex = new Map();
+  let touched = Date.now();
+  const saveParts = async (items: Block[]) => {
+    if (!globalThis.navigator?.locks && Date.now() - touched > 60000) {
+      touched = Date.now();
+      await db.local_worlds.update(careerId, { touchedAt: touched });
+    }
+    const fresh = items.filter((b) => {
+      if (written.has(b.blockId)) return false;
+      if (b.kind === 'fixed') written.add(b.blockId);
+      return true;
+    });
+    for (const b of fresh) known.set(b.blockId, indexBlock(b));
+    if (fresh.length) await db.save_blocks.bulkAdd(await Promise.all(fresh.map(forStorage)));
+  };
+  // WebKitではFile.sliceをそのままIndexedDBへ渡さず、圧縮片だけを独立させる。
+  const detach = async (b: Block) => {
+    b.payload = new Blob([await b.payload.arrayBuffer()]);
+  };
+  for (const row of blocks.values()) {
+    if (row.kind !== 'fixed') continue;
+    const block = take(row.blockId, 'fixed');
+    await detach(block);
+    dicts.set(block.digest, await readDictionary(block));
+    await saveParts([{ ...block, careerId, blockId: careerId + ':fixed:' + block.digest }]);
+  }
+  const visit = async (
+    season: CareerSeason,
+    ref: { current: boolean; summary?: string },
+    body: Omit<Career, 'season' | 'archives'>,
+  ) => {
+    if (ref.summary) {
+      const old = (await unpack(take(ref.summary, 'summary'))) as CareerSeason;
+      ensure(old.year === season.year, fail);
+    }
+    const context = { ...body, careerId, season, archives: [] };
+    const games = allGames(season).filter((g) => g.result);
+    const check = async (game: (typeof games)[number]) => {
+      const b = take(game.recordRef!, 'game');
+      await detach(b);
+      const dictionary = b.dictionary ? dicts.get(b.dictionary) : undefined;
+      ensure(!b.dictionary || dictionary, fail);
+      const record = await unpackGame(b, dictionary);
+      ensure(
+        record.state.gameId === game.gameId &&
+          record.result?.gameId === game.gameId &&
+          (record.competition ?? 'first') === (game.competition ?? 'first') &&
+          JSON.stringify(game.result) === JSON.stringify(record.result),
+        '原記録と試合結果が一致しません。',
+      );
+      if (b.encoding === 'columns-v1') {
+        game.recordRef = careerId + b.blockId.slice(header.careerId.length);
+        return [{ ...b, careerId, blockId: game.recordRef }];
+      }
+      const item = (await prepareGames(careerId, [{ gameId: game.gameId, record }], context))[0]!;
+      const restored = await unpackGame(
+        item.block,
+        item.shared ? await readDictionaryOnce(item.shared) : undefined,
+      );
       ensure(
         JSON.stringify(restored) === JSON.stringify(record),
         '旧試合の全記録の照合に失敗しました。',
       );
-      prepared.push(item!);
+      game.recordRef = item.block.blockId;
+      return item.shared ? [item.shared, item.block] : [item.block];
+    };
+    for (let i = 0; i < games.length; i += 48) {
+      const group = games.slice(i, i + 48);
+      const ready: Block[] = [];
+      for (let j = 0; j < group.length; j += 4) {
+        const parts = await Promise.all(group.slice(j, j + 4).map(check));
+        ready.push(...parts.flat());
+      }
+      await saveParts(ready);
+      count += group.length;
+      progress?.(count, total);
     }
-    if (++count % 25 === 0 || count === games.length) progress?.(count, games.length);
-  }
-  ensure(used.size === blocks.size, fail);
-  return saveCareer(c, prepared, 0, 'auto');
+    if (ref.current) return season;
+    const { projection, parts } = await packArchive(careerId, season);
+    await saveParts(parts);
+    return projection;
+  };
+  const original = await decodeState(
+    state,
+    header.careerId,
+    false,
+    async (key) => take(key, 'season'),
+    visit,
+  );
+  ensure(!blocks.size && count === total, fail);
+  return saveCareer({ ...original, careerId }, [], 0, 'newManual', undefined, false, known);
 }
 const converted = new WeakMap<Block, ReturnType<typeof readDictionary>>();
 function readDictionaryOnce(b: Block) {

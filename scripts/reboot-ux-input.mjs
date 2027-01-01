@@ -378,7 +378,7 @@ try {
   );
   await bounds('market');
   await nav('セーブ');
-  await btn('現在のプレイを手動保存').click();
+  await btn(/^手動 01 /).click();
   await idle();
   await shot('save');
   await page.locator('[data-panel=audio] summary').click();
@@ -392,6 +392,7 @@ try {
   await shot('audio');
   await btn('消音を解除').click();
   await page.locator('[data-panel=audio] summary').click();
+  await btn('データ管理').click();
   const download = page.waitForEvent('download');
   await btn('エクスポート').click();
   const path = await (await download).path();
@@ -400,7 +401,7 @@ try {
   await page.locator('input[type=file]').setInputFiles(path);
   await page.locator('.r-loading,.rs-progress').waitFor({ state: 'hidden', timeout: 240000 });
   console.log('import ms', Date.now() - started);
-  await page.locator('.r-save-slot').nth(5).waitFor();
+  await btn(/^手動 02 /).waitFor();
   await bounds('system');
   await mobile(true);
   await bounds('system-touch');
@@ -416,7 +417,7 @@ try {
   await btn('保存したプレイを選ぶ').click();
   await page.locator('[data-panel=audio] summary').click();
   assert.equal(await page.getByLabel('BGM音量', { exact: true }).inputValue(), '54');
-  await btn(/^手動保存 2026/).click();
+  await btn(/^手動 01 2026/).click();
   await idle();
   await nav('編成');
   const restored = page.locator('.rf-farm .ru-player[data-player-id="' + id + '"]');

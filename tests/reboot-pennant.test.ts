@@ -10,7 +10,14 @@ import { formationDraft, commitFormation, selectTeam, injured } from '../src/reb
 import { pennantV2Config } from '../config/reboot/pennant.ts';
 import { fieldingFit } from '../src/reboot/management.ts';
 import { autoManageClub, finishPennantDay } from '../src/reboot/pennant-management.ts';
-import { saveCareer, loadCareer, prepareGames, readGame } from '../src/reboot/storage.ts';
+import {
+  saveCareer,
+  loadCareer,
+  prepareGames,
+  readGame,
+  listSaved,
+  resumeSlot,
+} from '../src/reboot/storage.ts';
 
 const create = (id = 'pennant-test') =>
   createCareer(id, 20261224, 'club-h', 'pennant', pennantV5Config);
@@ -184,7 +191,12 @@ test('旧R2の単一世界ブロックを読み、新方式へ保存した後も
   } finally {
     db.close();
   }
-  const old = await loadCareer(c.careerId, 'auto');
+  // 他の自動保存がすでにある場合は、日時に従い旧枠が番号付き手動枠へ移る。
+  const previous = (await listSaved()).find((p) => p.careerId === c.careerId)!;
+  assert.equal(previous.slots.length, 1);
+  const slot = previous.slots[0]!;
+  assert.equal(slot.snapshotId, c.careerId + ':snapshot:1');
+  const old = await resumeSlot(c.careerId, slot.slot);
   assert.deepEqual(old.career, c);
   assert.equal(old.career.pennant, undefined);
   const saved = await saveCareer(old.career, [], old.revision, 'auto');

@@ -72,9 +72,9 @@ test('0.6.0形式の全12試合をコピー変換し、全フィールドと元�
   assert.notEqual(next.careerId, career.careerId);
   assert.equal(next.retirementRules, undefined);
   const usage = await inspectStorage();
-  assert.equal(usage.bySlot[next.careerId + ':auto']!.legacy, 0);
+  assert.equal(usage.bySlot[next.careerId + ':manual']!.legacy, 0);
   assert.deepEqual((await loadCareer(career.careerId, 'auto')).career, loaded);
-  const file = await exportSlot(next.careerId, 'auto');
+  const file = await exportSlot(next.careerId, 'manual');
   const imported = await importSlot(file);
   assert.notEqual(imported.career.careerId, next.careerId);
   for (const g of blocks) {

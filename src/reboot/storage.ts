@@ -1,3 +1,5 @@
+import { freeSlot, slotNumber } from './slots.ts';
+import { standings } from './stats.ts';
 import { seasonRecords } from './records.ts';
 import { allGames } from './competition.ts';
 import Dexie, { type Table } from 'dexie';
@@ -10,17 +12,19 @@ import {
   type FixedData,
 } from './game-codec.ts';
 import { validateCareer, careerDate } from './career.ts';
-import type { Career, GameBlock, SavedPlay, SaveSlot } from './types.ts';
+import type { Career, GameBlock, SavedPlay, SaveSlot, SlotCaption } from './types.ts';
 import { ensure } from '../engine/validation.ts';
 
 const DB_NAME = 'baseball-sim-reboot-r1';
 const MAX_BLOCK_BYTES = 64 * 1024 * 1024;
 interface Local {
+  pendingImport?: boolean;
+  touchedAt?: number;
   careerId: string;
   revision: number;
   label: string;
 }
-interface Slot {
+interface Slot extends SlotCaption {
   key: string;
   careerId: string;
   slot: SaveSlot;
@@ -29,11 +33,12 @@ interface Slot {
   date: string;
   savedAt: string;
 }
-interface Snapshot {
+export interface Snapshot {
   snapshotId: string;
   careerId: string;
   stateRef: string;
   blockRefs: string[];
+  lengths?: Int32Array;
 }
 export interface Block {
   encoding?: 'columns-v1';
@@ -45,11 +50,41 @@ export interface Block {
   byteLength: number;
   payload: Blob;
 }
+// 保存枠の容量表示とバックアップ目録で共用。負の圧縮長は旧JSON試合を示す。
+export function indexBlock(b: Block): [number, number] {
+  return [b.kind === 'game' && !b.encoding ? -b.payload.size : b.payload.size, b.byteLength];
+}
+export type SizeIndex = Map<string, [number, number]>;
+export function readSizes(s: Snapshot, known: SizeIndex) {
+  if (s.lengths?.length !== s.blockRefs.length * 2) return;
+  const values = s.lengths;
+  s.blockRefs.forEach((k, i) => {
+    const size = values[i * 2],
+      raw = values[i * 2 + 1];
+    if (size && raw) known.set(k, [size, raw]);
+  });
+}
+export function sizeArray(refs: string[], known: SizeIndex) {
+  const out = new Int32Array(refs.length * 2);
+  refs.forEach((k, i) => {
+    const pair = known.get(k);
+    if (pair) out.set(pair, i * 2);
+  });
+  return out;
+}
+
+type StoredBlock = Omit<Block, 'payload'> & { payload: Blob | Uint8Array<ArrayBuffer> };
+// 小さな試合を一つずつ別ファイルにせず、圧縮済みバイト列のままDB内に格納する。
+export async function forStorage(block: Block): Promise<StoredBlock> {
+  // WebKitのWorkerでBlob/Fileを直接書き込むと失敗する端末があるため、年度・辞書も同じ形にする。
+  return { ...block, payload: new Uint8Array(await block.payload.arrayBuffer()) };
+}
+
 class RebootDatabase extends Dexie {
   local_worlds!: Table<Local, string>;
   save_slots!: Table<Slot, string>;
   save_snapshots!: Table<Snapshot, string>;
-  save_blocks!: Table<Block, string>;
+  save_blocks!: Table<Block, string, StoredBlock>;
   constructor() {
     super(DB_NAME);
     this.version(1).stores({
@@ -57,6 +92,10 @@ class RebootDatabase extends Dexie {
       save_slots: 'key,careerId',
       save_snapshots: 'snapshotId,careerId',
       save_blocks: 'blockId,careerId',
+    });
+    this.save_blocks.hook('reading', (b: StoredBlock | undefined) => {
+      if (b?.payload instanceof Uint8Array) return { ...b, payload: new Blob([b.payload]) };
+      return b;
     });
   }
 }
@@ -102,7 +141,13 @@ async function pack(careerId: string, kind: Block['kind'], value: unknown) {
 async function unpackBytes(block: Block) {
   // 自前の保存だけを扱う。展開時も長さを監視し、壊れたブロックを採用しない。
   const reader = block.payload.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
-  const chunks: Uint8Array[] = [];
+  ensure(
+    Number.isSafeInteger(block.byteLength) &&
+      block.byteLength > 0 &&
+      block.byteLength <= MAX_BLOCK_BYTES,
+    '保存ブロックのサイズが不正です。',
+  );
+  const bytes = new Uint8Array(block.byteLength);
   let length = 0;
   try {
     while (true) {
@@ -113,18 +158,12 @@ async function unpackBytes(block: Block) {
         length <= block.byteLength && length <= MAX_BLOCK_BYTES,
         '保存ブロックの展開上限を超えました。',
       );
-      chunks.push(next.value);
+      bytes.set(next.value, length - next.value.byteLength);
     }
   } finally {
     await reader.cancel();
   }
   ensure(length === block.byteLength, '保存ブロックの長さが一致しません。');
-  const bytes = new Uint8Array(length);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
   ensure((await hashBytes(bytes)) === block.digest, '保存ブロックの整合性が一致しません。');
   return bytes;
 }
@@ -132,18 +171,248 @@ export async function unpack(block: Block): Promise<unknown> {
   const bytes = await unpackBytes(block);
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 }
+export function catalogToken(plays: SavedPlay[]) {
+  return signature(plays.flatMap((p) => p.slots.map((s) => ({ ...s, careerId: p.careerId }))));
+}
+function signature(slots: Pick<Slot, 'careerId' | 'slot' | 'snapshotId'>[]) {
+  return JSON.stringify(slots.map((s) => [s.careerId, s.slot, s.snapshotId]).sort());
+}
+const conflict = '別タブで保存が更新されました。保存先を確認してから再開してください。';
+async function catalog(db: RebootDatabase, expected?: string) {
+  const slots = await db.save_slots.toArray();
+  // 旧版の複数の自動・予備・手動枠を、参照先と保存日時を変えずに番号へ割り当てる。
+  const taken = new Set<SaveSlot>();
+  const latest = slots
+    .filter((s) => s.slot === 'auto')
+    .sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0];
+  const previous =
+    slots.find((s) => s.slot === 'previousAuto' && s.careerId === latest?.careerId) ??
+    slots
+      .filter((s) => s.slot === 'previousAuto')
+      .sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0];
+  for (const s of slots) {
+    if (s === latest || s === previous) continue;
+    if (slotNumber(s.slot) && !taken.has(s.slot)) {
+      taken.add(s.slot);
+      continue;
+    }
+    await db.save_slots.delete(s.key);
+    s.slot = freeSlot(slots);
+    s.key = s.careerId + ':' + s.slot;
+    s.inherited = true;
+    taken.add(s.slot);
+    await db.save_slots.add(s);
+  }
+  ensure(expected === undefined || signature(slots) === expected, conflict);
+  return slots.sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function describe(c: Career) {
+  const rows = standings(c, c.season);
+  const row = rows.find((r) => r.clubId === c.controlledClubId)!;
+  return {
+    clubId: row.clubId,
+    color: row.color,
+    years: c.archives.length + 1,
+    wins: row.wins,
+    losses: row.losses,
+    draws: row.draws,
+    rank:
+      row.percentage === null
+        ? null
+        : 1 +
+          rows.filter((r) => r.leagueId === row.leagueId && (r.percentage ?? -1) > row.percentage!)
+            .length,
+  };
+}
+
+// 旧枠の見出しは当年のみから一度復元。破損した枠があっても一覧と復旧枠は残す。
+async function fillCaption(db: RebootDatabase, s: Slot) {
+  if (s.clubId) return;
+  try {
+    const snap = await db.save_snapshots.get(s.snapshotId);
+    const state = snap && (await db.save_blocks.get(snap.stateRef));
+    if (!state) return;
+    const data = (await unpack(state)) as
+      Career | { format: 'reboot-state-manifest-v2'; career: Career; seasons: SeasonRef[] };
+    let c: Career;
+    if (data.format === 'reboot-state-manifest-v2') {
+      const block = await db.save_blocks.get(data.seasons.find((v) => v.current)!.ref);
+      if (!block) return;
+      c = {
+        ...data.career,
+        season: (await unpack(block)) as Season,
+        archives: new Array(data.seasons.length - 1),
+      };
+    } else c = data;
+    const info = describe(c);
+    Object.assign(s, info);
+    await db.save_slots
+      .where(':id')
+      .equals(s.key)
+      .and((v) => v.snapshotId === s.snapshotId)
+      .modify(info);
+  } catch {
+    /* 読み込めない枠は個別に復旧・退避できるよう残す。 */
+  }
+}
+
 export async function listSaved(): Promise<SavedPlay[]> {
   const db = database();
   try {
-    return await db.transaction('r', db.local_worlds, db.save_slots, async () => {
-      const locals = await db.local_worlds.toArray(),
-        slots = await db.save_slots.toArray();
-      return locals.map((local) => ({
+    const { locals, slots } = await db.transaction(
+      'rw',
+      db.local_worlds,
+      db.save_slots,
+      async () => ({
+        locals: await db.local_worlds.toArray(),
+        slots: await catalog(db),
+      }),
+    );
+    for (const s of slots) await fillCaption(db, s);
+    return locals
+      .map((local) => ({
         ...local,
         slots: slots
           .filter((s) => s.careerId === local.careerId)
-          .map(({ slot, year, date, savedAt }) => ({ slot, year, date, savedAt })),
-      }));
+          .map(({ key, careerId, ...row }) => row),
+      }))
+      .filter((p) => p.slots.length);
+  } finally {
+    db.close();
+  }
+}
+
+// 差し替えた目録のうち、どの枠も参照しない中間状態だけを解放する。
+async function releaseSnapshot(db: RebootDatabase, removed: Slot, eraseGames = false) {
+  const others = await db.save_slots.where('careerId').equals(removed.careerId).toArray();
+  if (others.some((s) => s.snapshotId === removed.snapshotId)) return;
+  const old = await db.save_snapshots.get(removed.snapshotId);
+  if (!old) return;
+  const keep = new Set<string>();
+  for (const s of others) {
+    const snap = await db.save_snapshots.get(s.snapshotId);
+    ensure(snap?.careerId === removed.careerId, '保存目録がありません。');
+    for (const ref of snap.blockRefs)
+      if (eraseGames || !ref.startsWith(removed.careerId + ':game:')) keep.add(ref);
+  }
+  const discard = old.blockRefs.filter(
+    (k) =>
+      !keep.has(k) &&
+      (eraseGames ||
+        ['career', 'season', 'summary'].some((t) =>
+          k.startsWith(removed.careerId + ':' + t + ':'),
+        )),
+  );
+  for (let i = 0; i < discard.length; i += 256)
+    await db.save_blocks.bulkDelete(discard.slice(i, i + 256));
+  await db.save_snapshots.delete(removed.snapshotId);
+}
+
+async function publishSlot(db: RebootDatabase, slots: Slot[], next: Slot, protect = false) {
+  const replaced = slots.find((s) => s.slot === next.slot);
+  const expired = next.slot === 'auto' ? slots.find((s) => s.slot === 'previousAuto') : replaced;
+  if (expired) await db.save_slots.delete(expired.key);
+  if (next.slot === 'auto' && replaced) {
+    if (protect && !slots.some((s) => slotNumber(s.slot) && s.snapshotId === replaced.snapshotId)) {
+      const manual = freeSlot(slots);
+      await db.save_slots.add({ ...replaced, key: replaced.careerId + ':' + manual, slot: manual });
+    }
+    await db.save_slots.delete(replaced.key);
+    await db.save_slots.add({
+      ...replaced,
+      key: replaced.careerId + ':previousAuto',
+      slot: 'previousAuto',
+    });
+  }
+  await db.save_slots.put(next);
+  if (expired) await releaseSnapshot(db, expired, next.slot !== 'auto');
+  return signature(await db.save_slots.toArray());
+}
+
+// 操作済みの状態は自動保存に確定している。手動保存では参照だけを追加する。
+export async function copyManual(
+  id: string,
+  sourceId: string,
+  slot: Exclude<SaveSlot, 'auto' | 'previousAuto'>,
+  revision: number,
+  expected: string,
+) {
+  const db = database();
+  try {
+    return await db.transaction('rw', db.tables, async () => {
+      const slots = await catalog(db, expected);
+      const source = slots.find((s) => s.careerId === id && s.snapshotId === sourceId);
+      ensure(source && (await db.local_worlds.get(id))?.revision === revision, conflict);
+      const next = revision + 1;
+      await db.local_worlds.update(id, { revision: next });
+      const token = await publishSlot(db, slots, {
+        ...source,
+        key: id + ':' + slot,
+        slot,
+        inherited: false,
+        savedAt: new Date().toISOString(),
+      });
+      return { revision: next, token };
+    });
+  } finally {
+    db.close();
+  }
+}
+
+// 完全に読み込めた枠だけを「続きから」に昇格。原記録を複製しない。
+export async function resumeSlot(id: string, slot: SaveSlot, expected?: string, protect = false) {
+  const loaded = await loadCareer(id, slot, true);
+  const db = database();
+  try {
+    const token = await db.transaction('rw', db.tables, async () => {
+      const slots = await catalog(db, expected);
+      const source = slots.find((s) => s.careerId === id && s.slot === slot);
+      ensure(
+        source?.snapshotId === loaded.snapshotId &&
+          (await db.local_worlds.get(id))?.revision === loaded.revision,
+        conflict,
+      );
+      if (
+        slot === 'auto' ||
+        slots.some((s) => s.slot === 'auto' && s.snapshotId === source.snapshotId)
+      )
+        return signature(slots);
+      return publishSlot(
+        db,
+        slots,
+        {
+          ...source,
+          slot: 'auto',
+          key: id + ':auto',
+          savedAt: new Date().toISOString(),
+          inherited: false,
+        },
+        protect,
+      );
+    });
+    return { ...loaded, token };
+  } finally {
+    db.close();
+  }
+}
+export async function deleteSlot(id: string, slot: SaveSlot, expected: string) {
+  const db = database();
+  try {
+    return await db.transaction('rw', db.tables, async () => {
+      const rows = await catalog(db, expected);
+      const target = rows.find((s) => s.careerId === id && s.slot === slot);
+      ensure(target, '保存枠がありません。');
+      await db.save_slots.delete(target.key);
+      await releaseSnapshot(db, target, true);
+      const local = await db.local_worlds.get(id);
+      ensure(local, conflict);
+      if (!rows.some((s) => s.careerId === id && s.key !== target.key)) {
+        await db.save_snapshots.where('careerId').equals(id).delete();
+        await db.save_blocks.where('careerId').equals(id).delete();
+        await db.local_worlds.delete(id);
+      } else await db.local_worlds.update(id, { revision: local.revision + 1 });
+      return { revision: local.revision + 1, token: signature(await db.save_slots.toArray()) };
     });
   } finally {
     db.close();
@@ -286,7 +555,10 @@ export async function saveCareer(
   current: Career,
   games: (GameBlock | PreparedGame)[],
   expectedRevision: number,
-  slot: 'auto' | 'manual',
+  slot: Exclude<SaveSlot, 'previousAuto'> | 'newManual',
+  expectedCatalog?: string,
+  protect = false,
+  known: SizeIndex = new Map(),
 ) {
   validateCareer(current);
   const pendingIds = new Set(games.map((g) => g.gameId));
@@ -310,9 +582,13 @@ export async function saveCareer(
     season: copySeason(current.season),
     archives: current.archives.map(copySeason),
   };
-  const targets = new Map(
-    [...career.archives, career.season].flatMap(allGames).map((g) => [g.gameId, g]),
-  );
+  const targets = new Map<string, Season['games'][number]>();
+  const completed: Season['games'] = [];
+  for (const season of [...career.archives, career.season])
+    for (const g of allGames(season)) {
+      if (g.result) completed.push(g);
+      if (pendingIds.has(g.gameId)) targets.set(g.gameId, g);
+    }
   const packed: Block[] = [];
   const shared = new Map<string, Block>();
   for (const game of games) {
@@ -329,7 +605,7 @@ export async function saveCareer(
     packed.push(block);
   }
   packed.push(...shared.values());
-  const completed = [...career.archives, career.season].flatMap(allGames).filter((g) => g.result);
+
   ensure(
     completed.every((g) => g.recordRef),
     '完了試合の原記録が不足しています。',
@@ -397,20 +673,24 @@ export async function saveCareer(
   ];
   const dependencies = new Set<string>();
   for (const g of completed) {
-    const tail = g.recordRef!.slice((career.careerId + ':game:').length).split(':')[1];
+    const tail = g.recordRef!.slice(career.careerId.length + 6 + 65);
     if (tail) dependencies.add(career.careerId + ':fixed:' + tail);
   }
   refs.push(...dependencies);
   const db = database();
   const writeStart = performance.now();
+  const encoded: StoredBlock[] = [];
+  for (let i = 0; i < packed.length; i += 64)
+    encoded.push(...(await Promise.all(packed.slice(i, i + 64).map(forStorage))));
   try {
-    await db.transaction(
+    const token = await db.transaction(
       'rw',
       db.local_worlds,
       db.save_slots,
       db.save_snapshots,
       db.save_blocks,
       async () => {
+        const slots = await catalog(db, expectedCatalog);
         const local = await db.local_worlds.get(career.careerId);
         ensure(
           (local?.revision ?? 0) === expectedRevision,
@@ -420,45 +700,53 @@ export async function saveCareer(
         const available = new Set(
           await db.save_blocks.where('careerId').equals(career.careerId).primaryKeys(),
         );
-        const additions = [...new Map(packed.map((b) => [b.blockId, b])).values()].filter(
+        const additions = [...new Map(encoded.map((b) => [b.blockId, b])).values()].filter(
           (b) => !available.has(b.blockId),
         );
-        if (additions.length) await db.save_blocks.bulkAdd(additions);
+        for (let i = 0; i < additions.length; i += 64)
+          await db.save_blocks.bulkAdd(additions.slice(i, i + 64));
         for (const block of additions) available.add(block.blockId);
         ensure(
           refs.every((ref) => available.has(ref)),
           '保存の原記録参照が欠けています。',
         );
+        if (expectedRevision) {
+          const ref = slots.find(
+            (s) => s.careerId === career.careerId && s.slot === 'auto',
+          )?.snapshotId;
+          const last = ref ? await db.save_snapshots.get(ref) : undefined;
+          if (last) readSizes(last, known);
+        }
+        for (const block of packed) known.set(block.blockId, indexBlock(block));
         await db.save_snapshots.add({
           snapshotId,
           careerId: career.careerId,
           stateRef: state.blockId,
           blockRefs: refs,
+          lengths: sizeArray(refs, known),
         });
-        if (slot === 'auto') {
-          const previous = await db.save_slots.get(`${career.careerId}:auto`);
-          if (previous)
-            await db.save_slots.put({
-              ...previous,
-              key: `${career.careerId}:previousAuto`,
-              slot: 'previousAuto',
-            });
-        }
+        const destination = slot === 'newManual' ? freeSlot(slots) : slot;
         const label = career.clubs.find((c) => c.clubId === career.controlledClubId)!.name;
         await db.local_worlds.put({ careerId: career.careerId, revision, label });
-        await db.save_slots.put({
-          key: `${career.careerId}:${slot}`,
-          careerId: career.careerId,
-          slot,
-          snapshotId,
-          year: career.season.year,
-          date: careerDate(career),
-          savedAt: new Date().toISOString(),
-        });
+        return publishSlot(
+          db,
+          slots,
+          {
+            key: career.careerId + ':' + destination,
+            ...describe(career),
+            careerId: career.careerId,
+            slot: destination,
+            snapshotId,
+            year: career.season.year,
+            date: careerDate(career),
+            savedAt: new Date().toISOString(),
+          },
+          protect,
+        );
       },
     );
     storageTiming.writeMs += performance.now() - writeStart;
-    return { career, revision, snapshotId };
+    return { career, revision, snapshotId, token };
   } finally {
     db.close();
   }
@@ -506,9 +794,11 @@ export async function loadCareer(careerId: string, slot: SaveSlot, lazy = false)
   }
 }
 export async function readGame(career: Career, gameId: string) {
-  const game = [...career.archives, career.season]
-    .flatMap(allGames)
-    .find((g) => g.gameId === gameId);
+  let game: Season['games'][number] | undefined;
+  for (const s of [career.season, ...career.archives]) {
+    game = allGames(s).find((g) => g.gameId === gameId);
+    if (game) break;
+  }
   ensure(game?.result && game.recordRef, '保存済みの試合を選択してください。');
   const db = database();
   try {
@@ -560,11 +850,24 @@ export async function storageUsage(careerId: string) {
   }
 }
 
+export async function packArchive(careerId: string, season: Season) {
+  const full = await pack(careerId, 'season', season);
+  const projection = compact(season, full.blockId);
+  const summary = await pack(careerId, 'summary', projection);
+  projection.summary!.summaryRef = summary.blockId;
+  return { projection, parts: [full, summary] };
+}
+
 export async function decodeState(
   state: Block,
   careerId: string,
   lazy: boolean,
   get: (id: string) => Promise<Block | undefined>,
+  visit?: (
+    season: Season,
+    ref: SeasonRef,
+    body: Omit<Career, 'season' | 'archives'>,
+  ) => Promise<Season>,
 ) {
   const data = (await unpack(state)) as
     | Career
@@ -606,6 +909,12 @@ export async function decodeState(
       );
       const season = (await unpack(block)) as Career['season'];
       ensure(!season.summary && season.year === ref.year, '年度ブロックの年が一致しません。');
+      if (visit) {
+        const mapped = await visit(season, ref, data.career);
+        if (ref.current) current = mapped;
+        else archives.push(mapped);
+        continue;
+      }
       if (season.phase === 'offseason') {
         freezeSnapshot(season);
         seasonBlocks.set(season, block);
@@ -614,7 +923,17 @@ export async function decodeState(
       else archives.push(season);
     }
     career = { ...data.career, season: current!, archives };
-  } else career = data;
+  } else {
+    career = data;
+    if (visit) {
+      for (const s of [...career.archives, career.season]) {
+        const current = s === career.season;
+        const mapped = await visit(s, { current, ref: '', year: s.year }, career);
+        if (current) career.season = mapped;
+        else career.archives[career.archives.indexOf(s)] = mapped;
+      }
+    }
+  }
   validateCareer(career);
   ensure(career.careerId === careerId, '保存した世界が異なります。');
   return career;

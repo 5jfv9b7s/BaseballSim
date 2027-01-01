@@ -47,7 +47,10 @@ export function lines(s: CareerSeason, level: Scope) {
   indices.set(s, levels);
   return (levels[level] ??= seasonRecords(selection(s, level)));
 }
+const totals = new WeakMap<Career, Partial<Record<Scope, Map<string, PlayerRecord>>>>();
 export function totalRows(c: Career, period: Period, level: Scope) {
+  const memo = totals.get(c) ?? {};
+  if (period === 'career' && memo[level]) return memo[level];
   const rows = new Map<string, PlayerRecord>();
   for (const s of seasons(c, period)) {
     for (const [id, x] of lines(s, level).rows) {
@@ -63,6 +66,10 @@ export function totalRows(c: Career, period: Period, level: Scope) {
           : x.clubIds;
       for (const club of ids) if (!r.clubIds.includes(club)) r.clubIds.push(club);
     }
+  }
+  if (period === 'career') {
+    memo[level] = rows;
+    totals.set(c, memo);
   }
   return rows;
 }

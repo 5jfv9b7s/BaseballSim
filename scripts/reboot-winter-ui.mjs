@@ -82,11 +82,13 @@ try {
 
   await idle();
   await click('保存したプレイを選ぶ');
+  await click('データ管理');
   await page
     .locator('input[type=file]')
     .setInputFiles(resolve('.tmp/reboot-qa/after2/winter.pennant'));
   await idle();
-  await click(/^自動保存/);
+  await click('ロード');
+  await click(/^手動 01 /);
   await idle();
   await nav('ホーム');
   await click(/来季の準備へ進む/);

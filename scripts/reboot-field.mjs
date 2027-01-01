@@ -130,6 +130,7 @@ try {
         .click({ timeout: 1200 })
         .then(async () => {
           await nav('セーブ');
+          await click('データ管理');
           const download = page.waitForEvent('download');
           await click('エクスポート');
           await idle();
@@ -163,7 +164,7 @@ try {
     await idle();
     assert.equal((await status()).date, year + 1 + '-02-01');
     await nav('セーブ');
-    await click('現在のプレイを手動保存');
+    await click(/^手動 01 /);
     await idle();
     await reload();
     assert.equal((await status()).year, year + 1);

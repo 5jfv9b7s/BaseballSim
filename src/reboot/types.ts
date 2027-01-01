@@ -7,7 +7,7 @@ import type { MatchConfig } from '../game/config.ts';
 import type { ErrorConfig } from '../game/error-config.ts';
 import type { prototypeRules } from '../../config/reboot/prototype.ts';
 
-export const REBOOT_VERSION = 'reboot-prototype-0.9.2.5';
+export const REBOOT_VERSION = 'reboot-prototype-0.9.2.6';
 export interface CareerPlayer {
   foreign?: boolean;
   exemptYear?: number;
@@ -164,12 +164,28 @@ export interface GameBlock {
   gameId: string;
   record: GameRecord;
 }
-export type SaveSlot = 'auto' | 'manual' | 'previousAuto';
+export type SaveSlot = 'auto' | 'manual' | `manual${number}` | 'previousAuto';
+export interface SlotCaption {
+  clubId?: string;
+  color?: string;
+  years?: number;
+  rank?: number | null;
+  wins?: number;
+  losses?: number;
+  draws?: number;
+  inherited?: boolean;
+}
 export interface SavedPlay {
   careerId: string;
   label: string;
   revision: number;
-  slots: { slot: SaveSlot; year: number; date: string; savedAt: string }[];
+  slots: (SlotCaption & {
+    slot: SaveSlot;
+    year: number;
+    date: string;
+    savedAt: string;
+    snapshotId: string;
+  })[];
 }
 export interface CareerView {
   version: typeof REBOOT_VERSION;
@@ -182,9 +198,21 @@ export type RebootCommand =
   | { kind: 'camp'; action: import('./camp.ts').CampAction }
   | { kind: 'market'; action: import('./market-types.ts').MarketCommand }
   | { kind: 'query' }
-  | { kind: 'export' | 'convert'; careerId: string; slot: SaveSlot }
+  | {
+      kind: 'export' | 'convert';
+      careerId: string;
+      slot: SaveSlot;
+      handle?: FileSystemFileHandle;
+      snapshotId?: string;
+    }
   | { kind: 'import'; file: Blob }
-  | { kind: 'new'; seed: number; controlledClubId: string; mode?: 'managed' | 'pennant' }
+  | {
+      kind: 'new';
+      protect?: boolean;
+      seed: number;
+      controlledClubId: string;
+      mode?: 'managed' | 'pennant';
+    }
   | { kind: 'advance'; days: number; competition?: Competition }
   | { kind: 'formation'; draft: FormationDraft }
   | { kind: 'lineup'; slot: number; playerId: string }
@@ -192,10 +220,15 @@ export type RebootCommand =
   | { kind: 'training'; playerId: string; training: CareerPlayer['training'] }
   | { kind: 'draft'; year: number; action: import('./draft-types.ts').DraftAction }
   | { kind: 'rollover'; year: number; salaries: Record<string, number> }
-  | { kind: 'save'; slot: 'manual' | 'auto' }
-  | { kind: 'load'; careerId: string; slot: SaveSlot }
+  | { kind: 'save'; slot: 'newManual' | Exclude<SaveSlot, 'previousAuto'> }
+  | { kind: 'delete'; careerId: string; slot: SaveSlot }
+  | { kind: 'load'; protect?: boolean; careerId: string; slot: SaveSlot }
   | { kind: 'game'; gameId: string };
-export type RebootRequest = RebootCommand & { requestId: string; expectedRevision: number };
+export type RebootRequest = RebootCommand & {
+  archiveKeys?: string[];
+  requestId: string;
+  expectedRevision: number;
+};
 export type RebootResponse = {
   requestId: string;
   revision: number;
@@ -205,6 +238,7 @@ export type RebootResponse = {
   plays: SavedPlay[];
   game?: GameRecord;
   backup?: Blob;
+  reuseArchives?: number;
   notice?: string;
 };
 

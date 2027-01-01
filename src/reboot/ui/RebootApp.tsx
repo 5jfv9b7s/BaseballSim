@@ -3,6 +3,7 @@ import { Training } from './Training.tsx';
 import { finishDrafts, recoverFormation, remember, Snapshot, storageWarning } from './drafts.ts';
 import { attachSound, soundtrack, cue } from './sound.ts';
 import { feats } from '../memorial.ts';
+import { playSlots, freeSlot, slotName } from '../slots.ts';
 import { SystemPanel } from './SystemPanel.tsx';
 import { REBOOT_VERSION } from '../types.ts';
 import { CompetitionSwitch } from './CompetitionSwitch.tsx';
@@ -62,6 +63,9 @@ const pages: [Page, string][] = [
 ];
 
 export default function RebootApp() {
+  type SwitchRequest = Extract<RebootCommand, { kind: 'new' | 'load' }>;
+  const [switchTo, confirmSwitch] = useState<SwitchRequest>();
+  const archives = useRef<NonNullable<RebootResponse['view']>['career']['archives']>([]);
   const worker = useRef<Worker | null>(null),
     requestNumber = useRef(0),
     currentRevision = useRef(0);
@@ -110,6 +114,20 @@ export default function RebootApp() {
   const [showNews, setShowNews] = useState(false);
   const [target, selectTarget] = useState<number | null>(null);
   const c = reply?.view?.career;
+  const slots = playSlots(reply?.plays ?? []);
+  const latest = slots.find((s) => s.slot === 'auto');
+  function startOrSwitch(next: SwitchRequest) {
+    if (
+      latest &&
+      !(next.kind === 'load' && next.slot === 'auto') &&
+      !slots.some((s) => s.slot.startsWith('manual') && s.snapshotId === latest.snapshotId)
+    ) {
+      confirmSwitch(next);
+      return;
+    }
+    setGame(null);
+    void send(next);
+  }
   const unsaved = !!reply?.view?.unsaved;
   const locked = busy || stopped || unsaved;
 
@@ -238,6 +256,7 @@ export default function RebootApp() {
       try {
         worker.current!.postMessage({
           ...command,
+          archiveKeys: archives.current.map((s) => s.summary?.summaryRef ?? ''),
           requestId: id,
           expectedRevision: currentRevision.current,
         });
@@ -278,6 +297,15 @@ export default function RebootApp() {
           link.click();
           setDownload({ url, name: link.download });
           delete response.backup;
+        }
+        if (response.view) {
+          const current = response.view.career;
+          if (response.reuseArchives)
+            current.archives = [
+              ...archives.current.slice(0, response.reuseArchives),
+              ...current.archives,
+            ];
+          archives.current = current.archives;
         }
         setReply(response);
         setError(response.ok ? '' : (response.error ?? '処理できませんでした。'));
@@ -593,6 +621,14 @@ export default function RebootApp() {
               >
                 保存を再試行
               </button>
+              {error.includes('別タブ') && (
+                <button
+                  disabled={busy || stopped}
+                  onClick={() => void send({ kind: 'save', slot: 'newManual' })}
+                >
+                  空き手動枠に退避
+                </button>
+              )}
             </div>
           )}
           {!reply && !busy && !stopped && <p>接続を待っています。</p>}
@@ -648,8 +684,19 @@ export default function RebootApp() {
               </div>
               <StartingStrength mode={newMode} clubId={newClub} />
               <div className="ux-start-actions">
+                {latest && (
+                  <button
+                    className="r-primary"
+                    disabled={busy || stopped}
+                    onClick={() =>
+                      startOrSwitch({ kind: 'load', slot: 'auto', careerId: latest.careerId })
+                    }
+                  >
+                    続きから　{latest.label}　{latest.date.slice(5).replace('-', '/')}
+                  </button>
+                )}
                 <button
-                  className="r-primary"
+                  className={latest ? '' : 'r-primary'}
                   disabled={
                     busy ||
                     stopped ||
@@ -658,7 +705,7 @@ export default function RebootApp() {
                     Number(seed) > 0xffffffff
                   }
                   onClick={() =>
-                    void send({
+                    startOrSwitch({
                       kind: 'new',
                       seed: Number(seed),
                       controlledClubId: newClub,
@@ -915,17 +962,6 @@ export default function RebootApp() {
           )}
           {page === 'saves' && (
             <>
-              <div className="r-heading">
-                <h2>保存した球団史</h2>
-                {c && (
-                  <button
-                    disabled={busy || stopped || registrationPending}
-                    onClick={() => void send({ kind: 'save', slot: 'manual' })}
-                  >
-                    現在のプレイを手動保存
-                  </button>
-                )}
-              </div>
               {download && (
                 <div className="file-ready" role="status">
                   <a href={download.url} download={download.name}>
@@ -935,35 +971,28 @@ export default function RebootApp() {
                   <button onClick={() => setDownload(undefined)}>閉じる</button>
                 </div>
               )}
-              <Preferences />
               {reply && (
                 <SystemPanel
                   plays={reply.plays}
+                  snapshot={reply.view?.snapshotId}
                   active={c?.careerId}
                   disabled={disabled}
                   busy={busy || stopped}
                   send={send}
                   notice={reply.notice}
-                  load={(careerId, slot) => {
-                    setGame(null);
-                    void send({ kind: 'load', careerId, slot });
-                  }}
+                  load={(careerId, slot) => startOrSwitch({ kind: 'load', careerId, slot })}
                 />
               )}
+              <Preferences />
               <button
                 disabled={disabled}
                 onClick={() => {
-                  if (c) {
-                    if (!window.confirm('保存済みの球団史を残して新しいプレイを作成しますか？'))
-                      return;
-                  }
-                  void send({
+                  startOrSwitch({
                     kind: 'new',
                     seed: Number(seed),
                     controlledClubId: newClub,
                     mode: newMode,
                   });
-                  setPage('home');
                 }}
               >
                 別の球団史を新しく作る
@@ -982,6 +1011,41 @@ export default function RebootApp() {
             )}
           </footer>
         </main>
+        {switchTo && latest && (
+          <dialog
+            className="vault-prompt"
+            aria-label="球団史の切り替え"
+            ref={(node) => {
+              if (node && !node.open) node.showModal();
+            }}
+            onCancel={() => confirmSwitch(undefined)}
+          >
+            <h2>自動セーブを残しますか？</h2>
+            <p>
+              {latest.label}　{latest.date}　{latest.years}年目
+            </p>
+            <button
+              className="r-primary"
+              onClick={() => {
+                confirmSwitch(undefined);
+                setGame(null);
+                void send({ ...switchTo, protect: true });
+              }}
+            >
+              {slotName(freeSlot(slots))} に保存して切り替え
+            </button>
+            <button
+              onClick={() => {
+                confirmSwitch(undefined);
+                setGame(null);
+                void send(switchTo);
+              }}
+            >
+              残さずに切り替え
+            </button>
+            <button onClick={() => confirmSwitch(undefined)}>キャンセル</button>
+          </dialog>
+        )}
         {target !== null && (
           <div className="r-modal">
             <section role="dialog" aria-modal="true" aria-labelledby="r-target">

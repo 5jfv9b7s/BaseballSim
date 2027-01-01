@@ -168,16 +168,21 @@ export function confirmedGames(season: CareerSeason) {
   }
   return season.games.filter((g) => dates.has(g.date) && g.result);
 }
+const archivedRows = new WeakMap<PlayerRecord[], SeasonRecords>();
 export function seasonRecords(season: CareerSeason): SeasonRecords {
   const summary = season.summary;
   if (summary) {
     const rows = season.games === season.farmGames ? summary.farm : summary.first;
-    return {
+    const cached = archivedRows.get(rows);
+    if (cached) return cached;
+    const projected = {
       year: season.year,
       confirmedDate: season.games.at(-1)?.date ?? null,
       completedGames: season.games.length,
-      rows: new Map(rows.map((row) => [row.playerId, row])),
+      rows: new Map(rows.map((row) => [row.playerId, row] as const)),
     };
+    archivedRows.set(rows, projected);
+    return projected;
   }
   const games = confirmedGames(season);
   const rows = new Map<string, PlayerRecord>(
@@ -264,28 +269,52 @@ export function seasonRecords(season: CareerSeason): SeasonRecords {
   };
 }
 const cache = new WeakMap<Career, RecordIndex>();
-/** immutableなWorker応答ごとに一度だけ構築し、年度/通算/詳細の閲覧で共用する。 */
+// 同じ過年度集計の組合せを使う限り、再加算は当年の選手だけに限定する。
+// 分岐したセーブや一軍・二軍が混ざらないよう、全年度の行の同一性を確認する。
+const past = new WeakMap<SeasonRecords, RecordIndex>();
+function appendSeason(index: RecordIndex, annual: SeasonRecords, copy = false) {
+  for (const row of annual.rows.values()) {
+    let career = index.career.get(row.playerId);
+    if (!career) {
+      career = { playerId: row.playerId, name: row.name, clubIds: [], totals: emptyTotals() };
+    } else if (copy) {
+      const clone = (t: PlayerTotals) => ({ ...t, fielding: t.fielding.map((v) => ({ ...v })) });
+      career = {
+        ...career,
+        clubIds: [...career.clubIds],
+        totals: clone(career.totals),
+        byClub: Object.fromEntries(
+          Object.entries(career.byClub ?? {}).map(([k, t]) => [k, clone(t)]),
+        ),
+      };
+    }
+    index.career.set(row.playerId, career);
+    career.name = row.name;
+    for (const id of row.clubIds) if (!career.clubIds.includes(id)) career.clubIds.push(id);
+    merge(career.totals, row.totals);
+    const breakdown = (career.byClub ??= {});
+    for (const club of row.clubIds)
+      merge((breakdown[club] ??= emptyTotals()), row.byClub?.[club] ?? row.totals);
+  }
+  index.seasons.set(annual.year, annual);
+}
 export function recordIndex(c: Career): RecordIndex {
   const cached = cache.get(c);
   if (cached) return cached;
-  const index: RecordIndex = { seasons: new Map(), career: new Map() };
-  for (const season of [...c.archives, c.season].sort((a, b) => a.year - b.year)) {
-    const annual = seasonRecords(season);
-    for (const row of annual.rows.values()) {
-      let career = index.career.get(row.playerId);
-      if (!career) {
-        career = { playerId: row.playerId, name: row.name, clubIds: [], totals: emptyTotals() };
-        index.career.set(row.playerId, career);
-      }
-      career.name = row.name;
-      for (const id of row.clubIds) if (!career.clubIds.includes(id)) career.clubIds.push(id);
-      merge(career.totals, row.totals);
-      const breakdown = (career.byClub ??= {});
-      for (const club of row.clubIds)
-        merge((breakdown[club] ??= emptyTotals()), row.byClub?.[club] ?? row.totals);
-    }
-    index.seasons.set(season.year, annual);
+  const archives = [...c.archives].sort((a, b) => a.year - b.year).map(seasonRecords);
+  const anchor = archives[0];
+  let base = anchor && past.get(anchor);
+  if (
+    !base ||
+    base.seasons.size !== archives.length ||
+    archives.some((a) => base!.seasons.get(a.year) !== a)
+  ) {
+    base = { seasons: new Map(), career: new Map() };
+    for (const annual of archives) appendSeason(base, annual);
+    if (anchor && c.archives.every((s) => s.summary)) past.set(anchor, base);
   }
+  const index: RecordIndex = { seasons: new Map(base.seasons), career: new Map(base.career) };
+  appendSeason(index, seasonRecords(c.season), true);
   cache.set(c, index);
   return index;
 }

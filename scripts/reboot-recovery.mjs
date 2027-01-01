@@ -28,6 +28,7 @@ const idle = async (page) => {
 async function read(page, file) {
   await pick(page, '保存したプレイを選ぶ').click();
   if (file) {
+    await pick(page, 'データ管理').click();
     const payload =
       page.context().browser()?.browserType().name() === 'webkit'
         ? {
@@ -39,7 +40,8 @@ async function read(page, file) {
     await page.locator('input[type=file]').setInputFiles(payload);
     await idle(page);
   }
-  await pick(page, /^自動保存 2026/).click();
+  await pick(page, 'ロード').click();
+  await pick(page, file ? /^手動 \d+ 2026/ : /^自動保存 2026/).click();
   await idle(page);
 }
 async function inspect(type, label, device, run) {

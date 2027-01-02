@@ -37,3 +37,7 @@
 - `node --test tests/reboot-individuality.test.ts tests/reboot-balance.test.ts tests/reboot-cycle.test.ts tests/reboot-storage926.test.ts` で23件成功。原記録の可逆復元、再開後の一致、旧判定、習得、上限を確認。UI最終調整後にも個性3件、型検査、新版ビルドを再実行。
 - `node scripts/reboot-balance.mjs 9251 10 traits927` と9252、基準の final925 をそろえ、`node scripts/reboot-traits-report.mjs` で比較。
 - `node scripts/reboot-traits-ui.mjs` で [PC](pc-individual.png)・[Pixel 7相当](android-individual.png)・[iPhone 13相当](ios-individual.png) の新規開始、詳細・転向練習、再開を確認した。ブラウザーのエミュレーションで実機試験は含まない。
+
+## 2027-01-02 固定テストURLの確認
+
+0.9.2.7の実装 e308b26 を含む新版0.9.2.8（fd1dec5）を[認証付き固定テスト環境](https://baseball-sim-reboot-test.shiokara-lab.workers.dev/reboot.html)へ反映した。Chromium 153 のPCとPixel 7相当、WebKit 26.6 のiPhone 13相当で、認証、新規開始、選手詳細、守備転向の練習指示、リロードと「続きから」での指示復元が成功した。既存の利用者セーブを使わず、一時ブラウザーで実施した。

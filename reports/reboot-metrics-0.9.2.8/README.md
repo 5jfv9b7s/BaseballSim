@@ -79,3 +79,7 @@ Nodeでの年度進行は初年143.6秒、翌年133.4秒。DB保存・描画を�
 1. `node --test tests/reboot-metrics.test.ts tests/reboot-individuality.test.ts`
 2. 0.9.2.7報告のシード9251の試験ファイルを用意し、`node scripts/reboot-metrics-check.mjs 2`。旧10年測定にはローカルの ten-811 を使い `node scripts/reboot-metrics-legacy.mjs`。原セーブはリポジトリに含めない。
 3. `npm.cmd run build:reboot` の後、`node scripts/reboot-metrics-ui.mjs`。認証付き固定テスト環境用には環境変数 REBOOT_WORKERS を1にする。テストは新規ブラウザープロファイルを使う。
+
+## 2027-01-02 固定テストURLの確認
+
+[認証付き固定テスト環境](https://baseball-sim-reboot-test.shiokara-lab.workers.dev/reboot.html)の実装 fd1dec5 を確認。テスト用Workerの版は `fba67091-c713-49e3-a7c8-936054bc60fa`。Chromium 153のPCとPixel 7相当、WebKit 26.6のiPhone 13相当で認証から新規開始、キャンプ、オープン戦、開幕後の1週間、再読込と「続きから」、個人WARの昇順切替、選手別指標、チーム表と二軍切替に成功。試験は隔離されたブラウザーの保存領域を使った。実機試験は含まない。

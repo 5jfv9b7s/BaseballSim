@@ -9,6 +9,13 @@ const types = {
   mp3: 'audio/mpeg',
 };
 
+export const installFiles = {
+  'pennant-sw.js': 'text/javascript; charset=utf-8',
+  'pennant.webmanifest': 'application/manifest+json',
+  'pennant-180.png': 'image/png',
+  'pennant-192.png': 'image/png',
+  'pennant-512.png': 'image/png',
+};
 export function readBuild(dir: string) {
   // 公開対象を先にメモリへ読み込む。リクエストからファイルパスを組み立てない。
   const html = readFileSync(join(dir, 'reboot.html'));
@@ -20,10 +27,13 @@ export function readBuild(dir: string) {
     const body = readFileSync(join(dir, 'assets', item.name));
     assets.set('/assets/' + item.name, { type, body });
   }
+  for (const [name, type] of Object.entries(installFiles)) {
+    assets.set('/' + name, { type, body: readFileSync(join(dir, name)) });
+  }
   const links = [...html.toString().matchAll(/(?:src|href)="([^"]+)"/g)];
   if (
     !links.length ||
-    links.some(([, path]) => !path || !assets.has(path)) ||
+    links.some(([, path]) => !path || (path !== '/reboot.html' && !assets.has(path))) ||
     !html.includes('type="module"')
   ) {
     throw Error('Invalid reboot build. Run npm.cmd run build:reboot.');

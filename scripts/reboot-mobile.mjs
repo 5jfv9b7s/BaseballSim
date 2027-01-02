@@ -49,6 +49,7 @@ async function backup(page, name) {
   await pick(page, 'データ管理').click();
   const start = Date.now();
   const download = page.waitForEvent('download', { timeout: 90000 });
+  void download.catch(() => {});
   await pick(page, 'エクスポート').click();
   await idle(page);
   await (await download).saveAs(name);
@@ -67,6 +68,7 @@ async function inspect(type, label, device, run) {
   if (!workers && !port && type === chromium)
     await page.context().route('http://127.0.0.1:5196/**', (route) => {
       const target = new URL(route.request().url());
+      if (target.pathname === '/pennant-session') return route.fulfill({ status: 404 });
       const path = resolve(dir, '.' + target.pathname);
       if (target.hostname !== '127.0.0.1' || !path.startsWith(dir + sep)) return route.abort();
       return route.fulfill({ path });
@@ -82,7 +84,7 @@ async function inspect(type, label, device, run) {
   };
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.accept());
-  page.setDefaultTimeout(24000);
+  page.setDefaultTimeout(90000);
   await page.addInitScript(() => {
     window.starts = { bgm: 0, se: 0 };
     if (!window.AudioContext) return;

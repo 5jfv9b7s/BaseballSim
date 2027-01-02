@@ -184,6 +184,12 @@ export function attachSound() {
     if (document.hidden) return;
     background = false;
     try {
+      if (ctx?.state === 'closed') {
+        playing = undefined;
+        request?.abort();
+        request = undefined;
+        ctx = undefined;
+      }
       if (!ctx) {
         const ac = new AudioContext();
         master = ac.createGain();
@@ -232,6 +238,8 @@ export function attachSound() {
     refresh();
   };
   const visibility = () => (document.hidden ? suspend() : resume());
+  document.addEventListener('freeze', suspend);
+  document.addEventListener('resume', resume);
   window.addEventListener('pagehide', suspend);
   window.addEventListener('pageshow', resume);
   document.addEventListener('pointerup', unlock, true);
@@ -243,6 +251,8 @@ export function attachSound() {
     document.removeEventListener('keydown', unlock, true);
     document.removeEventListener('click', click, true);
     document.removeEventListener('visibilitychange', visibility);
+    document.removeEventListener('freeze', suspend);
+    document.removeEventListener('resume', resume);
     window.removeEventListener('pagehide', suspend);
     window.removeEventListener('pageshow', resume);
     request?.abort();

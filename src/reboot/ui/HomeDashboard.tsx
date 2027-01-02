@@ -416,6 +416,10 @@ export function HomeDashboard({
                 </b>{' '}
                 →
               </button>
+            ) : c.season.calendar && date === c.season.calendar.opening ? (
+              <button disabled={busy} onClick={() => onNavigate('events')}>
+                オープン戦の結果 ›
+              </button>
             ) : (
               <span>開幕戦を待っています</span>
             )}

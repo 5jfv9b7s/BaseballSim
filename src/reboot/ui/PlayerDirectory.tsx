@@ -22,6 +22,7 @@ export function PlayerDirectory({
   send: (command: RebootCommand) => Promise<void>;
   initialTab: PlayerInfoTab;
 }) {
+  const [detailOpen, setDetailOpen] = useState(!!playerId || initialTab !== 'abilities');
   const root = useRef<HTMLElement>(null);
   const scroll = useRef({ window: 0, list: 0, player: '' });
   const [sort, orderBy] = useState('登録順'),
@@ -30,21 +31,26 @@ export function PlayerDirectory({
   function show(id: string) {
     const list = root.current!.querySelector('.rp-list-scroll')!;
     scroll.current = { window: window.scrollY, list: list.scrollTop, player: id };
+    setDetailOpen(true);
     onSelect(id);
-    if (matchMedia('(max-width: 900px)').matches)
+    if (matchMedia('(max-width: 1000px)').matches)
       requestAnimationFrame(() =>
         root.current?.querySelector('.r-player-detail')?.scrollIntoView({ block: 'start' }),
       );
   }
   function back() {
-    const list = root.current!.querySelector('.rp-list-scroll')!;
+    setDetailOpen(false);
+    requestAnimationFrame(() => {
+      const list = root.current?.querySelector('.rp-list-scroll');
+      if (!list) return;
 
-    const selected = list.querySelector<HTMLButtonElement>('[aria-pressed=true]');
-    selected?.focus({ preventScroll: true });
-    if (scroll.current.player) {
-      list.scrollTop = scroll.current.list;
-      window.scrollTo({ top: scroll.current.window, behavior: 'instant' });
-    } else list.scrollIntoView({ block: 'center' });
+      const selected = list.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+      selected?.focus({ preventScroll: true });
+      if (scroll.current.player) {
+        list.scrollTop = scroll.current.list;
+        window.scrollTo({ top: scroll.current.window, behavior: 'instant' });
+      } else list.scrollIntoView({ block: 'center' });
+    });
   }
   const [search, setSearch] = useState('');
   const [paging, setPaging] = useState({ key: '', page: 0 });
@@ -53,6 +59,7 @@ export function PlayerDirectory({
     initial ? initial.clubId || (initial.retiredOn ? 'retired' : 'released') : c.controlledClubId,
   );
   function focusClub(id: string) {
+    setDetailOpen(false);
     setClubId(id);
     register('');
     position('');
@@ -123,7 +130,12 @@ export function PlayerDirectory({
   const selected =
     visible.find((p) => p.playerId === playerId) ?? groups.flatMap((g) => g.players)[0];
   return (
-    <section ref={root} className="rp-directory-screen" aria-label="選手一覧と詳細">
+    <section
+      ref={root}
+      className="rp-directory-screen"
+      data-detail={detailOpen && !!selected}
+      aria-label="選手一覧と詳細"
+    >
       <Clubs clubs={c.clubs} all="all" label="所属球団" value={clubId} change={focusClub} />
       <div className="rp-filters">
         <Choices

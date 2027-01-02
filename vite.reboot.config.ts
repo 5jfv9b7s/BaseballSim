@@ -1,8 +1,17 @@
 import { defineConfig } from 'vite';
+import { buildOffline } from './scripts/build-reboot-pwa.ts';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  publicDir: 'src/reboot/install',
   plugins: [
+    {
+      name: 'reboot-offline',
+      apply: 'build',
+      writeBundle(options) {
+        if (options.dir && !options.dir.includes('assets')) buildOffline(options.dir);
+      },
+    },
     react(),
     {
       name: 'reboot-entry',

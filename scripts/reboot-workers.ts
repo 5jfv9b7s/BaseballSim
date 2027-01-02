@@ -77,11 +77,15 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response(null, { status: 405, headers });
     const entry = path === '/' || path === '/reboot.html';
-    if (!entry && !/^\/assets\/[\w-]+-[\w-]{8}\.(js|css|mp3|svg)$/.test(path))
+    const check = path === '/pennant-session';
+    const install = /^\/pennant(?:-sw\.js|\.webmanifest|-(?:180|192|512)\.png)$/.test(path);
+    if (!entry && !check && !install && !/^\/assets\/[\w-]+-[\w-]{8}\.(js|css|mp3|svg)$/.test(path))
       return new Response(null, { status: 404, headers });
     const auth = request.headers.get('Cookie')?.split(/; */) ?? [];
     if (!auth.includes(cookie + '=' + (await session(code))))
       return entry ? page() : new Response(null, { status: 403, headers });
+    // 有効なCookieの確認だけを行い、レスポンスに認証情報を含めない。
+    if (check) return new Response(null, { status: 204, headers });
     if (path === '/')
       return new Response(null, { status: 302, headers: { ...headers, Location: '/reboot.html' } });
 

@@ -463,7 +463,7 @@ export async function unpackGame(
   ensure(block.encoding === 'columns-v1', '未対応の試合保存方式です。');
   return decodeGame(await unpackBytes(block), ref);
 }
-const sharedCache = new Map<string, ReturnType<typeof references>>();
+const sharedCache = new Map<string, Promise<ReturnType<typeof references>>>();
 export async function readDictionary(block: Block) {
   ensure(block.kind === 'fixed', '試合の共通辞書がありません。');
   const data = (await unpack(block)) as FixedData;
@@ -474,14 +474,20 @@ export async function dictionaryFor(db: RebootDatabase, b: Block) {
   const key = b.careerId + ':fixed:' + b.dictionary;
   let ref = sharedCache.get(key);
   if (!ref) {
-    const block = await db.save_blocks.get(key);
-    ensure(
-      block?.digest === b.dictionary && block.careerId === b.careerId,
-      '試合の共通辞書がありません。',
-    );
-    ref = await readDictionary(block);
-    if (sharedCache.size >= 3) sharedCache.clear();
+    // 一括読込中に同じ辞書を何度も展開しない。失敗時は次回再取得する。
+    ref = (async () => {
+      const block = await db.save_blocks.get(key);
+      ensure(
+        block && block.digest === b.dictionary && block.careerId === b.careerId,
+        '試合の共通辞書がありません。',
+      );
+      return readDictionary(block);
+    })();
+    if (sharedCache.size >= 3) sharedCache.delete(sharedCache.keys().next().value!);
     sharedCache.set(key, ref);
+    ref.catch(() => {
+      if (sharedCache.get(key) === ref) sharedCache.delete(key);
+    });
   }
   return ref;
 }
@@ -717,7 +723,22 @@ export async function saveCareer(
           const last = ref ? await db.save_snapshots.get(ref) : undefined;
           if (last) readSizes(last, known);
         }
-        for (const block of packed) known.set(block.blockId, indexBlock(block));
+        // 同じ内容でも圧縮後の長さはブラウザーごとに異なる。
+        // 重複排除で既存ブロックを残した場合、再圧縮した側の長さを記録しない。
+        const added = new Set(additions.map((b) => b.blockId));
+        const reused = new Set<string>();
+        for (const block of packed) {
+          if (added.has(block.blockId)) known.set(block.blockId, indexBlock(block));
+          else reused.add(block.blockId);
+        }
+        const existing = [...reused];
+        for (let i = 0; i < existing.length; i += 48) {
+          const rows = await db.save_blocks.bulkGet(existing.slice(i, i + 48));
+          for (const row of rows) {
+            ensure(row, '既存の保存ブロックがありません。');
+            known.set(row.blockId, indexBlock(row));
+          }
+        }
         await db.save_snapshots.add({
           snapshotId,
           careerId: career.careerId,
@@ -885,21 +906,31 @@ export async function decodeState(
     );
     const archives: Career['archives'] = [];
     let current: Career['season'] | undefined;
-    for (const ref of data.seasons) {
+    // 旧形式やインポートは順次処理。読込だけは最大2年度ずつ集計ブロックを先読みする。
+    for (let i = 0; i < data.seasons.length; i++) {
+      const ref = data.seasons[i]!;
       if (lazy && !ref.current && ref.summary) {
-        const summary = await get(ref.summary);
-        ensure(
-          summary?.kind === 'summary' && summary.careerId === careerId,
-          '過年度集計がありません。',
+        const next = data.seasons[i + 1];
+        const batch = next?.summary && !next.current ? [ref, next] : [ref];
+        const projections = await Promise.all(
+          batch.map(async (ref) => {
+            const summary = await get(ref.summary!);
+            ensure(
+              summary?.kind === 'summary' && summary.careerId === careerId,
+              '過年度集計がありません。',
+            );
+            const projection = (await unpack(summary)) as Season;
+            ensure(
+              projection.year === ref.year && projection.summary?.fullRef === ref.ref,
+              '過年度集計の参照が不正です。',
+            );
+            projection.summary.summaryRef = ref.summary!;
+            freezeSnapshot(projection);
+            return projection;
+          }),
         );
-        const projection = (await unpack(summary)) as Season;
-        ensure(
-          projection.year === ref.year && projection.summary?.fullRef === ref.ref,
-          '過年度集計の参照が不正です。',
-        );
-        projection.summary.summaryRef = ref.summary;
-        freezeSnapshot(projection);
-        archives.push(projection);
+        archives.push(...projections);
+        i += batch.length - 1;
         continue;
       }
       const block = await get(ref.ref);

@@ -52,6 +52,13 @@
   padding: 6px 9px;
   cursor: pointer;
 }
+/* OS標準の明るい選択メニューでも、年度と集計条件を濃い文字で表示する。 */
+.dx select {
+  color: var(--r-ink);
+  background: #eaf2f7;
+  border-color: var(--r-control-border);
+  color-scheme: light;
+}
 .dx button:hover:not(:disabled),
 .dx button[aria-pressed='true']:not(:disabled) {
   background: #156996;

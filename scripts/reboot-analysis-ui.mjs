@@ -232,9 +232,9 @@ try {
   assert.equal(await add.isDisabled(), true);
   const compare = dx.getByRole('table', { name: '選手比較' }).locator('tbody tr');
   assert.equal(await compare.count(), 4);
-  await dx.getByLabel('分析対象大会').selectOption('farm');
+  await dx.getByLabel('分析対象大会').getByRole('button', { name: '二軍', exact: true }).click();
   assert.equal(await compare.count(), 4);
-  await dx.getByLabel('分析対象大会').selectOption('first');
+  await dx.getByLabel('分析対象大会').getByRole('button', { name: '一軍', exact: true }).click();
   assert.equal(
     await compare
       .locator('td:first-of-type')
@@ -250,11 +250,14 @@ try {
   await click('変化量');
   await display('arm');
   await display('arm-mobile', true);
-  await dx.getByLabel('分析対象大会').selectOption('open');
+  await dx
+    .getByLabel('分析対象大会')
+    .getByRole('button', { name: 'オープン戦', exact: true })
+    .click();
   await dx.locator('.dx-status button').waitFor();
   await dx.getByLabel('分析対象年度').selectOption('career');
   await dx.locator('.dx-status button').waitFor();
-  await dx.getByLabel('分析対象大会').selectOption('first');
+  await dx.getByLabel('分析対象大会').getByRole('button', { name: '一軍', exact: true }).click();
   await dx.locator('.dx-heat button:not(:disabled)').first().waitFor();
   console.log('cache', await dx.locator('.dx-status').textContent());
   assert.deepEqual(errors, []);

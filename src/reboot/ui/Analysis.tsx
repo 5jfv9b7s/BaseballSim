@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import type { Career, CareerPlayer } from '../types.ts';
+import { Choices } from './ClubControls.tsx';
 import { Dashboard } from './Advanced.tsx';
 import { report as ratings } from '../advanced.ts';
 import { levels, queryFor, totalRows, fipConstant, type Period, type Scope } from '../analysis.ts';
@@ -13,7 +14,9 @@ import './analysis.css';
 const tabs = ['総合評価', '打者', '投手', '守備・走塁', '選手比較', '球団分析'] as const;
 let worker: Worker | undefined;
 let serial = 0;
+let idleRelease: ReturnType<typeof setTimeout> | undefined;
 function acquire() {
+  clearTimeout(idleRelease);
   return (worker ??= new Worker(new URL('../analysis-worker.ts', import.meta.url), {
     type: 'module',
   }));
@@ -81,6 +84,16 @@ export default function Analysis({
       task.onmessage = null;
       task.onerror = null;
       task.postMessage({ seq: ++serial });
+      // 選手切替の直後はキャッシュを残し、分析を離れたら専用Workerごと解放する。
+      idleRelease = setTimeout(
+        () => {
+          if (worker === task) {
+            worker.terminate();
+            worker = undefined;
+          }
+        },
+        document.hidden ? 0 : 45000,
+      );
     };
   }, [q]);
   const data = current.current === q ? reply : undefined;
@@ -151,17 +164,12 @@ export default function Analysis({
       <div className="dx-title">
         <b>詳細分析</b>
         <strong>{playerName(p)}</strong>
-        <select
-          aria-label="分析対象大会"
+        <Choices
+          label="分析対象大会"
+          options={Object.entries(levels) as [Scope, string][]}
           value={level}
-          onChange={(e) => setLevel(e.target.value as Scope)}
-        >
-          {Object.entries(levels).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </select>
+          change={setLevel}
+        />
         <select
           aria-label="分析対象年度"
           value={period}

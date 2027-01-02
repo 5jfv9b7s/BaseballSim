@@ -6,11 +6,18 @@ import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { statfs, mkdir, writeFile, open } from 'node:fs/promises';
 
+const metrics = process.env.BENCH_METRICS === '1';
 const baseline = process.argv[2] === 'baseline';
+const compare928 = process.argv[2] === 'phone928';
+if (compare928 && !metrics) throw Error('比較には BENCH_METRICS=1 を指定してください');
 const out = resolve(
-  baseline
-    ? '.tmp/storage925-ssd'
-    : '.tmp/storage926' +
+  metrics
+    ? process.env.BENCH_PROFILE
+      ? '.tmp/storage930-ssd'
+      : '.tmp/storage930'
+    : baseline
+      ? '.tmp/storage925-ssd'
+      : '.tmp/storage926' +
         (process.env.BENCH_PROFILE
           ? '-ssd'
           : process.env.BENCH_VARIANT === 'binary'
@@ -19,7 +26,7 @@ const out = resolve(
 );
 await mkdir(out, { recursive: true });
 const test = process.argv[2] ?? 'seasons';
-// 0.9.2.5 の比較対象だけをgitオブジェクトから取得。作業ツリーは切り替えない。
+// 比較対象だけをgitオブジェクトから取得。作業ツリーは切り替えない。
 const legacy = {
   name: 'baseline',
   setup(build) {
@@ -32,7 +39,7 @@ const legacy = {
             '-c',
             'safe.directory=' + process.cwd().replaceAll('\\', '/'),
             'show',
-            '4a5e3db:src/reboot/' + basename(path),
+            (compare928 ? '53749f6' : '4a5e3db') + ':src/reboot/' + basename(path),
           ],
           { encoding: 'utf8' },
         ),
@@ -42,7 +49,8 @@ const legacy = {
   },
 };
 const result = await build({
-  plugins: baseline ? [legacy] : [],
+  define: { __BENCH_METRICS__: JSON.stringify(metrics) },
+  plugins: baseline || compare928 ? [legacy] : [],
   entryPoints: ['scripts/reboot-storage-page.ts'],
   bundle: true,
   write: false,
@@ -51,7 +59,7 @@ const result = await build({
   platform: 'browser',
   target: 'es2022',
 });
-const phone = test === 'phone';
+const phone = test === 'phone' || test === 'phone930' || compare928;
 const profile = process.env.BENCH_PROFILE ? resolve(process.env.BENCH_PROFILE) : resolve(out, 'db');
 const browser = await chromium.launchPersistentContext(profile, {
   headless: true,
@@ -59,7 +67,8 @@ const browser = await chromium.launchPersistentContext(profile, {
   ...(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : {}),
 });
 try {
-  const page = browser.pages()[0];
+  const page = await browser.newPage();
+  page.setDefaultNavigationTimeout(120000);
   page.on('console', (m) => console.log(m.text()));
   page.on('pageerror', (e) => console.log(e.stack));
   await page.route('http://127.0.0.1:19261/**', (r) =>

@@ -89,7 +89,7 @@ export function HomeEvent({
   return (
     <div className="cy-hero">
       <small>
-        {camp ? '春季キャンプ' : stars ? 'オールスター' : 'オープン戦'}　／　
+        {camp ? '開催期間' : '日程'}　／　
         {camp
           ? md(a.start) + ' – ' + md(a.end)
           : games.filter((g) => g.result).length + ' / ' + games.length + ' 試合終了'}
@@ -97,7 +97,10 @@ export function HomeEvent({
       <h3>{title}</h3>
       <p>
         {camp
-          ? '自球団 ' + players.size + '選手　成長合計 ' + points(total)
+          ? '自球団 ' +
+            players.size +
+            '人　' +
+            (s.dayIndex === 0 ? '重点練習を設定できます' : '成長合計 ' + points(total))
           : stars
             ? '自球団から ' +
               a.stars.filter((x) => x.club === club && !x.withdrawn).length +
@@ -105,11 +108,19 @@ export function HomeEvent({
             : '公式戦開幕　' + md(a.opening)}
       </p>
       <button className="rh-play" disabled={busy} onClick={next}>
-        {!stars ? stop?.label : today ? '今日の試合へ' : '次の日へ'} ▶
+        {!stars ? springBatch(s)?.label : today ? '今日の試合へ' : '次の日へ'}{' '}
+        <span aria-hidden="true">▶</span>
       </button>
       <div>
         <button className="rh-edit" onClick={show}>
-          {camp ? '重点練習を設定' : stars ? '選出・試合結果' : '順位・個人成績'} ›
+          {camp
+            ? s.dayIndex === 0
+              ? '重点練習を設定'
+              : '練習経過'
+            : stars
+              ? '選出・試合結果'
+              : 'キャンプ結果'}{' '}
+          ›
         </button>
         {stars && stop && stop.days > 1 && (
           <button className="rh-edit" disabled={busy} onClick={() => advance(stop.days)}>

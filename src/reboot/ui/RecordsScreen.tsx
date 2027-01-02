@@ -651,7 +651,7 @@ export function RecordsScreen({
           }}
         >
           <header>
-            <span>PLAYER RECORD · 閲覧</span>
+            <span>選手詳細</span>
             <button onClick={() => setDetailId('')}>一覧へ戻る</button>
           </header>
           <PlayerDetail

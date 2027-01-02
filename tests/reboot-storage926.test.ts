@@ -150,3 +150,36 @@ test('手動保存は自動保存と同じ目録を共有し、分割出力は�
   await deleteSlot('shared', 'manual2', copy.token);
   assert.deepEqual((await loadCareer('shared', 'auto')).career, saved.career);
 });
+
+test('別端末の圧縮長が残った共通辞書は原記録を変更せず再出力できる', async () => {
+  const day = await playDay(create('move'));
+  const first = await saveCareer(day.career, day.blocks, 0, 'auto');
+  const expected = await exportSlot('move', 'auto');
+  const db = database();
+  try {
+    const snap = (await db.save_snapshots.get(first.snapshotId))!;
+    const i = snap.blockRefs.findIndex((id) => id.startsWith('move:fixed:'));
+    assert.ok(i >= 0);
+    const lengths = snap.lengths!.slice();
+    lengths[2 * i] = lengths[2 * i]! + 5624;
+    await db.save_snapshots.update(snap.snapshotId, { lengths });
+    assert.deepEqual(
+      await (await exportSlot('move', 'auto')).arrayBuffer(),
+      await expected.arrayBuffer(),
+    );
+    assert.deepEqual((await db.save_snapshots.get(first.snapshotId))!.lengths, snap.lengths);
+    const second = await playDay(first.career);
+    await db.save_snapshots.update(snap.snapshotId, { lengths });
+    const next = await saveCareer(second.career, second.blocks, first.revision, 'auto');
+    const nextSnap = (await db.save_snapshots.get(next.snapshotId))!;
+    const index = nextSnap.blockRefs.indexOf(snap.blockRefs[i]!);
+    assert.equal(nextSnap.lengths![2 * index], snap.lengths![2 * i]);
+    const added = await importSlot(await exportSlot('move', 'auto'));
+    assert.deepEqual(
+      await readGame(added.career, day.blocks[0]!.gameId),
+      await readGame(first.career, day.blocks[0]!.gameId),
+    );
+  } finally {
+    db.close();
+  }
+});

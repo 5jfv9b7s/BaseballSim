@@ -1,6 +1,6 @@
 # 新版の固定テストURL
 
-2026年12月31日　試作版0.9.2.1　`reboot/pennant-prototype`
+2027年1月2日　試作版0.9.3　`reboot/pennant-prototype`
 
 ## スマートフォン・PCから開く
 
@@ -8,11 +8,17 @@
 
 認証済みのブラウザーでは30日間有効なCookieを使います。認証期限が切れたときは再入力します。Cookieとセーブは別々に管理されます。ブラウザーのサイトデータを消す前にセーブを退避してください。
 
-Quick Tunnel・PCのローカル版・固定テストURLでは保存領域が分かれています。元の画面で「システム → セーブ・ロード → データ管理 → エクスポート」から `.pennant` を保存し、移行先の「インポート」から開きます。取り込んだ球団史は空き手動枠に追加されます。「ロード」でその番号を選択すると、次からはタイトルの「続きから」で再開できます。元のURLを開けない場合は、以前に書き出したファイルから再開できます。同じ固定URLでのビルド更新後はページを再読み込みします。
+Quick Tunnel・PCのローカル版・固定テストURLでは保存領域が分かれています。元の画面で「システム → セーブ・ロード → データ管理 → エクスポート」から `.pennant` を保存し、移行先の「インポート」から開きます。取り込んだ球団史は空き手動枠に追加されます。「ロード」でその番号を選択すると、次からはタイトルの「続きから」で再開できます。元のURLを開けない場合は、以前に書き出したファイルから再開できます。同じ固定URLで0.9.3を初めて使う際は、従来のプレイを保存してからページを再読み込みします。
+
+## ホーム画面に追加する
+
+認証後に「システム → セーブ・ロード」で「オフライン利用可」を確認します。「アプリを追加」またはブラウザーのメニューから追加し、アイコンから一度オンラインで開きます。最後の認証確認から7日間は通信できない場所でも起動できます。認証拒否時には再ログインしてください。
+
+次の更新は同じ画面の「更新を確認」から行います。日程進行や編成を終えて保存を確認し、別タブを閉じて「更新して再起動」を選びます。端末やアプリの保存領域が異なる場合は上記の退避と取り込みを利用してください。[オフラインの条件・検証結果・実機チェックリスト](reports/reboot-pwa-0.9.3/README.md)
 
 ## 更新と配信範囲
 
-旧版の `baseball-sim-test` と分け、`baseball-sim-reboot-test` 専用の `wrangler.reboot.json` を使用します。配信先は `workers.dev` の固定ホストです。プレビューURLは無効です。Static Assetsには `dist-reboot` の新版HTMLとハッシュ付きJS・CSS・SVG・MP3のみを渡します。初回は20ファイルでした。[Static Assetsの設定](https://developers.cloudflare.com/workers/static-assets/binding/)
+旧版の `baseball-sim-test` と分け、`baseball-sim-reboot-test` 専用の `wrangler.reboot.json` を使用します。配信先は `workers.dev` の固定ホストです。プレビューURLは無効です。Static Assetsには `dist-reboot` の新版HTML、ハッシュ付きJS・CSS・SVG・MP3、アプリ用のマニフェスト、PNGアイコンとService Workerを渡します。素材ごとに認証を確認し、セッション確認用の応答と認証画面はオフラインキャッシュから除外します。[Static Assetsの設定](https://developers.cloudflare.com/workers/static-assets/binding/)
 
 テスト用のコードはWorkerのシークレットに保存し、`run_worker_first` で素材への直接アクセスも検査します。コードはPOSTで送信し、ブラウザーにはそのまま保存せず、検証用の値をSecure・HttpOnly Cookieに入れます。ゲームの保存処理は端末内のIndexedDBで行います。[Wranglerの配信オプション](https://developers.cloudflare.com/workers/wrangler/commands/workers/)
 

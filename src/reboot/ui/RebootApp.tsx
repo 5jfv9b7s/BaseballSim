@@ -1,3 +1,4 @@
+import { OfflineStatus, UpdateHint, restartApp } from './Offline.tsx';
 import { Recovery } from './Recovery.tsx';
 import { Training } from './Training.tsx';
 import { finishDrafts, recoverFormation, remember, Snapshot, storageWarning } from './drafts.ts';
@@ -129,7 +130,8 @@ export default function RebootApp() {
     void send(next);
   }
   const unsaved = !!reply?.view?.unsaved;
-  const locked = busy || stopped || unsaved;
+  const [restarting, setRestarting] = useState(false);
+  const locked = busy || stopped || unsaved || restarting;
 
   // 編成画面の外でも一・二軍の下書きを保持する。保存済みの名簿とは分離する。
   const needsFormation = page === 'lineup' || !!edits;
@@ -225,7 +227,7 @@ export default function RebootApp() {
     await execute(command);
   }
   async function execute(command: RebootCommand): Promise<boolean> {
-    if (!worker.current || pending.current || stopped) return false;
+    if (!worker.current || pending.current || stopped || restarting) return false;
     // 名簿の前提が変わる操作は、編成の確定か取消を待つ。
     if (
       registrationPending &&
@@ -962,6 +964,26 @@ export default function RebootApp() {
           )}
           {page === 'saves' && (
             <>
+              <OfflineStatus
+                blocked={locked || formationDirty || !!download || !!switchTo}
+                restart={async (worker) => {
+                  if (
+                    pending.current ||
+                    locked ||
+                    formationDirty ||
+                    !window.confirm('保存済みの状態を維持して再起動しますか？')
+                  )
+                    return;
+                  setRestarting(true);
+                  try {
+                    await restartApp(worker);
+                  } catch {
+                    setError('更新を完了できませんでした。再確認してください。');
+                  } finally {
+                    setRestarting(false);
+                  }
+                }}
+              />
               {download && (
                 <div className="file-ready" role="status">
                   <a href={download.url} download={download.name}>
@@ -999,7 +1021,13 @@ export default function RebootApp() {
               </button>
             </>
           )}
+          {restarting && (
+            <div className="r-loading" role="status">
+              更新しています…
+            </div>
+          )}
           <footer>
+            {page !== 'saves' && <UpdateHint open={() => void navigate('saves')} />}
             <span>ペナントレース　{REBOOT_VERSION.replace('reboot-prototype-', '')}</span>
             {c && (
               <SaveState
@@ -1089,7 +1117,7 @@ export default function RebootApp() {
                       days,
                       competition: !spring && page === 'schedule' ? level : 'first',
                     }).then((ok) => {
-                      if (spring && ok) {
+                      if (spring && ok && page !== 'home') {
                         setShowNews(false);
                         setPage('events');
                       }

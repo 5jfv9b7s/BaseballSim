@@ -42,14 +42,23 @@ async function measure(
   signal?: AbortSignal,
 ) {
   readSizes(snapshot, known);
-  const keys = snapshot.blockRefs.filter((id) => !known.has(id));
+  // 旧版で他端末から移した辞書は、圧縮長だけが移行先の値になっている場合がある。
+  const keys = snapshot.blockRefs.filter(
+    (id) => !known.has(id) || id.startsWith(snapshot.careerId + ':fixed:'),
+  );
+  let changed = false;
   if (!keys.length) return;
   for (let i = 0; i < keys.length; i += 64) {
     signal?.throwIfAborted();
     const batch = await db.save_blocks.bulkGet(keys.slice(i, i + 64));
-    for (const b of batch) if (b) known.set(b.blockId, indexBlock(b));
+    for (const b of batch)
+      if (b) {
+        const size = indexBlock(b);
+        if (known.get(b.blockId)?.[0] !== size[0]) changed = true;
+        known.set(b.blockId, size);
+      }
   }
-  if (keys.every((k) => known.has(k)))
+  if (changed && keys.every((k) => known.has(k)))
     await db.save_snapshots
       .update(snapshot.snapshotId, { lengths: sizeArray(snapshot.blockRefs, known) })
       .catch(() => {});
@@ -136,7 +145,7 @@ export async function exportSlot(
     for (let i = 0; i < entries.length;) {
       let end = i,
         size = 0;
-      while (end < entries.length && end - i < 128 && size < 6 * 1024 * 1024)
+      while (end < entries.length && end - i < 96 && size < 4 * 1024 * 1024)
         size += entries[end++]!.size;
       const batch = await db.save_blocks.bulkGet(snapshot.blockRefs.slice(i, end));
       const chunk = batch.map((b, n) => {
@@ -149,7 +158,21 @@ export async function exportSlot(
             b.dictionary === meta.dictionary &&
             b.payload.size === meta.size &&
             b.byteLength === meta.byteLength,
-          '保存データの一部が不足しています。',
+          'バックアップの照合に失敗しました。' +
+            meta.kind +
+            ' #' +
+            (i + n + 1) +
+            ' ' +
+            (b
+              ? '容量 ' +
+                b.payload.size +
+                '/' +
+                meta.size +
+                '・原記録 ' +
+                b.byteLength +
+                '/' +
+                meta.byteLength
+              : '未取得'),
         );
         return b.payload;
       });
@@ -287,10 +310,21 @@ async function importChecked(
     return { ...b, payload: file.slice(offset, offset + size) };
   }
   ensure(at === file.size, fail);
+  // 実際の残量は変動する。明らかに格納できない場合だけ公開前に中止する。
+  const capacity = await globalThis.navigator?.storage?.estimate?.().catch(() => undefined);
+  if (
+    capacity?.quota &&
+    capacity.usage !== undefined &&
+    header.entries.reduce((sum, b) => sum + b.size, 0) > capacity.quota - capacity.usage
+  )
+    throw Error(
+      '取り込み用の空き容量が不足しています。サイトデータは消さず、端末の空きを確保してください。',
+    );
   const state = take(header.stateRef, 'career');
   let count = 0;
   const dicts = new Map<string, Awaited<ReturnType<typeof readDictionary>>>();
   const written = new Set<string>();
+  const verifiedPayloads = new WeakMap<Blob, Uint8Array<ArrayBuffer>>();
   const known: SizeIndex = new Map();
   let touched = Date.now();
   const saveParts = async (items: Block[]) => {
@@ -304,11 +338,22 @@ async function importChecked(
       return true;
     });
     for (const b of fresh) known.set(b.blockId, indexBlock(b));
-    if (fresh.length) await db.save_blocks.bulkAdd(await Promise.all(fresh.map(forStorage)));
+    if (fresh.length)
+      await db.save_blocks.bulkAdd(
+        await Promise.all(
+          fresh.map((b) => {
+            const payload = verifiedPayloads.get(b.payload);
+            return payload ? { ...b, payload } : forStorage(b);
+          }),
+        ),
+      );
   };
   // WebKitではFile.sliceをそのままIndexedDBへ渡さず、圧縮片だけを独立させる。
+  // 検査に使った圧縮バイトを保存にも使い、同じファイル片の再読込を省く。
   const detach = async (b: Block) => {
-    b.payload = new Blob([await b.payload.arrayBuffer()]);
+    const bytes = new Uint8Array(await b.payload.arrayBuffer());
+    b.payload = new Blob([bytes]);
+    verifiedPayloads.set(b.payload, bytes);
   };
   for (const row of blocks.values()) {
     if (row.kind !== 'fixed') continue;

@@ -37,10 +37,14 @@ export function useOrderDrag(
       clear();
       setDrag(undefined);
     };
+    window.addEventListener('orientationchange', cancel);
+    window.addEventListener('pagehide', cancel);
     window.addEventListener('blur', cancel);
     document.addEventListener('visibilitychange', cancel);
     return () => {
       clear();
+      window.removeEventListener('orientationchange', cancel);
+      window.removeEventListener('pagehide', cancel);
       window.removeEventListener('blur', cancel);
       document.removeEventListener('visibilitychange', cancel);
     };

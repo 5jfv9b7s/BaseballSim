@@ -30,6 +30,249 @@
   cursor: pointer !important;
 }
 
+.install-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: linear-gradient(100deg, #103449, #0c2437);
+  border-left: 3px solid #5cdfc6;
+  color: #eff8ff;
+}
+.install-panel > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.install-panel img {
+  border-radius: 9px;
+}
+.install-panel small {
+  display: block;
+  color: #9de8da;
+}
+.install-panel > small,
+.install-panel details {
+  flex-basis: 100%;
+}
+.install-panel summary {
+  cursor: pointer;
+  color: #c0dcea;
+  line-height: 2;
+}
+.install-panel button,
+.r-shell button.app-update {
+  min-height: 42px;
+  padding: 6px 12px;
+}
+.r-shell button.app-update {
+  color: #ffe097;
+  background: #133855;
+  font-size: 14px;
+}
+@media (max-width: 900px), (max-height: 540px) and (max-width: 1024px) {
+  .r-shell .rp-directory-screen .r-player-detail {
+    scroll-margin-top: var(--notch-top, 0px);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .r-shell .r-player-detail .ux-player-tabs,
+  .r-shell .dx-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    background: #0c2539;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .r-shell .r-player-detail .ux-player-tabs > .rp-tabs {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    width: auto;
+  }
+  .r-shell :is(.ux-player-tabs, .dx-tabs) button {
+    min-height: 44px;
+    flex: none;
+    white-space: nowrap;
+  }
+  .r-shell .dx-title .option-strip {
+    order: 2;
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .r-shell .dx-title .option-strip button {
+    min-width: 0;
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+  .rm .rm-scroll,
+  .r-shell .ra-scroll {
+    touch-action: pan-x pan-y pinch-zoom;
+    overscroll-behavior-inline: contain;
+  }
+  .r-shell .rm .rm-scroll th:first-child {
+    max-width: 40vw;
+    white-space: normal;
+  }
+  .r-shell .rm .rm-scroll th:first-child button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .install-panel summary {
+    min-height: 44px;
+    line-height: 44px;
+    font-size: 14px;
+  }
+  .install-panel button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .r-shell .rh-home .cy-hero {
+    padding: 12px;
+    gap: 6px;
+  }
+  .r-shell .rh-home .cy-hero h3 {
+    font-size: 19px;
+  }
+  .r-shell .rh-home .cy-hero p {
+    font-size: 14px;
+  }
+  .r-shell .rp-profile-header {
+    padding: 6px;
+    gap: 5px;
+  }
+  .r-shell .rp-profile-header h2 {
+    font-size: 19px;
+  }
+}
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: contain;
+    background: #0a2033;
+  }
+}
+/* 選手名簿は狭幅で一覧と詳細を切り替え、戻った時も一覧のDOMを維持。 */
+@media (max-width: 1000px) {
+  .rp-directory-screen[data-detail='true'] > :is(.club-strip, .rp-filters),
+  .rp-directory-screen[data-detail='true'] .rp-directory-list,
+  .rp-directory-screen[data-detail='false'] .r-player-detail {
+    display: none;
+  }
+  .rp-directory-screen[data-detail='false'] .rp-list-scroll {
+    max-height: 65dvh;
+  }
+  .r-shell .rp-directory-screen .r-directory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .r-shell .rp-directory-screen .ux-back {
+    position: sticky;
+    top: var(--notch-top, 0);
+    z-index: 6;
+    min-height: 44px;
+    background: #163c57;
+  }
+  .r-shell .ra-detail-dialog > header {
+    padding: 5px 0;
+    margin: 0;
+  }
+  .r-shell .r-player-detail :is(.rp-affiliation, .ra-asof) {
+    margin: 5px 0;
+    font-size: 13px;
+  }
+  .r-shell .r-player-detail .rp-profile-header p {
+    margin: 3px 0;
+  }
+  .r-shell .r-player-detail .rp-profile-header h2 {
+    margin-block: 0;
+  }
+  .r-shell .r-player-detail .dx .dx-title :is(b, strong) {
+    display: none;
+  }
+  .r-shell .r-player-detail .dx .dx-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .r-shell .r-player-detail .dx .dx-tabs button {
+    flex: none;
+    padding-inline: 10px;
+  }
+  .r-shell .r-player-detail .dx .rm-groups {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .r-shell .r-player-detail .dx .rm-groups button {
+    flex: none;
+    white-space: nowrap;
+  }
+  .r-shell .r-player-detail .dx .dx-title {
+    padding: 5px;
+    justify-content: space-between;
+  }
+  .r-shell .r-player-detail .dx .dx-title select {
+    width: 42%;
+  }
+  .r-shell .r-player-detail .dx .dx-title button {
+    min-height: 42px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .rh-home .rh-mode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .rh-home .rh-mode .ux-phases {
+    width: auto;
+    flex: 1;
+    min-width: 320px;
+  }
+  .r-shell .rh-home .cy-hero {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 9px;
+  }
+  .r-shell .rh-home .cy-hero > :is(small, h3, p) {
+    grid-column: 1/-1;
+  }
+  .r-shell .rh-home .cy-hero .rh-play {
+    padding: 7px 10px;
+    font-size: 16px;
+  }
+  .r-shell .rh-home .cy-hero .rh-play span {
+    margin-left: 4px;
+  }
+  .r-shell .rh-home .cy-hero .rh-edit {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .r-shell .rh-home .cy-hero > div:has(button + button) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 380px) {
+  .r-shell .rh-home .rh-mode .ux-phases li {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+  .r-shell .rh-home .cy-hero .rh-play {
+    padding-inline: 9px;
+    font-size: 17px;
+  }
+}
 /* 広い表はその枠の中だけでスクロールする。左上のセルを常に最前面に置く。 */
 .r-shell :is(.ra-scroll, .r-game-detail .r-table, .rp-detail-content .r-table, .fm-history) {
   max-height: 64dvh;

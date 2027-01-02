@@ -111,8 +111,7 @@ export function PlayerDetail({
               .join(' ')}
       </p>
       <p className="ra-asof">
-        {departed ? `能力・状態は退団時の保持値（${departed}）` : `現在能力・状態：${date}`} ／
-        成績の年度選択では変わりません。
+        {departed ? `能力・状態は退団時の保持値（${departed}）` : `現在能力・状態　${date}`}
       </p>
       <div className="ux-player-tabs">
         <PlayerInfoTabs

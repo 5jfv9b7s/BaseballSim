@@ -21,7 +21,20 @@ import { recordIndex, seasonRecords } from '../src/reboot/records.ts';
 import { competitionView, allGames } from '../src/reboot/competition.ts';
 import { inspectStorage } from '../src/reboot/portable.ts';
 import type { Career } from '../src/reboot/types.ts';
+import { enableIndividuality } from '../src/reboot/individuality.ts';
+import { report } from '../src/reboot/advanced.ts';
+declare const __BENCH_METRICS__: boolean;
 const id = 'balance-9251';
+
+async function metricsHash(c: Career, year: number | 'career') {
+  if (!__BENCH_METRICS__) return;
+  const values = (['first', 'farm'] as const).map((level) =>
+    report(c, year, level).map((row) => [row.id, row.values]),
+  );
+  if (values.some((rows) => !rows.some(([, v]) => typeof v === 'object' && v.WAR != null)))
+    throw Error('WAR不足');
+  return digest(values);
+}
 async function digest(value: unknown) {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (x) =>
@@ -49,6 +62,7 @@ function newGame() {
   c.flex = structuredClone(flexRules);
   c.reliefLoad = structuredClone(reliefLoad);
   enableBalance(c, balanceRules925);
+  if (__BENCH_METRICS__) enableIndividuality(c);
   startCycle(c);
   c.market!.auto = true;
   c.management!.clubs[c.controlledClubId]!.autoRegister = true;
@@ -97,6 +111,7 @@ export async function year(limit: number) {
   const raw = await readGame(c, sample.gameId);
   if (JSON.stringify(raw.result) !== JSON.stringify(sample.result)) throw Error('原記録');
   const expected = JSON.stringify([...seasonRecords(c.season).rows]);
+  const metrics = await metricsHash(c, year);
   c = autoOffseason(c);
   for (const kind of ['startWinter', 'settleFA', 'finishRenewals'] as const)
     c = command(c, { kind });
@@ -114,9 +129,16 @@ export async function year(limit: number) {
     farm.seasons.get(year)?.completedGames !== 720
   )
     throw Error('集計');
+  if (metrics !== (await metricsHash(c, year))) throw Error('年度別高度指標不一致');
+  const mark = now();
+  const careerMetrics = await metricsHash(c, 'career');
+  const metricsMs = now() - mark;
   state = c;
   const row = {
     year,
+    metrics,
+    careerMetrics,
+    metricsMs,
     from,
     champ,
     games,
@@ -174,6 +196,8 @@ async function verify(c: Career) {
   const cache = new AnalysisCache();
   const load = await cache.load(q);
   if (!load || !load.games.length || q.missing) throw Error('通算分析');
+  const again = await cache.load(q);
+  if (!again || again.games.length !== load.games.length) throw Error('再表示の試合数不一致');
   const pitches = load.games.reduce((sum, g) => sum + g.pitches.length, 0);
   const hash = await digest([...next.career]);
   if (hash !== (await digest([...records.career]))) throw Error('再集計不一致');
@@ -186,11 +210,14 @@ async function verify(c: Career) {
     repeatMs,
     gameMs,
     years: c.archives.length,
+    careerMetrics: await metricsHash(c, 'career'),
     id,
     pitches,
     careerHash: hash,
     rawHash: all,
     analysisMs: load.ms,
+    warmMs: again.ms,
+    warmDecoded: again.decoded,
     decoded: load.decoded,
     heap: heap(),
   };

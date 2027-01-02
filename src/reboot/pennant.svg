@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="night" x2="0.8" y2="1"><stop stop-color="#154364"/><stop offset="1" stop-color="#061828"/></linearGradient>
+    <linearGradient id="turf" x2="0" y2="1"><stop stop-color="#6bf5e0"/><stop offset="1" stop-color="#189eaa"/></linearGradient>
+    <clipPath id="ball"><circle cx="261" cy="295" r="82"/></clipPath>
+  </defs>
+  <path fill="url(#night)" d="M0 0h512v512H0z"/>
+  <path fill="url(#turf)" d="M256 53 462 259 256 465 50 259z"/>
+  <path fill="#09283e" d="M256 81 434 259 256 437 78 259z"/>
+  <path fill="#ffcc68" d="M142 158 402 124 216 210 192 249 157 248 175 195 129 201z"/>
+  <path fill="#44d9ce" d="M110 270 202 247 179 277 104 289zm24 43 54-18-3 23-41 8z"/>
+  <g transform="rotate(-27 261 295)">
+    <circle cx="261" cy="295" r="83" fill="#f7fdff"/>
+    <g clip-path="url(#ball)" stroke="#d44843" fill="none">
+      <path id="seams" stroke-width="5" d="M192 216Q281 293 192 374M330 216Q241 293 330 374"/>
+      <path stroke-width="16" stroke-dasharray="5 11" d="M192 216Q281 293 192 374M330 216Q241 293 330 374"/>
+    </g>
+  </g>
+</svg>

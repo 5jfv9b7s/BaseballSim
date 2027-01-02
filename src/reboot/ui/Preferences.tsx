@@ -44,6 +44,9 @@ export function Preferences() {
       </details>
       <details data-panel="version">
         <summary>変更履歴　{version}</summary>
+        <p>
+          0.9.3　ホーム画面への追加・オフラインプレイに対応。ゲーム内ホームからキャンプとオープン戦を進行できます。
+        </p>
         <p>0.9.2.8　総合評価、年度・リーグ別の高度指標、選手・球団ランキングを追加。</p>
         <p>0.9.2.7　個人配球・打撃傾向・捕手判断と新球種、コンバート練習を追加。</p>
         <p>
